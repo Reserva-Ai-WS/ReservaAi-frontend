@@ -12,7 +12,6 @@ export async function POST(request: Request) {
     if (!res.ok) return NextResponse.json({}, {status: 401});
 
     const {token, role} = await res.json();
-    console.log(token, role);
 
     const response = NextResponse.json({ok: true});
     response.cookies.set("token", token, {
