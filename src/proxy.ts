@@ -1,22 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
 
-const sessaoCookie = "reserva-ai-token";
-const rotasPublicas = ["/login"];
-
 export function proxy(request: NextRequest) {
-    const { pathname } = request.nextUrl;
-    const token = request.cookies.has(sessaoCookie);
-    const publica = rotasPublicas.includes(pathname);
+    const logado = request.cookies.has("reserva-ai-token");
+    const deslogado = request.nextUrl.pathname === "/login";
 
-    if (!token && !publica) {
-        return NextResponse.redirect(new URL("/login", request.url));
-    }
-
-    if (token && publica) {
-        return NextResponse.redirect(new URL("/", request.url));
-    }
-
-    return NextResponse.next();
+    if (!logado && !deslogado) return NextResponse.redirect(new URL("/login", request.url));
+    if (logado && deslogado) return NextResponse.redirect(new URL("/", request.url));
 }
 
 export const config = {
