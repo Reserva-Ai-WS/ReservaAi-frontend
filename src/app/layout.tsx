@@ -22,10 +22,14 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     return (
         <html
             lang="pt-BR"
-            className={`h-full antialiased ${poppins.variable}`}
+            className="h-full antialiased"
             suppressHydrationWarning
         >
-            <body className="min-h-full flex flex-col font-sans antialiased bg-white text-[#151520]">
+            <head>
+                <link rel="icon" href="/images/logo-reserva-ai.png" />
+            </head>
+
+            <body className={`${poppins.className} min-h-full flex flex-col font-sans antialiased bg-white text-[#151520]`}>
                 <SplashScript />
 
                 <Providers>
