@@ -9,26 +9,13 @@ export async function POST(request: Request) {
         body: await request.text()
     });
 
-    if (!res.ok) return NextResponse.json({}, {status: 401});
-
-    const {token, role} = await res.json();
+    if (!res.ok) return NextResponse.json({error: "Falha na autenticação"}, {status: res.status});
 
     const response = NextResponse.json({ok: true});
-    response.cookies.set("token", token, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 8,
-    });
-
-    response.cookies.set("role", role, {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === "production",
-        sameSite: "lax",
-        path: "/",
-        maxAge: 60 * 60 * 8,
-    });
+    const cookiesHeader = res.headers.get("set-cookie");
+    if (cookiesHeader) {
+        response.headers.append("Set-Cookie", cookiesHeader);
+    }
 
     return response;
 }

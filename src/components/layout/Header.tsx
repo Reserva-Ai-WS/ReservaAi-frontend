@@ -17,9 +17,12 @@ export function Header({ role }: { role: string }) {
     const  visiveis = links.filter((l) => l.roles.includes(role) && l.href !== pathname);
 
     async function sair() {
-        await fetch("/api/auth/logout", {method: "POST"});
-        router.push("/login");
-        router.refresh();
+        const response = await fetch("/api/auth/logout", {method: "POST"});
+
+        if (response.ok) {
+            router.push("/login");
+            router.refresh();
+        }
     }
 
     return (

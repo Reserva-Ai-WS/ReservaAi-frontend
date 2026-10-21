@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
 export function proxy(request: NextRequest) {
-    const logado = request.cookies.has("reserva-ai-token");
+    const logado = request.cookies.has("token");
     const deslogado = request.nextUrl.pathname === "/login";
 
     if (!logado && !deslogado) return NextResponse.redirect(new URL("/login", request.url));
