@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
 
-export async function POST() {
-    const res = await fetch(`${process.env.API_URL}/auth/logout`, {
+export async function POST(request: Request) {
+    await fetch(`${process.env.API_URL}/auth/logout`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" }
+        headers: { cookie: request.headers.get("cookie") ?? "" },
     });
 
-    const response = NextResponse.json({ok: true});
-
-    const cookiesHeader = res.headers.get("set-cookie");
-    if (cookiesHeader) {
-        response.headers.append("Set-Cookie", cookiesHeader);
-    }
-
-    return response;
+    const resposta = NextResponse.redirect(new URL("/login", request.url), 303);
+    resposta.cookies.delete("token");
+    resposta.cookies.delete("role");
+    return resposta;
 }

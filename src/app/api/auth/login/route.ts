@@ -11,11 +11,13 @@ export async function POST(request: Request) {
 
     if (!res.ok) return NextResponse.json({error: "Falha na autenticação"}, {status: res.status});
 
-    const response = NextResponse.json({ok: true});
-    const cookiesHeader = res.headers.get("set-cookie");
-    if (cookiesHeader) {
-        response.headers.append("Set-Cookie", cookiesHeader);
-    }
+    const resposta = NextResponse.json({ ok: res.ok });
 
-    return response;
+    res.headers.getSetCookie().forEach((cookie) => {
+        console.log(cookie);
+        resposta.headers.append("set-cookie", cookie);
+    });
+
+    console.log(resposta);
+    return resposta;
 }
