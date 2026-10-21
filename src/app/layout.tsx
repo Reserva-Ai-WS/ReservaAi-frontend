@@ -16,6 +16,20 @@ const poppins = Poppins({
 export const metadata: Metadata = {
     title: "Reserva Aí!",
     description: "Reserva de salas e dispositivos – WEG e SENAI",
+    icons: {
+        icon: [
+            {
+                media: '(prefers-color-scheme: light)',
+                url: '/images/logo-dark.png',
+                href: '/images/logo-dark.png',
+            },
+            {
+                media: '(prefers-color-scheme: dark)',
+                url: '/images/logo-reserva-ai.png',
+                href: '/images/logo-light.png',
+            },
+        ],
+    },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
@@ -25,10 +39,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
             className="h-full antialiased"
             suppressHydrationWarning
         >
-            <head>
-                <link rel="icon" href="/images/logo-reserva-ai.png" />
-            </head>
-
             <body className={`${poppins.className} min-h-full flex flex-col font-sans antialiased bg-white text-[#151520]`}>
                 <SplashScript />
 
