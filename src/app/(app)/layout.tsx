@@ -5,9 +5,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     const role = (await cookies()).get("role")?.value ?? "SENAI";
 
     return (
-        <>
-            <Header role={role}/>
-            <main className="p-20">{children}</main>
-        </>
+        <div className="flex h-screen flex-col">
+            <Header role={role} />
+            <main className="min-h-0 flex-1 overflow-y-auto px-10 py-6">{children}</main>
+        </div>
     );
 }

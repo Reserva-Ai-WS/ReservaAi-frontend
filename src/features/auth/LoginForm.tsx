@@ -4,11 +4,13 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import {Label} from "radix-ui";
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+import {useState} from "react";
 
 export function LoginForm() {
     const router = useRouter();
+    const [mostrar, setMostrar] = useState(false);
 
     async function entrar(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
@@ -37,7 +39,13 @@ export function LoginForm() {
 
             <div className="space-y-2">
                 <label htmlFor="password" className="block text-base font-semibold text-[#151520]">Senha:</label>
-                <Input id="password" name="password" type="password" placeholder="Digite aqui..." required className="h-11 rounded-lg border-[#4b3f8a] bg-[#f6f5fb] px-4 placeholder:text-[#979797]" />
+
+                <div className="relative">
+                    <Input id="password" name="password" type={mostrar ? "text" : "password"} placeholder="Digite aqui..." required className="h-11 rounded-lg border-[#4b3f8a] bg-[#f6f5fb] px-4 placeholder:text-[#979797]" />
+                    <button type="button" onClick={() => setMostrar(!mostrar)} aria-label={mostrar ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#4b3f8a]">
+                        {mostrar ? <EyeOff size={18} /> : <Eye size={18} />}
+                    </button>
+                </div>
             </div>
 
             <Button className="mt-2 h-11 w-full rounded-lg bg-[#003078] text-base text-white hover:bg-[#0a2757] cursor-pointer">Acessar</Button>

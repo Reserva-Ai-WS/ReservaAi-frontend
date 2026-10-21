@@ -28,7 +28,7 @@ export function Header({ role }: { role: string }) {
     return (
         <header className="flex h-14 items-center justify-between bg-gradient-to-r from-[#0d1f33] to-[#0f2d4d] px-10 text-white">
             <Link href="/" className="flex items-center gap-2 font-semibold">
-                <img src="/images/logo-reserva-ai.png" alt="Logo Reserva Aí" className="h-5" />
+                <img src="/images/logo-light.png" alt="Logo Reserva Aí" className="h-5" />
                 Reserva Aí!
             </Link>
 
