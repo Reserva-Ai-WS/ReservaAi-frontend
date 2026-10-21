@@ -1,11 +1,24 @@
 import {LoginForm} from "@/features/auth/LoginForm";
+import Image from "next/image";
 
 export default function LoginPage() {
     return (
-        <main className="flex min-h-screen items-center justify-center">
-            <div className="w-full max-w-sm space-y-6">
-                <h1 className="text-center text-2xl font-semibold">Reserva Aí</h1>
-                <LoginForm />
+        <main className="min-h-screen grid md:grid-cols-[auto_1fr]">
+            <div className="hidden md:block">
+                <Image
+                    src="/images/login-banner.png"
+                    alt=""
+                    width={1104}
+                    height={1080}
+                    className="h-screen w-auto max-w-[55vw] object-cover"
+                />
+            </div>
+            <div className="flex items-center justify-center px-6">
+                <div className="w-full max-w-sm">
+                    <h1 className="text-4xl font-bold leading-tight text-[#00004D]">Bem-vindo ao<br/>Reserva Aí!</h1>
+                    <p className="mt-2 text-base text-[#151520]">Acesse sua conta para reservar espaços e equipamentos.</p>
+                    <LoginForm />
+                </div>
             </div>
         </main>
     );
