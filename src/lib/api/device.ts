@@ -1,14 +1,14 @@
 export type DeviceType = "NOTEBOOK" | "HEADPHONE" | "TABLET";
 
-export interface CreateDeviceDTO {
+export interface RequestDeviceDTO {
     deviceCategory: DeviceType;
     serialNumbers: string[];
 }
 
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
-export async function createDevice(
-    data: CreateDeviceDTO,
+export async function createDevices(
+    data: RequestDeviceDTO,
     token: string
 ): Promise<void> {
     if (!API_URL) {
@@ -42,4 +42,43 @@ export async function createDevice(
             }`
         );
     }
+}
+
+export async function removeDevices(
+    token: string,
+    deviceCategory: DeviceType,
+    serialNumbers: string[]
+): Promise<void> {
+    const response = await fetch(
+        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/devices`,
+        {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${token}`,
+            },
+            body: JSON.stringify({
+                deviceCategory,
+                serialNumbers,
+            }),
+        }
+    );
+
+    if (response.status === 204) {
+        return;
+    }
+
+    if (response.status === 404) {
+        throw new Error(
+            "Um ou mais códigos não foram encontrados nessa categoria."
+        );
+    }
+
+    if (response.status === 401 || response.status === 403) {
+        throw new Error(
+            "Você não tem permissão para remover esses dispositivos."
+        );
+    }
+
+    throw new Error("Erro ao remover dispositivos.");
 }
