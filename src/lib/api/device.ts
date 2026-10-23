@@ -8,17 +8,10 @@ export interface RequestDeviceDTO {
 const API_URL = process.env.NEXT_PUBLIC_API_URL;
 
 export async function createDevices(
-    data: RequestDeviceDTO,
-    token: string
+    data: RequestDeviceDTO
 ): Promise<void> {
     if (!API_URL) {
         throw new Error("A URL da API não está configurada.");
-    }
-
-    if (!token.trim()) {
-        throw new Error(
-            "Você precisa estar autenticado para cadastrar dispositivos."
-        );
     }
 
     const response = await fetch(
@@ -27,8 +20,8 @@ export async function createDevices(
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token.trim().replace(/^Bearer\s+/i, "")}`,
             },
+            credentials: "include",
             body: JSON.stringify(data),
         }
     );

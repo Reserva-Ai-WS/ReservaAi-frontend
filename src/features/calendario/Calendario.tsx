@@ -17,7 +17,7 @@ export function Calendario({reservas= []} :{reservas?: string[]}) {
     const dias = gerarDias(mes);
 
     return (
-        <section className="flex h-full min-h-0 flex-col">
+        <section className="flex h-[700px] flex-col lg:h-full lg:min-h-0">
             <div className="flex items-end justify-between gap-6">
                 <div>
                     <h1 className="text-4xl font-bold text-[#00004D]">Calendário de Reservas</h1>

@@ -29,7 +29,6 @@ interface DispositivoFormDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onCreated?: () => void;
-    token: string;
     role: DeviceRole;
 }
 
@@ -46,7 +45,6 @@ export function CadastroDispositivoDialog({
                                           open,
                                           onOpenChange,
                                           onCreated,
-                                          token,
                                           role,
                                       }: DispositivoFormDialogProps) {
     const isManager = role === "MANAGEMENT";
@@ -89,11 +87,6 @@ export function CadastroDispositivoDialog({
             return;
         }
 
-        if (!token.trim()) {
-            toast.error("Faça login para continuar.");
-            return;
-        }
-
         const deviceType: DeviceType | "" = isManager
             ? "TABLET"
             : type;
@@ -128,8 +121,7 @@ export function CadastroDispositivoDialog({
                 {
                     deviceCategory: deviceType,
                     serialNumbers: validCodes,
-                },
-                token
+                }
             );
 
             toast.success("Dispositivos cadastrados com sucesso!");

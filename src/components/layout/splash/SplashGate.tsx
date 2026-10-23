@@ -106,7 +106,7 @@ export function SplashGate({children}: {children: ReactNode}) {
                         <div className="relative w-[clamp(5rem,10.5vw,9.5rem)] shrink-0 transition-all delay-[120ms] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] starting:translate-y-3 starting:scale-[0.86] starting:opacity-0 starting:blur-[6px]">
                             <span className="absolute inset-px rounded-[9%/16%] bg-[linear-gradient(105deg,transparent_30%,rgba(190,222,235,0.85)_50%,transparent_70%)] bg-size-[300%_100%] bg-position-[-30%_0] transition-[background-position] delay-[650ms] duration-[1200ms] ease-in-out starting:bg-position-[130%_0]" />
                             <Image
-                                src="/images/logo-reserva-ai.png"
+                                src="/images/logo-light.png"
                                 alt=""
                                 width={640}
                                 height={367}
