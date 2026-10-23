@@ -13,10 +13,10 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import { CodesInput } from "./CodeInput";
+import { CodesInput } from "./CadastroCódigoInput";
 
 import {
-    createDevice,
+    createDevices,
     type DeviceType,
 } from "@/lib/api/device";
 
@@ -42,7 +42,7 @@ const DEVICE_TYPES: {
     { value: "TABLET", label: "Tablet" },
 ];
 
-export function DispositivoFormDialog({
+export function CadastroDispositivoDialog({
                                           open,
                                           onOpenChange,
                                           onCreated,
@@ -124,7 +124,7 @@ export function DispositivoFormDialog({
         setSaving(true);
 
         try {
-            await createDevice(
+            await createDevices(
                 {
                     deviceCategory: deviceType,
                     serialNumbers: validCodes,
