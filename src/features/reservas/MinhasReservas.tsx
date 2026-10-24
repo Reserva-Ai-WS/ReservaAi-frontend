@@ -3,7 +3,17 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CalendarDays, CalendarX, Headphones, Laptop, Search, Tablet, Users, type LucideIcon } from "lucide-react";
+import {
+    CalendarDays,
+    CalendarX,
+    Headphones,
+    Laptop,
+    Search,
+    Tablet,
+    Users,
+    type LucideIcon,
+    DoorOpen
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CancelarDialog, DetalhesDialog } from "./ReservaDialogs";
@@ -15,7 +25,7 @@ const ICONE: Record<TipoReserva, LucideIcon> = { SALA: Users, TABLET: Tablet, NO
 
 const ABAS: { id: Aba; label: string; Icone: LucideIcon }[] = [
     { id: "TODAS", label: "Todas", Icone: CalendarDays },
-    { id: "SALAS", label: "Salas", Icone: Users },
+    { id: "SALAS", label: "Salas", Icone: DoorOpen },
     { id: "DISPOSITIVOS", label: "Dispositivos", Icone: Laptop },
 ];
 
