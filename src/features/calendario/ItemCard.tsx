@@ -1,4 +1,4 @@
-import {BotaoCadastrar} from "@/components/BotaoCadastrar";
+import {BotaoPainelReserva} from "@/components/BotaoPainelReserva";
 import {DeviceRole} from "@/lib/auth/device.permission";
 
 type Props = {
@@ -19,15 +19,12 @@ export function ItemCard({ nome, role, tipo, gerenciarTablets = false }: Props) 
 
             {gerenciarTablets && (
                 <div className="mt-3 space-y-2">
-                    <BotaoCadastrar texto="Cadastrar tablets" tipo={tipo} role={role} className="w-full cursor-pointer rounded-md border border-white bg-[#003078] py-1.5 text-sm font-semibold" />
+                    <BotaoPainelReserva texto="Cadastrar tablets" tipo={tipo} funcao="cadastrar" role={role} className="w-full cursor-pointer rounded-md border border-white bg-[#003078] py-1.5 text-sm font-semibold" />
 
                     <div className="grid grid-cols-2 gap-2">
-                        <button className="cursor-pointer rounded-md border border-white py-1.5 text-sm font-semibold">
-                            Editar tablets
-                        </button>
-                        <button className="cursor-pointer rounded-md border border-white py-1.5 text-sm font-semibold">
-                            Remover tablets
-                        </button>
+                        <BotaoPainelReserva texto="Editar tablets" tipo={tipo} funcao="editar" role={role} className="cursor-pointer rounded-md border border-white py-1.5 text-sm font-semibold" />
+
+                        <BotaoPainelReserva texto="Remover tablets" tipo={tipo} funcao="remover" role={role} className="cursor-pointer rounded-md border border-white py-1.5 text-sm font-semibold" />
                     </div>
                 </div>
             )}

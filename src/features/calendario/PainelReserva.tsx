@@ -1,6 +1,6 @@
 import { ItemCard } from "./ItemCard";
 import { cn } from "@/lib/utils";
-import {BotaoCadastrar} from "@/components/BotaoCadastrar";
+import {BotaoPainelReserva} from "@/components/BotaoPainelReserva";
 import {DeviceRole} from "@/lib/auth/device.permission";
 
 const TEXTOS = {
@@ -39,15 +39,11 @@ export function PainelReserva({ titulo, tipo, itens, gerenciarCatalogo = false, 
 
             {gerenciarCatalogo && (
                 <div className="mt-4 shrink-0 space-y-2">
-                    <BotaoCadastrar texto={textos.cadastrar} tipo={tipo} role={role} className="w-full cursor-pointer rounded-md bg-[#003078] py-2 text-sm font-semibold text-white"/>
+                    <BotaoPainelReserva texto={textos.cadastrar} tipo={tipo} role={role} funcao="cadastrar" className="w-full cursor-pointer rounded-md bg-[#003078] py-2 text-sm font-semibold text-white"/>
 
                     <div className="grid grid-cols-2 gap-2">
-                        <button className="cursor-pointer rounded-md border border-[#003078] py-2 text-sm font-semibold text-[#003078]">
-                            {textos.editar}
-                        </button>
-                        <button className="cursor-pointer rounded-md border border-[#003078] py-2 text-sm font-semibold text-[#003078]">
-                            {textos.remover}
-                        </button>
+                        <BotaoPainelReserva texto={textos.editar} tipo={tipo} role={role} funcao="editar" className="cursor-pointer rounded-md border border-[#003078] py-2 text-sm font-semibold text-[#003078]"/>
+                        <BotaoPainelReserva texto={textos.remover} tipo={tipo} role={role} funcao="remover" className="cursor-pointer rounded-md border border-[#003078] py-2 text-sm font-semibold text-[#003078]"/>
                     </div>
                 </div>
             )}

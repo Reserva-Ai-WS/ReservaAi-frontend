@@ -38,7 +38,6 @@ export async function createDevices(
 }
 
 export async function removeDevices(
-    token: string,
     deviceCategory: DeviceType,
     serialNumbers: string[]
 ): Promise<void> {
@@ -48,8 +47,8 @@ export async function removeDevices(
             method: "DELETE",
             headers: {
                 "Content-Type": "application/json",
-                Authorization: `Bearer ${token}`,
             },
+            credentials: "include",
             body: JSON.stringify({
                 deviceCategory,
                 serialNumbers,

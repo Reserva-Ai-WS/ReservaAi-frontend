@@ -29,7 +29,6 @@ interface RemoverDispositivosDialogProps {
     open: boolean;
     onOpenChange: (open: boolean) => void;
     onRemoved?: () => void;
-    token: string;
     role: DeviceRole;
 }
 
@@ -46,7 +45,6 @@ export function RemoverDispositivosDialog({
                                               open,
                                               onOpenChange,
                                               onRemoved,
-                                              token,
                                               role,
                                           }: RemoverDispositivosDialogProps) {
     const isManager = role === "MANAGEMENT";
@@ -86,17 +84,16 @@ export function RemoverDispositivosDialog({
             return;
         }
 
-        if (!token.trim()) {
-            toast.error("Faça login para continuar.");
-            return;
-        }
+        const deviceType: DeviceType | "" = isManager
+            ? "TABLET"
+            : type;
 
-        if (!type) {
+        if (!deviceType) {
             toast.error("Selecione o tipo de dispositivo.");
             return;
         }
 
-        if (!allowedDeviceTypes.includes(type)) {
+        if (!allowedDeviceTypes.includes(deviceType)) {
             toast.error(
                 "Você não tem permissão para remover esse dispositivo."
             );
@@ -115,7 +112,7 @@ export function RemoverDispositivosDialog({
         setSaving(true);
 
         try {
-            await removeDevices(token, type, validCodes);
+            await removeDevices(deviceType, validCodes);
 
             toast.success(
                 "Dispositivos removidos com sucesso!"
@@ -193,14 +190,14 @@ export function RemoverDispositivosDialog({
                         {!isManager && (
                             <div className="space-y-[7px]">
                                 <label
-                                    htmlFor="remove-device-type"
+                                    htmlFor="device-type"
                                     className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
                                 >
                                     Tipo de dispositivo
                                 </label>
 
                                 <select
-                                    id="remove-device-type"
+                                    id="device-type"
                                     value={type}
                                     disabled={saving}
                                     required
@@ -228,18 +225,6 @@ export function RemoverDispositivosDialog({
                                         </option>
                                     ))}
                                 </select>
-                            </div>
-                        )}
-
-                        {isManager && (
-                            <div className="space-y-[7px]">
-                                <label className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]">
-                                    Tipo de dispositivo
-                                </label>
-
-                                <div className="flex h-[55px] items-center rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] font-[family-name:var(--font-poppins)] text-[16px]">
-                                    Tablet
-                                </div>
                             </div>
                         )}
 
