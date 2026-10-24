@@ -32,7 +32,7 @@ const GRID = "md:grid md:grid-cols-[2fr_1.2fr_1.4fr_1fr_1.6fr_1fr_9rem] md:items
 function Celula({ rotulo, children }: { rotulo: string; children: ReactNode }) {
     return (
         <div className="mt-2 flex items-start gap-2 text-sm md:mt-0 md:block">
-            <span className="w-24 shrink-0 text-xs text-slate-500 md:hidden">{rotulo}</span>
+            <span className="w-24 shrink-0 text-xs text-[#151520] md:hidden">{rotulo}</span>
             <div>{children}</div>
         </div>
     );
@@ -50,8 +50,8 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
 
     return (
         <section>
-            <h1 className="text-4xl font-bold text-[#0f1a5c]">Minhas Reservas</h1>
-            <p className="mt-1 text-base text-slate-700">Acompanhe todas as suas reservas de salas e dispositivos.</p>
+            <h1 className="text-4xl font-bold text-[#00004D]">Minhas Reservas</h1>
+            <p className="mt-1 text-base text-[#151520]">Acompanhe todas as suas reservas de salas e dispositivos.</p>
 
             <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
@@ -95,7 +95,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
             </div>
 
             <div className="mt-4 overflow-hidden rounded-2xl border border-slate-300 bg-white">
-                <div className={`hidden bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#0f1a5c] ${GRID}`}>
+                <div className={`hidden bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#00004D] ${GRID}`}>
                     <span>Reserva</span><span>Tipo</span><span>Item</span><span>Quantidade</span><span>Período</span><span>Status</span><span />
                 </div>
 
@@ -104,8 +104,8 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 ) : reservas.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 px-4 py-16 text-center">
                         <CalendarX className="size-12 text-slate-400" />
-                        <p className="text-lg font-semibold text-[#0f1a5c]">Você ainda não tem reservas</p>
-                        <p className="max-w-sm text-sm text-slate-600">
+                        <p className="text-lg font-semibold text-[#00004D]">Você ainda não tem reservas</p>
+                        <p className="max-w-sm text-sm text-[#151520]">
                             Quando você solicitar uma sala ou um dispositivo, a reserva aparece aqui.
                         </p>
                         <Link href="/" className="mt-2 text-sm font-medium text-[#0b3a78] underline underline-offset-4">
