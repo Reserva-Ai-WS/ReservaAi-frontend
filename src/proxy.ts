@@ -7,7 +7,7 @@ export function proxy(request: NextRequest) {
 
     const ir = (destino: string) => NextResponse.redirect(new URL(destino, request.url));
 
-    if (!logado) return path === "/login" ? undefined : ir("/login");
+    if (!logado) return path === "/" ? undefined : ir("/");
 
     const inicio = isAdmin ? "/usuarios" : "/";
 

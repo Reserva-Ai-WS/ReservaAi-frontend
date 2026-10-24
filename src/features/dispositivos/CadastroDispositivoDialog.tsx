@@ -241,7 +241,7 @@ export function CadastroDispositivoDialog({
                             disabled={saving}
                         />
 
-                        <div className="flex min-h-[59px] items-start gap-3 rounded-[15px] bg-[#e8eef9] px-[17px] py-[12px] text-[#18314b]">
+                        <div className="flex min-h-[59px] items-center gap-3 rounded-[15px] bg-[#e8eef9] px-[17px] py-[12px] text-[#18314b]">
                             <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
 
                             <p className="font-[family-name:var(--font-poppins)] text-[12px] leading-[18px]">

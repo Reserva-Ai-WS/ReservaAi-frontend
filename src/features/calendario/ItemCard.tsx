@@ -13,9 +13,7 @@ export function ItemCard({ nome, role, tipo, gerenciarTablets = false }: Props) 
         <div className="rounded-lg bg-[#0D273E] p-4 text-white">
             <p className="font-semibold">{nome}</p>
 
-            <button className="mt-3 w-full cursor-pointer rounded-md bg-white py-1.5 font-semibold text-[#00004D]">
-                Nova Reserva
-            </button>
+            <BotaoPainelReserva texto="Nova Reserva" tipo={tipo} funcao="reservar" role={role} className="mt-3 w-full cursor-pointer rounded-md bg-white py-1.5 font-semibold text-[#00004D]" />
 
             {gerenciarTablets && (
                 <div className="mt-3 space-y-2">
