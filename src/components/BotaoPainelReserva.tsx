@@ -4,7 +4,7 @@ import {useState} from "react";
 import {DeviceRole} from "@/lib/auth/device.permission";
 import {CadastroDispositivoDialog} from "@/features/dispositivos/CadastroDispositivoDialog";
 import {RemoverDispositivosDialog} from "@/features/dispositivos/RemoverDispositivoDialog";
-import {CadastroSalaDialog, RoomFormDialog} from "@/features/rooms/CadastroSalaDialog";
+import {CadastroSalaDialog} from "@/features/rooms/CadastroSalaDialog";
 
 type Props = {
     texto: string;
