@@ -97,8 +97,8 @@ export function AprovacaoReservas({ pendentes, aprovadas, erroPendentes, erroApr
 
     return (
         <section>
-            <h1 className="text-4xlxl font-bold text-[#0f1a5c]">Aprovação de Reservas</h1>
-            <p className="mt-1 text-base text-slate-700">
+            <h1 className="text-4xlxl font-bold text-[#00004D]">Aprovação de Reservas</h1>
+            <p className="mt-1 text-base text-[#151520]">
                 Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas
             </p>
 
