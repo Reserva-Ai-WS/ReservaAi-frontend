@@ -14,7 +14,6 @@ export async function POST(request: Request) {
     const resposta = NextResponse.json({ ok: res.ok });
 
     res.headers.getSetCookie().forEach((cookie) => {
-        console.log(cookie);
         resposta.headers.append("set-cookie", cookie);
     });
 

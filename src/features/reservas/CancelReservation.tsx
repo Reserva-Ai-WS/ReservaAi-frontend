@@ -24,9 +24,9 @@ export interface Reservation {
     resourceName: string;
     /** ISO date (YYYY-MM-DD) */
     date: string;
-    /** HH:mm — rooms only */
+    /** HH:mm — salas only */
     startTime?: string;
-    /** HH:mm — rooms only */
+    /** HH:mm — salas only */
     endTime?: string;
     /** Reserved quantity — tablets and notebooks only */
     quantity?: number;
