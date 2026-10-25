@@ -2,6 +2,7 @@ import { cookies } from "next/headers";
 import { Calendario } from "@/features/calendario/Calendario";
 import { PainelReserva } from "@/features/calendario/PainelReserva";
 import { podeGerenciarCatalogo, podeGerenciarTablets } from "@/lib/auth/permissions";
+import {DeviceRole} from "@/lib/auth/device.permission";
 
 const salas = [
     { id: 1, nome: "Sala de Conectividade" },
@@ -15,8 +16,9 @@ const dispositivos = [
 ];
 
 export default async function CalendarioPage() {
-    const role = (await cookies()).get("role")?.value ?? "";
+    const role = ((await cookies()).get("role")?.value ?? "") as DeviceRole;
     const catalogo = podeGerenciarCatalogo(role);
+
 
     return (
         <div className="grid gap-6 lg:h-full lg:grid-cols-[1fr_500px]">

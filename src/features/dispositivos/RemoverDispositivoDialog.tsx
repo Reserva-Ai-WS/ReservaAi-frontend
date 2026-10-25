@@ -214,7 +214,7 @@ export function RemoverDispositivosDialog({
                                         backgroundRepeat: "no-repeat",
                                     }}
                                 >
-                                    <option value="">Selecione</option>
+                                    <option value="" disabled>Selecione</option>
 
                                     {visibleDeviceTypes.map((device) => (
                                         <option
