@@ -1,7 +1,6 @@
 import { ItemCard } from "./ItemCard";
 import { cn } from "@/lib/utils";
 import {BotaoPainelReserva} from "@/components/BotaoPainelReserva";
-import {DeviceRole} from "@/lib/auth/device.permission";
 
 const TEXTOS = {
     sala: { cadastrar: "Cadastrar nova sala", editar: "Editar sala", remover: "Remover sala" },
@@ -11,10 +10,10 @@ const TEXTOS = {
 type Props = {
     titulo: string;
     tipo: "sala" | "dispositivo";
-    itens: { id: number; nome: string }[];
+    itens: { id: string | number; nome: string }[];
     gerenciarCatalogo?: boolean;
     gerenciarTablets?: boolean;
-    role: DeviceRole;
+    role: string;
     className?: string;
 };
 
@@ -29,6 +28,8 @@ export function PainelReserva({ titulo, tipo, itens, gerenciarCatalogo = false, 
                 {itens.map((item) => (
                     <ItemCard
                         key={item.id}
+                        id={item.id}
+                        salas={tipo === "sala" ? itens : undefined}
                         nome={item.nome}
                         role={role}
                         tipo={tipo}
