@@ -97,25 +97,10 @@ export function AprovacaoReservas({ pendentes, aprovadas, erroPendentes, erroApr
 
     return (
         <section>
-            <h1 className="text-4xlxl font-bold text-[#00004D]">Aprovação de Reservas</h1>
+            <h1 className="text-4xl font-bold text-[#00004D]">Aprovação de Reservas</h1>
             <p className="mt-1 text-base text-[#151520]">
                 Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas
             </p>
-
-            <div className="mt-6 flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo de recurso">
-                {FILTROS.map(({ id, label, Icone }) => (
-                    <button
-                        key={id} type="button" aria-pressed={filtro === id} onClick={() => setFiltro(id)}
-                        className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-sm font-medium transition-colors ${
-                            filtro === id
-                                ? "border-[#0b3a78] bg-[#0b3a78] text-white"
-                                : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
-                        }`}
-                    >
-                        <Icone className="size-4" /> {label}
-                    </button>
-                ))}
-            </div>
 
             <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
                 <Coluna
