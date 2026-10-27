@@ -1,10 +1,12 @@
 "use client";
 
 import {useState} from "react";
+import {useRouter} from "next/navigation";
 import {DeviceRole} from "@/lib/auth/device.permission";
 import {CadastroDispositivoDialog} from "@/features/dispositivos/CadastroDispositivoDialog";
 import {RemoverDispositivosDialog} from "@/features/dispositivos/RemoverDispositivoDialog";
 import {CadastroSalaDialog} from "@/features/salas/CadastroSalaDialog";
+import {RemoverSalaDialog} from "@/features/salas/RemoverSalaDialog";
 import {ModalNovaReservaSala} from "@/features/reservas/ModalNovaReservaSala";
 import type {SalaOpcao} from "@/features/reservas/novaReserva";
 
@@ -20,6 +22,10 @@ type Props = {
 
 export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId, salas}: Props) {
     const [aberta, setAberta] = useState(false);
+    const router = useRouter();
+
+    // recarrega a página para os cards de sala refletirem o que mudou no banco
+    const atualizarSalas = () => router.refresh();
 
     if (tipo === "dispositivo") {
         if(funcao === "reservar") {
@@ -96,7 +102,7 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                         {texto}
                     </button>
 
-                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} role={role as DeviceRole} />
+                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} onCreated={atualizarSalas} role={role as DeviceRole} />
                 </>
             );
         } else if (funcao === "editar") {
@@ -113,6 +119,8 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                     <button onClick={() => setAberta(true)} className={className}>
                         {texto}
                     </button>
+
+                    <RemoverSalaDialog open={aberta} onOpenChange={setAberta} onRemoved={atualizarSalas} role={role as DeviceRole} />
                 </>
             );
         }

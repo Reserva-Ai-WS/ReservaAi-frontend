@@ -131,7 +131,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                         aria-invalid={!!erroSala} aria-describedby={erroSala ? "salaId-erro" : undefined}
                         className={`${classeCampo(erroSala)} appearance-none pr-11 ${salaId ? "" : "text-slate-400"}`}
                     >
-                        <option value="">Selecione</option>
+                        <option value="" disabled>Selecione</option>
                         {opcoes.map((o) => (
                             <option key={o.id} value={String(o.id)} className="text-[#151520]">{o.nome}</option>
                         ))}
@@ -173,7 +173,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                         className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
-                <button type="submit" disabled={enviando}
+                <button type="submit" disabled={enviando || !salaId}
                         className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Enviando..." : "Solicitar Reserva"}
                 </button>
