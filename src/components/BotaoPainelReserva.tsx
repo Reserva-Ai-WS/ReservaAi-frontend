@@ -1,24 +1,31 @@
 "use client";
 
 import {useState} from "react";
-import { useRouter } from "next/navigation";
+import {useRouter} from "next/navigation";
 import {DeviceRole} from "@/lib/auth/device.permission";
 import {CadastroDispositivoDialog} from "@/features/dispositivos/CadastroDispositivoDialog";
 import {RemoverDispositivosDialog} from "@/features/dispositivos/RemoverDispositivoDialog";
 import {CadastroSalaDialog} from "@/features/salas/CadastroSalaDialog";
-import { ReservaDispositivoDialog } from "@/features/dispositivos/ReservaDispositivoDialog";
+import {RemoverSalaDialog} from "@/features/salas/RemoverSalaDialog";
+import {ModalNovaReservaSala} from "@/features/reservas/ModalNovaReservaSala";
+import type {SalaOpcao} from "@/features/reservas/novaReserva";
 
 type Props = {
     texto: string;
     tipo: "sala" | "dispositivo";
     funcao: "reservar" | "cadastrar" | "editar" | "remover";
-    role: DeviceRole;
+    role: string;
     className: string;
+    itemId?: string | number;
+    salas?: SalaOpcao[];
 };
 
-export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props) {
+export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId, salas}: Props) {
     const [aberta, setAberta] = useState(false);
     const router = useRouter();
+
+    // recarrega a página para os cards de sala refletirem o que mudou no banco
+    const atualizarSalas = () => router.refresh();
 
     if (tipo === "dispositivo") {
         if(funcao === "reservar") {
@@ -27,11 +34,6 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props
                     <button onClick={() => setAberta(true)} className={className}>
                         {texto}
                     </button>
-                    <ReservaDispositivoDialog
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        onCreated={() => router.refresh()}
-                    />
                 </>
             );
         } else if(funcao === "cadastrar") {
@@ -44,7 +46,7 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props
                     <CadastroDispositivoDialog
                         open={aberta}
                         onOpenChange={setAberta}
-                        role={role}
+                        role={role as DeviceRole}
                     />
                 </>
             );
@@ -72,7 +74,7 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props
                     <RemoverDispositivosDialog
                         open={aberta}
                         onOpenChange={setAberta}
-                        role={role}
+                        role={role as DeviceRole}
                     />
                 </>
             );
@@ -84,6 +86,13 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props
                     <button onClick={() => setAberta(true)} className={className}>
                         {texto}
                     </button>
+
+                    <ModalNovaReservaSala
+                        open={aberta}
+                        onOpenChange={setAberta}
+                        salas={salas ?? []}
+                        salaInicialId={itemId}
+                    />
                 </>
             );
         } else if(funcao === "cadastrar") {
@@ -93,7 +102,7 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props
                         {texto}
                     </button>
 
-                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} role={role} />
+                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} onCreated={atualizarSalas} role={role as DeviceRole} />
                 </>
             );
         } else if (funcao === "editar") {
@@ -110,6 +119,8 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className}: Props
                     <button onClick={() => setAberta(true)} className={className}>
                         {texto}
                     </button>
+
+                    <RemoverSalaDialog open={aberta} onOpenChange={setAberta} onRemoved={atualizarSalas} role={role as DeviceRole} />
                 </>
             );
         }
