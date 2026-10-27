@@ -1,3 +1,5 @@
+import { lerProblema, mensagemDe } from "@/lib/problem";
+
 export type DeviceType = "NOTEBOOK" | "HEADPHONE" | "TABLET";
 
 export interface RequestDeviceDTO {
@@ -5,34 +7,20 @@ export interface RequestDeviceDTO {
     serialNumbers: string[];
 }
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL;
+// As chamadas passam pelo route do Next (app/api/dispositivos),
+// que lê o token do cookie e envia ao back como "Authorization: Bearer".
+const ROTA = "/api/dispositivos";
 
-export async function createDevices(
-    data: RequestDeviceDTO
-): Promise<void> {
-    if (!API_URL) {
-        throw new Error("A URL da API não está configurada.");
-    }
+export async function createDevices(data: RequestDeviceDTO): Promise<void> {
+    const res = await fetch(ROTA, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+    });
 
-    const response = await fetch(
-        `${API_URL.replace(/\/+$/, "")}/api/v1/devices`,
-        {
-            method: "POST",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            credentials: "include",
-            body: JSON.stringify(data),
-        }
-    );
-
-    if (!response.ok) {
-        const message = await response.text();
-
+    if (!res.ok) {
         throw new Error(
-            `Erro HTTP ${response.status}: ${
-                message || "Não foi possível cadastrar os dispositivos."
-            }`
+            mensagemDe(await lerProblema(res), "Não foi possível cadastrar os dispositivos.")
         );
     }
 }
@@ -41,36 +29,17 @@ export async function removeDevices(
     deviceCategory: DeviceType,
     serialNumbers: string[]
 ): Promise<void> {
-    const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/api/v1/devices`,
-        {
-            method: "DELETE",
-            headers: {
-                "Content-Type": "application/json",
-            },
-            credentials: "include",
-            body: JSON.stringify({
-                deviceCategory,
-                serialNumbers,
-            }),
-        }
-    );
+    const res = await fetch(ROTA, {
+        method: "DELETE",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ deviceCategory, serialNumbers }),
+    });
 
-    if (response.status === 204) {
-        return;
+    if (res.ok) return;
+
+    if (res.status === 404) {
+        throw new Error("Um ou mais códigos não foram encontrados nessa categoria.");
     }
 
-    if (response.status === 404) {
-        throw new Error(
-            "Um ou mais códigos não foram encontrados nessa categoria."
-        );
-    }
-
-    if (response.status === 401 || response.status === 403) {
-        throw new Error(
-            "Você não tem permissão para remover esses dispositivos."
-        );
-    }
-
-    throw new Error("Erro ao remover dispositivos.");
+    throw new Error(mensagemDe(await lerProblema(res), "Erro ao remover dispositivos."));
 }

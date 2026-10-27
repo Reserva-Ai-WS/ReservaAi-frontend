@@ -100,7 +100,8 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <Campo id="registration" rotulo="Número de cadastro" erro={erros.registration}>
-                    <input {...props("registration")} onChange={(e) => alterar("registration", e.target.value)}
+                    <input {...props("registration")} onChange={(e) => alterar("registration", e.target.value.replace(/\D/g, ""))}
+                           inputMode="numeric"
                            placeholder="00000" autoComplete="off" className={campo(erros.registration)} />
                 </Campo>
 
@@ -108,7 +109,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                     <div className="relative">
                         <select {...props("role")} onChange={(e) => alterar("role", e.target.value as Role)}
                                 className={`${campo(erros.role)} appearance-none pr-11 ${valores.role ? "" : "text-slate-400"}`}>
-                            <option value="">Selecione</option>
+                            <option value="" disabled>Selecione</option>
                             {ROLES.map((r) => (
                                 <option key={r} value={r} className="text-[#151520]">{ROTULO_ROLE[r]}</option>
                             ))}
@@ -146,7 +147,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                         className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
-                <button type="submit" disabled={enviando}
+                <button type="submit" disabled={enviando || !valores.role}
                         className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Salvando..." : "Salvar alterações"}
                 </button>

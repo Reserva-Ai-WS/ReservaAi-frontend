@@ -32,11 +32,13 @@ export function CadastroSalaDialog({
                                    }: CadastroSalaDialogProps) {
     const canManageRooms = role === "WEG";
 
-    const [roomName, setRoomName] = useState("");
+    const [location, setLocation] = useState("");
+    const [capacity, setCapacity] = useState("");
     const [saving, setSaving] = useState(false);
 
     function resetForm() {
-        setRoomName("");
+        setLocation("");
+        setCapacity("");
     }
 
     function closeDialog() {
@@ -58,17 +60,26 @@ export function CadastroSalaDialog({
             return;
         }
 
-        const trimmedName = roomName.trim();
+        const trimmedLocation = location.trim();
+        const capacityNumber = Number(capacity);
 
-        if (!trimmedName) {
-            toast.error("Informe o nome da sala.");
+        if (!trimmedLocation) {
+            toast.error("Informe a sala.");
+            return;
+        }
+
+        if (!Number.isInteger(capacityNumber) || capacityNumber <= 0) {
+            toast.error("Informe uma capacidade maior que zero.");
             return;
         }
 
         setSaving(true);
 
         try {
-            await roomsApi.create({ nome: trimmedName });
+            await roomsApi.create({
+                capacity: capacityNumber,
+                location: trimmedLocation,
+            });
 
             toast.success("Sala cadastrada com sucesso!");
 
@@ -149,9 +160,30 @@ export function CadastroSalaDialog({
                                 id="room-name-input"
                                 type="text"
                                 placeholder="Ex.: Sala de Conectividade"
-                                value={roomName}
+                                value={location}
                                 disabled={saving}
-                                onChange={(event) => setRoomName(event.target.value)}
+                                onChange={(event) => setLocation(event.target.value)}
+                                className="h-[55px] w-full rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none placeholder:text-[#979797] focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
+                            />
+                        </div>
+
+                        <div className="space-y-[7px]">
+                            <label
+                                htmlFor="room-capacity-input"
+                                className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
+                            >
+                                Capacidade
+                            </label>
+
+                            <input
+                                id="room-capacity-input"
+                                type="number"
+                                min={1}
+                                step={1}
+                                placeholder="Ex.: 30"
+                                value={capacity}
+                                disabled={saving}
+                                onChange={(event) => setCapacity(event.target.value)}
                                 className="h-[55px] w-full rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none placeholder:text-[#979797] focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
                             />
                         </div>

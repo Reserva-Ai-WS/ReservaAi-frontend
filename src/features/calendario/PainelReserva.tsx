@@ -25,6 +25,12 @@ export function PainelReserva({ titulo, tipo, itens, gerenciarCatalogo = false, 
             <h2 className="shrink-0 border-b border-[#00004D]/50 pb-3 text-2xl font-bold text-[#00004D]">{titulo}</h2>
 
             <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg">
+                {itens.length === 0 && (
+                    <p className="py-6 text-center text-sm text-[#00004D]/70">
+                        {tipo === "sala" ? "Nenhuma sala cadastrada." : "Nenhum dispositivo cadastrado."}
+                    </p>
+                )}
+
                 {itens.map((item) => (
                     <ItemCard
                         key={item.id}

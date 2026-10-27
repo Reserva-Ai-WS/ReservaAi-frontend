@@ -214,7 +214,7 @@ export function RemoverDispositivosDialog({
                                         backgroundRepeat: "no-repeat",
                                     }}
                                 >
-                                    <option value="">Selecione</option>
+                                    <option value="" disabled>Selecione</option>
 
                                     {visibleDeviceTypes.map((device) => (
                                         <option
@@ -257,7 +257,7 @@ export function RemoverDispositivosDialog({
 
                         <Button
                             type="submit"
-                            disabled={saving || codes.length === 0}
+                            disabled={saving || codes.length === 0 || (!isManager && !type)}
                             className="h-[55px] flex-1 rounded-[13px] bg-[#003078] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
                         >
                             {saving

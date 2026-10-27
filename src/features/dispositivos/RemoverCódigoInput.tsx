@@ -53,9 +53,10 @@ export function RemoveDeviceCodeInput({
                 <input
                     id="remove-device-code"
                     type="text"
+                    inputMode="numeric"
                     value={code}
                     disabled={disabled}
-                    onChange={(event) => setCode(event.target.value)}
+                    onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
                     onKeyDown={(event) => {
                         if (event.key === "Enter") {
                             event.preventDefault();

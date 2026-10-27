@@ -63,8 +63,10 @@ export function CodesInput({
             <div className="flex items-center gap-3 sm:gap-[25px]">
                 <input
                     id="device-code"
+                    type="text"
+                    inputMode="numeric"
                     value={inputValue}
-                    onChange={(event) => setInputValue(event.target.value)}
+                    onChange={(event) => setInputValue(event.target.value.replace(/\D/g, ""))}
                     onKeyDown={handleKeyDown}
                     disabled={disabled}
                     placeholder="Digite o código"
