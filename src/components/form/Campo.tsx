@@ -1,4 +1,4 @@
-import type {ReactNode} from "react";
+import type { ReactNode } from "react";
 
 export const classeCampo = (erro?: string) =>
     `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
