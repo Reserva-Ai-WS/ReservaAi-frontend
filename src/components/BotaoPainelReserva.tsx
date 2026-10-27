@@ -9,6 +9,8 @@ import {CadastroSalaDialog} from "@/features/salas/CadastroSalaDialog";
 import {RemoverSalaDialog} from "@/features/salas/RemoverSalaDialog";
 import {ModalNovaReservaSala} from "@/features/reservas/ModalNovaReservaSala";
 import type {SalaOpcao} from "@/features/reservas/novaReserva";
+import {ModalNovaReservaDispositivo} from "@/features/reservas/ModalNovaReservaDispositivo";
+import {tipoDoNome} from "@/features/reservas/novaReservaDispositivo";
 
 type Props = {
     texto: string;
@@ -24,16 +26,23 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
     const [aberta, setAberta] = useState(false);
     const router = useRouter();
 
-    // recarrega a página para os cards de sala refletirem o que mudou no banco
     const atualizarSalas = () => router.refresh();
 
     if (tipo === "dispositivo") {
         if(funcao === "reservar") {
+            let itemNome;
             return (
                 <>
                     <button onClick={() => setAberta(true)} className={className}>
                         {texto}
                     </button>
+
+                    <ModalNovaReservaDispositivo
+                        open={aberta}
+                        onOpenChange={setAberta}
+                        tipoInicial={tipoDoNome(itemNome)}
+                    />
+
                 </>
             );
         } else if(funcao === "cadastrar") {
