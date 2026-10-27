@@ -1,24 +1,43 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api";
-import { lerProblema, mensagemDe } from "@/lib/problem";
 import { UsuariosLista } from "@/features/usuarios/UsuariosLista";
-import type { Usuario } from "@/features/usuarios/types";
+import type {Role, Usuario} from "@/features/usuarios/types";
+
+function readSession(token: string | undefined) : { email: string, role: string } | null {
+    if (!token) return null;
+
+    try {
+        const payload = JSON.parse(Buffer.from(token.split(".")[1], "base64url").toString("utf-8"));
+        return { email: String(payload.sub), role: String(payload.role) };
+    } catch {
+        return null;
+    }
+}
 
 export default async function UsuariosPage() {
+    const role = (await cookies()).get("role")?.value;
 
-    if ((await cookies()).get("role")?.value !== "ADMIN") redirect("/");
+    if (role !== "ADMIN") redirect("/");
+
+    const token = (await cookies()).get("token")?.value;
+    const session = readSession(token)
 
     let usuarios: Usuario[] = [];
     let erro: string | null = null;
 
     try {
-        const res = await apiFetch("/usuarios"); // GET /api/v1/usuarios
-        if (res.ok) usuarios = await res.json();
-        else erro = mensagemDe(await lerProblema(res), "Não foi possível carregar os usuários.");
+        const res = await apiFetch(`/usuarios`); // GET /api/v1/usuarios
+        if (!res.ok) throw new Error("Não foi possível carregar os usuários.");
+
+        usuarios = await res.json();
     } catch {
         erro = "Não foi possível conectar ao servidor. Tente novamente em instantes.";
     }
 
-    return <UsuariosLista usuarios={usuarios} erro={erro} />;
+    return <UsuariosLista
+        usuarios={usuarios}
+        erro={erro}
+        logado={{email: session?.email ?? "", role: role ?? ("" as Role)}}
+    />;
 }
