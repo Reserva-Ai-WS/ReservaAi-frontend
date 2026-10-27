@@ -43,7 +43,6 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
         setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
     }
 
-
     const props = (nome: CampoUsuario) => ({
         id: nome,
         value: valores[nome],
@@ -71,7 +70,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                     ...valores,
                     name: valores.name.trim(),
                     registration: valores.registration.trim(),
-                    email: valores.email.trim(),
+                    email: valores.email.trim()
                 }),
             });
 
