@@ -11,6 +11,7 @@ import {ModalNovaReservaDispositivo} from "@/features/reservas/ModalNovaReservaD
 import {tipoDoNome} from "@/features/reservas/novaReservaDispositivo";
 import type {SalaOpcao} from "@/features/reservas/novaReserva";
 import {RemoverSalaDialog} from "@/features/salas/RemoverSalaDialog";
+import {useRouter} from "next/navigation";
 
 type Props = {
     texto: string;
@@ -25,6 +26,9 @@ type Props = {
 
 export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId, salas, itemNome}: Props) {
     const [aberta, setAberta] = useState(false);
+    const router = useRouter();
+
+    const atualizarSalas = () => router.refresh();
 
     if (tipo === "dispositivo") {
         if(funcao === "reservar") {
@@ -107,7 +111,7 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                         {texto}
                     </button>
 
-                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} role={role as DeviceRole} />
+                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} onCreated={atualizarSalas} role={role as DeviceRole} />
                 </>
             );
         } else if (funcao === "editar") {
