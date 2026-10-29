@@ -1,4 +1,5 @@
 import type { ProblemDetails } from "@/lib/problem";
+import { inicioNoPassado } from "./contrato";
 import { dataComAntecedencia } from "./novaReserva";
 import type { TipoReserva } from "./types";
 
@@ -53,6 +54,7 @@ export function validar(v: NovaReservaDispositivoForm, maximo: number | null): E
     else if (v.data < dataComAntecedencia(0)) erros.data = "Não é possível reservar uma data passada.";
 
     if (!v.horaInicio) erros.horaInicio = "Informe o horário de início.";
+    else if (v.data && !erros.data && inicioNoPassado(v.data, v.horaInicio)) erros.horaInicio = "O início deve ser no futuro.";
     if (!v.horaFim) erros.horaFim = "Informe o horário de término.";
     else if (v.horaInicio && v.horaFim <= v.horaInicio) erros.horaFim = "O término deve ser posterior ao início.";
 
@@ -62,9 +64,10 @@ export function validar(v: NovaReservaDispositivoForm, maximo: number | null): E
 }
 
 const CAMPO_DO_BACK: Record<string, CampoDispositivo> = {
+    deviceCategory: "tipo",
     quantity: "quantidade",
-    startTime: "horaInicio",
-    endTime: "horaFim",
+    startAt: "horaInicio",
+    endAt: "horaFim",
     purpose: "justificativa",
 };
 

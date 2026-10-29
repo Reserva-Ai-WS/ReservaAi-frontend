@@ -7,6 +7,8 @@ import {ChevronDown, CircleX, Info} from "lucide-react";
 import {Dialog , DialogClose, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
 import {Campo , classeCampo} from "@/components/form/Campo";
 import { lerProblema, mensagemDe} from "@/lib/problem";
+import { inicioNoPassado } from "./contrato";
+import { consultarSalasDisponiveis } from "./disponibilidade";
 import {
     dataMinima, errosDoProblema, validar,
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
@@ -34,27 +36,21 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
     const [resultado, setResultado] = useState<{chave: string; lista: SalaOpcao[] | null} | null>(null);
 
     const periodoValido = !!valores.data && !!valores.horaInicio && !!valores.horaFim
-        && valores.data >= dataMinima() && valores.horaFim > valores.horaInicio;
+        && valores.data >= dataMinima() && valores.horaFim > valores.horaInicio
+        && !inicioNoPassado(valores.data, valores.horaInicio);
     const chave = periodoValido ? `${valores.data}|${valores.horaInicio}|${valores.horaFim}` : null;
 
     useEffect(() => {
         if (!chave) return;
-        const [data,inicio,fim] = chave.split("|")
-        const cancelar = new AbortController
-        const consulta = new URLSearchParams({ startTime: `${data}T${inicio}:00`, endTime: `${data}T${fim}:00` })
+        const [data, inicio, fim] = chave.split("|");
+        const cancelar = new AbortController();
 
-        fetch(`/api/reservas/salas/disponiveis?${consulta}`, { signal: cancelar.signal })
-            .then(async (res) => {
-                // se a consulta falhar, mantém a lista completa: o back valida de qualquer forma no envio
-                const lista = res.ok
-                    ? ((await res.json()) as { id: string; location: string }[]).map((s) => ({ id: s.id, nome: s.location }))
-                    : null;
-                setResultado({ chave, lista });
-            })
+        // se a consulta falhar (null), mantém a lista completa: o back valida de qualquer forma no envio
+        consultarSalasDisponiveis(data, inicio, fim, cancelar.signal)
+            .then((lista) => setResultado({ chave, lista }))
             .catch(() => { if (!cancelar.signal.aborted) setResultado({ chave, lista: null }); });
 
         return () => cancelar.abort();
-
     }, [chave]);
 
     const disponiveis = chave && resultado?.chave === chave ? resultado.lista : null;
@@ -97,6 +93,15 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
         setEnviando(true);
         try {
+            // 1) confere de novo, no momento do envio, se a sala está livre nesse dia e horário
+            const livres = await consultarSalasDisponiveis(dados.data, dados.horaInicio, dados.horaFim);
+            if (livres && !livres.some((l) => String(l.id) === dados.salaId)) {
+                setErros({ salaId: "A sala escolhida não está mais disponível nesse período." });
+                setResultado({ chave: chave ?? "", lista: livres });
+                return;
+            }
+
+            // 2) disponível: cria a reserva
             const res = await fetch("/api/reservas/salas", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -110,7 +115,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                 return;
             }
 
-            const problema = await lerProblema(res); // RFC 7807: 400 (dados) e 409 (conflito de horário)
+            const problema = await lerProblema(res);
             const porCampo = errosDoProblema(problema);
             if (Object.keys(porCampo).length) setErros(porCampo);
             else setErroGeral(mensagemDe(problema, "Não foi possível solicitar a reserva."));

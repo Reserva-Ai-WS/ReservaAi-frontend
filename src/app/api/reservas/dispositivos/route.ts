@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
-import { SEGMENTO_API } from "@/features/reservas/utils";
+import { CATEGORIA, requestDispositivo } from "@/features/reservas/contrato";
+import type { TipoDispositivo } from "@/features/reservas/novaReservaDispositivo";
 
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
@@ -13,19 +14,20 @@ export async function POST(request: Request) {
         return problema(400, "Requisição inválida", "O corpo da requisição não é um JSON válido.");
     }
 
-    const tipo = String(dados.tipo);
-    const segmento = tipo === "SALA" ? undefined : SEGMENTO_API[tipo as keyof typeof SEGMENTO_API];
-    if (!segmento) return problema(400, "Requisição inválida", "Tipo de dispositivo inválido.");
+    const tipo = String(dados.tipo) as TipoDispositivo;
+    if (!(tipo in CATEGORIA)) return problema(400, "Requisição inválida", "Tipo de dispositivo inválido.");
 
-    const res = await apiFetch(`/reservas/${segmento}`, {
+    const res = await apiFetch(`/reserves`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            quantity: Number(dados.quantidade),
-            startTime: `${dados.data}T${dados.horaInicio}:00`,
-            endTime: `${dados.data}T${dados.horaFim}:00`,
-            purpose: dados.justificativa,
-        }),
+        body: JSON.stringify(requestDispositivo({
+            tipo,
+            quantidade: Number(dados.quantidade),
+            data: String(dados.data),
+            horaInicio: String(dados.horaInicio),
+            horaFim: String(dados.horaFim),
+            justificativa: String(dados.justificativa),
+        })),
     });
 
     return new NextResponse(await res.text(), {
