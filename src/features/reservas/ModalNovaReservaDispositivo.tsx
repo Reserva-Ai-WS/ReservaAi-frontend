@@ -8,6 +8,8 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Campo, classeCampo } from "@/components/form/Campo";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 import { cn } from "@/lib/utils";
+import { inicioNoPassado } from "./contrato";
+import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
 import {
     DISPOSITIVOS, HORARIOS, errosDoProblema, validar,
@@ -54,7 +56,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
     const horaFim = opcoesFim.includes(valores.horaFim) ? valores.horaFim : "";
 
     const periodoValido = !!valores.data && !!valores.horaInicio && !!horaFim
-        && valores.data >= dataComAntecedencia(0);
+        && valores.data >= dataComAntecedencia(0) && !inicioNoPassado(valores.data, valores.horaInicio);
     const chave = valores.tipo
         ? [valores.tipo, periodoValido ? valores.data : "", periodoValido ? valores.horaInicio : "", periodoValido ? horaFim : ""].join("|")
         : null;
@@ -63,17 +65,10 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
         if (!chave) return;
         const [tipo, data, inicio, fim] = chave.split("|");
         const cancelar = new AbortController();
-        const consulta = new URLSearchParams({ tipo });
-        if (data) {
-            consulta.set("startTime", `${data}T${inicio}:00`);
-            consulta.set("endTime", `${data}T${fim}:00`);
-        }
 
-        fetch(`/api/reservas/dispositivos/disponibilidade?${consulta}`, { signal: cancelar.signal })
-            .then(async (res) => {
-                const json = res.ok ? ((await res.json()) as { available?: unknown }) : null;
-                setResultado({ chave, disponivel: typeof json?.available === "number" ? json.available : null });
-            })
+        // sem período válido consulta só o tipo; se a consulta falhar (null) o back valida no envio
+        consultarDispositivosDisponiveis(tipo as TipoDispositivo, data, inicio, fim, cancelar.signal)
+            .then((disponivel) => setResultado({ chave, disponivel }))
             .catch(() => { if (!cancelar.signal.aborted) setResultado({ chave, disponivel: null }); });
 
         return () => cancelar.abort();
@@ -112,6 +107,21 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
         setEnviando(true);
         try {
+            // 1) confere de novo, no momento do envio, a quantidade livre nesse dia e horário
+            const livres = await consultarDispositivosDisponiveis(
+                dados.tipo as TipoDispositivo, dados.data, dados.horaInicio, dados.horaFim,
+            );
+            if (livres !== null && Number(dados.quantidade) > livres) {
+                setErros({
+                    quantidade: livres === 0
+                        ? "Não há unidades disponíveis para este período."
+                        : `Quantidade máxima disponível: ${livres}.`,
+                });
+                setResultado({ chave: chave ?? "", disponivel: livres });
+                return;
+            }
+
+            // 2) disponível: cria a reserva
             const res = await fetch("/api/reservas/dispositivos", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },

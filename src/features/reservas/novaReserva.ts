@@ -1,11 +1,11 @@
 import type { ProblemDetails } from "@/lib/problem";
+import { inicioNoPassado } from "./contrato";
 
 export interface SalaOpcao {
     id: string | number;
     nome: string;
 }
 
-/** O que o formulário coleta (mesmos nomes do corpo pedido na issue FRONT-04). */
 export interface NovaReservaForm {
     salaId: string;
     data: string;
@@ -17,7 +17,7 @@ export interface NovaReservaForm {
 export type CampoReserva = keyof NovaReservaForm;
 export type ErrosReserva = Partial<Record<CampoReserva, string>>;
 
-export const MIN_DIAS_ANTECEDENCIA = 2;
+export const MIN_DIAS_ANTECEDENCIA = 0;
 
 const FUSO = "America/Sao_Paulo";
 
@@ -35,9 +35,9 @@ export function validar(v: NovaReservaForm): ErrosReserva {
 
     if (!v.data) erros.data = "Informe a data.";
     else if (v.data < dataComAntecedencia(0)) erros.data = "Não é possível reservar uma data passada.";
-    else if (v.data < dataMinima()) erros.data = `A reserva deve ser feita com, no mínimo, ${MIN_DIAS_ANTECEDENCIA} dias de antecedência.`;
 
     if (!v.horaInicio) erros.horaInicio = "Informe o horário de início.";
+    else if (v.data && !erros.data && inicioNoPassado(v.data, v.horaInicio)) erros.horaInicio = "O início deve ser no futuro.";
     if (!v.horaFim) erros.horaFim = "Informe o horário de término.";
     else if (v.horaInicio && v.horaFim <= v.horaInicio) erros.horaFim = "O término deve ser posterior ao início.";
 
@@ -48,8 +48,8 @@ export function validar(v: NovaReservaForm): ErrosReserva {
 
 const CAMPO_DO_BACK: Record<string, CampoReserva> = {
     roomId: "salaId",
-    startTime: "horaInicio",
-    endTime: "horaFim",
+    startAt: "horaInicio",
+    endAt: "horaFim",
     purpose: "justificativa",
 };
 

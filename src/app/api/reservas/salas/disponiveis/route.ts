@@ -4,11 +4,11 @@ import { apiFetch } from "@/lib/api";
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const consulta = new URLSearchParams({
-        startTime: searchParams.get("startTime") ?? "",
-        endTime: searchParams.get("endTime") ?? "",
+        startAt: searchParams.get("startAt") ?? "",
+        endAt: searchParams.get("endAt") ?? "",
     });
 
-    const res = await apiFetch(`/reservas/salas/disponiveis?${consulta}`);
+    const res = await apiFetch(`/reserves/rooms/available?${consulta}`);
 
     return new NextResponse(await res.text(), {
         status: res.status,

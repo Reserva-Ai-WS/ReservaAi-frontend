@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
+import { requestSala } from "@/features/reservas/contrato";
 
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
@@ -12,15 +13,16 @@ export async function POST(request: Request) {
         return problema(400, "Requisição inválida", "O corpo da requisição não é um JSON válido.");
     }
 
-    const res = await apiFetch("/reservas/salas", {
+    const res = await apiFetch("/reserves", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            roomId: dados.salaId,
-            startTime: `${dados.data}T${dados.horaInicio}:00`,
-            endTime: `${dados.data}T${dados.horaFim}:00`,
-            purpose: dados.justificativa,
-        }),
+        body: JSON.stringify(requestSala({
+            salaId: dados.salaId,
+            data: dados.data,
+            horaInicio: dados.horaInicio,
+            horaFim: dados.horaFim,
+            justificativa: dados.justificativa,
+        })),
     });
 
     return new NextResponse(await res.text(), {
