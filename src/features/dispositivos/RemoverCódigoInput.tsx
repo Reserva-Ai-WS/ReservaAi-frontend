@@ -15,11 +15,12 @@ export function RemoveDeviceCodeInput({
                                           disabled = false,
                                       }: RemoveDeviceCodeInputProps) {
     const [code, setCode] = useState("");
+    const CODE_LENGTH = 5;
+    const isCodeComplete = code.length === CODE_LENGTH;
 
     function addCode() {
         const normalizedCode = code.trim();
-
-        if (!normalizedCode || disabled) return;
+        if (code.length !== CODE_LENGTH || disabled) return;
 
         const alreadyExists = codes.some(
             (item) =>
@@ -54,6 +55,8 @@ export function RemoveDeviceCodeInput({
                     id="remove-device-code"
                     type="text"
                     inputMode="numeric"
+                    maxLength={CODE_LENGTH}
+                    pattern="\d{5}"
                     value={code}
                     disabled={disabled}
                     onChange={(event) => setCode(event.target.value.replace(/\D/g, ""))}
@@ -70,7 +73,7 @@ export function RemoveDeviceCodeInput({
                 <button
                     type="button"
                     onClick={addCode}
-                    disabled={disabled || !code.trim()}
+                    disabled={disabled || !isCodeComplete}
                     aria-label="Adicionar código"
                     className="flex h-[55px] w-[55px] shrink-0 items-center justify-center rounded-[13px] bg-[#003078] text-white transition hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
                 >
