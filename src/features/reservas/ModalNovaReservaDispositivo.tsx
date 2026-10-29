@@ -8,11 +8,11 @@ import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } fr
 import { Campo, classeCampo } from "@/components/form/Campo";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 import { cn } from "@/lib/utils";
-import { inicioNoPassado } from "./contrato";
 import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
+import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado } from "./contrato";
 import {
-    DISPOSITIVOS, HORARIOS, errosDoProblema, validar,
+    DISPOSITIVOS, errosDoProblema, validar,
     type CampoDispositivo, type ErrosDispositivo, type NovaReservaDispositivoForm, type TipoDispositivo,
 } from "./novaReservaDispositivo";
 
@@ -52,10 +52,10 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
     const [enviando, setEnviando] = useState(false);
     const [resultado, setResultado] = useState<{ chave: string; disponivel: number | null } | null>(null);
 
-    const opcoesFim = HORARIOS.filter((h) => !valores.horaInicio || h > valores.horaInicio);
-    const horaFim = opcoesFim.includes(valores.horaFim) ? valores.horaFim : "";
+    const horaFim = valores.horaFim;
 
-    const periodoValido = !!valores.data && !!valores.horaInicio && !!horaFim
+    const periodoValido = !!valores.data && !!valores.horaInicio && !!horaFim && horaFim > valores.horaInicio
+        && !foraDoExpediente(valores.horaInicio) && !foraDoExpediente(horaFim)
         && valores.data >= dataComAntecedencia(0) && !inicioNoPassado(valores.data, valores.horaInicio);
     const chave = valores.tipo
         ? [valores.tipo, periodoValido ? valores.data : "", periodoValido ? valores.horaInicio : "", periodoValido ? horaFim : ""].join("|")
@@ -149,7 +149,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
     const botaoQtd = "grid size-12 place-items-center rounded-xl border border-[#2a2275] bg-white text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-40";
 
     return (
-        <form onSubmit={enviar} noValidate className="mt-6 space-y-5">
+        <form onSubmit={enviar} noValidate className="mt-4 space-y-4">
             <Campo id="tipo" rotulo="Dispositivo" erro={erros.tipo}>
                 <Seletor id="tipo" valor={valores.tipo} desabilitado={enviando} erro={erros.tipo}
                          onChange={(v) => alterar("tipo", v)}>
@@ -193,18 +193,16 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
             <div className="grid grid-cols-2 gap-4">
                 <Campo id="horaInicio" rotulo="Horário - Início" erro={erros.horaInicio}>
-                    <Seletor id="horaInicio" valor={valores.horaInicio} desabilitado={enviando} erro={erros.horaInicio}
-                             onChange={(v) => alterar("horaInicio", v)}>
-                        <option value="">Selecione</option>
-                        {HORARIOS.map((h) => <option key={h} value={h} className="text-[#151520]">{h}</option>)}
-                    </Seletor>
+                    <input id="horaInicio" type="time" min={HORA_MIN} max={HORA_MAX} value={valores.horaInicio} disabled={enviando}
+                           onChange={(e) => alterar("horaInicio", e.target.value)}
+                           aria-invalid={!!erros.horaInicio} aria-describedby={erros.horaInicio ? "horaInicio-erro" : undefined}
+                           className={classeCampo(erros.horaInicio)} />
                 </Campo>
                 <Campo id="horaFim" rotulo="Horário - Fim" erro={erros.horaFim}>
-                    <Seletor id="horaFim" valor={horaFim} desabilitado={enviando} erro={erros.horaFim}
-                             onChange={(v) => alterar("horaFim", v)}>
-                        <option value="">Selecione</option>
-                        {opcoesFim.map((h) => <option key={h} value={h} className="text-[#151520]">{h}</option>)}
-                    </Seletor>
+                    <input id="horaFim" type="time" min={HORA_MIN} max={HORA_MAX} value={valores.horaFim} disabled={enviando}
+                           onChange={(e) => alterar("horaFim", e.target.value)}
+                           aria-invalid={!!erros.horaFim} aria-describedby={erros.horaFim ? "horaFim-erro" : undefined}
+                           className={classeCampo(erros.horaFim)} />
                 </Campo>
             </div>
 
@@ -243,7 +241,7 @@ export function ModalNovaReservaDispositivo({ open, onOpenChange, tipoInicial }:
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-2xl sm:p-10"
+                className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"

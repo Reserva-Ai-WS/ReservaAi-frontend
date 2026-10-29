@@ -1,7 +1,7 @@
 import type { ProblemDetails } from "@/lib/problem";
-import { inicioNoPassado } from "./contrato";
 import { dataComAntecedencia } from "./novaReserva";
 import type { TipoReserva } from "./types";
+import { foraDoExpediente, inicioNoPassado, MSG_EXPEDIENTE } from "./contrato";
 
 export type TipoDispositivo = Exclude<TipoReserva, "SALA">;
 
@@ -54,11 +54,14 @@ export function validar(v: NovaReservaDispositivoForm, maximo: number | null): E
     else if (v.data < dataComAntecedencia(0)) erros.data = "Não é possível reservar uma data passada.";
 
     if (!v.horaInicio) erros.horaInicio = "Informe o horário de início.";
+    else if (foraDoExpediente(v.horaInicio)) erros.horaInicio = MSG_EXPEDIENTE;
     else if (v.data && !erros.data && inicioNoPassado(v.data, v.horaInicio)) erros.horaInicio = "O início deve ser no futuro.";
+
     if (!v.horaFim) erros.horaFim = "Informe o horário de término.";
+    else if (foraDoExpediente(v.horaFim)) erros.horaFim = MSG_EXPEDIENTE;
     else if (v.horaInicio && v.horaFim <= v.horaInicio) erros.horaFim = "O término deve ser posterior ao início.";
 
-    if (!v.justificativa.trim()) erros.justificativa = "Informe a finalidade da reserva."; // RN-10
+    if (!v.justificativa.trim()) erros.justificativa = "Informe a finalidade da reserva.";
 
     return erros;
 }

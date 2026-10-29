@@ -7,8 +7,8 @@ import {ChevronDown, CircleX, Info} from "lucide-react";
 import {Dialog , DialogClose, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
 import {Campo , classeCampo} from "@/components/form/Campo";
 import { lerProblema, mensagemDe} from "@/lib/problem";
-import { inicioNoPassado } from "./contrato";
 import { consultarSalasDisponiveis } from "./disponibilidade";
+import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado } from "./contrato";
 import {
     dataMinima, errosDoProblema, validar,
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
@@ -37,6 +37,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
     const periodoValido = !!valores.data && !!valores.horaInicio && !!valores.horaFim
         && valores.data >= dataMinima() && valores.horaFim > valores.horaInicio
+        && !foraDoExpediente(valores.horaInicio) && !foraDoExpediente(valores.horaFim)
         && !inicioNoPassado(valores.data, valores.horaInicio);
     const chave = periodoValido ? `${valores.data}|${valores.horaInicio}|${valores.horaFim}` : null;
 
@@ -127,7 +128,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
     }
 
     return (
-        <form onSubmit={enviar} noValidate className="mt-6 space-y-5">
+        <form onSubmit={enviar} noValidate className="mt-4 space-y-4">
             <Campo id="salaId" rotulo="Sala" erro={erroSala} dica={buscando ? "Verificando as salas disponíveis..." : undefined}>
                 <div className="relative">
                     <select
@@ -151,10 +152,10 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
             <div className="grid grid-cols-2 gap-4">
                 <Campo id="horaInicio" rotulo="Horário - Início" erro={erros.horaInicio}>
-                    <input {...props("horaInicio")} type="time" className={classeCampo(erros.horaInicio)} />
+                    <input {...props("horaInicio")} type="time" min={HORA_MIN} max={HORA_MAX} className={classeCampo(erros.horaInicio)} />
                 </Campo>
                 <Campo id="horaFim" rotulo="Horário - Fim" erro={erros.horaFim}>
-                    <input {...props("horaFim")} type="time" className={classeCampo(erros.horaFim)} />
+                    <input {...props("horaFim")} type="time" min={HORA_MIN} max={HORA_MAX} className={classeCampo(erros.horaFim)} />
                 </Campo>
             </div>
 
@@ -195,7 +196,7 @@ export function ModalNovaReservaSala({ open, onOpenChange, salas, salaInicialId 
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10"
+                className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"
