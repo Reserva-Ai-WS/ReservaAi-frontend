@@ -167,12 +167,12 @@ export function ModalAlterarSala({ open, onOpenChange, salas, role }: Props) {
         <Dialog open={open} onOpenChange={onOpenChange}>
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-lg sm:p-10"
+                className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"
                             className="absolute right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-9" />
+                        <CircleX className="size-7" />
                     </button>
                 </DialogClose>
 
