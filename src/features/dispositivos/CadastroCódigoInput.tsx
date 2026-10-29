@@ -15,11 +15,12 @@ export function CodesInput({
                                disabled = false,
                            }: CodesInputProps) {
     const [inputValue, setInputValue] = useState("");
+    const CODE_LENGTH = 5;
 
     function addCode() {
         const code = inputValue.trim();
 
-        if (!code || disabled) return;
+        if (code.length !== CODE_LENGTH || disabled) return;
 
         const alreadyExists = codes.some(
             (existingCode) =>
@@ -65,11 +66,13 @@ export function CodesInput({
                     id="device-code"
                     type="text"
                     inputMode="numeric"
+                    maxLength={CODE_LENGTH}
+                    pattern="\d{5}"
                     value={inputValue}
                     onChange={(event) => setInputValue(event.target.value.replace(/\D/g, ""))}
                     onKeyDown={handleKeyDown}
                     disabled={disabled}
-                    placeholder="Digite o código"
+                    placeholder="Digite o código (5 números)"
                     className="h-[55px] min-w-0 flex-1 rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[24px] font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none placeholder:text-[#999999] focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
                 />
 

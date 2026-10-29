@@ -130,7 +130,6 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                 </>
             );
         } else if (funcao === "remover") {
-            let atualizarSalas;
             return (
                 <>
                     <button onClick={() => setAberta(true)} className={className}>

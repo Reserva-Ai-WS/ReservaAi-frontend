@@ -19,6 +19,7 @@ export function validar(v: NovoUsuario): ErrosUsuario {
     const erros: ErrosUsuario = {};
     if (!v.name.trim()) erros.name = "Informe o nome completo.";
     if (!v.registration.trim()) erros.registration = "Informe o número de cadastro.";
+    else if (!/^\d{5}$/.test(v.registration.trim())) erros.registration = "O número de cadastro deve ter 5 dígitos.";
     if (!v.role) erros.role = "Selecione um perfil.";
     if (!v.email.trim()) erros.email = "Informe o e-mail.";
     else if (!EMAIL.test(v.email.trim())) erros.email = "Informe um e-mail válido.";

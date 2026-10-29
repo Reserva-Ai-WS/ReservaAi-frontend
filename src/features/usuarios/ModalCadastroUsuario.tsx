@@ -100,8 +100,10 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <Campo id="registration" rotulo="Número de cadastro" erro={erros.registration}>
-                    <input {...props("registration")} onChange={(e) => alterar("registration", e.target.value.replace(/\D/g, ""))}
+                    <input {...props("registration")} onChange={(e) => alterar("registration", e.target.value.replace(/\D/g, "").slice(0, 5))}
                            inputMode="numeric"
+                           maxLength={5}
+                           pattern="\d{5}"
                            placeholder="00000" autoComplete="off" className={campo(erros.registration)} />
                 </Campo>
 
