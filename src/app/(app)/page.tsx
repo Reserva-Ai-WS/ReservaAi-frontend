@@ -40,7 +40,7 @@ export default async function CalendarioPage() {
                     itens={salas}
                     gerenciarCatalogo={catalogo}
                     role={role}
-                    className="lg:max-h-[calc(50%-12px)] lg:min-h-0"
+                    className="lg:max-h-[calc(55%-12px)] lg:min-h-0"
                 />
                 <PainelReserva
                     titulo="Reserva - Dispositivo"
