@@ -19,6 +19,12 @@ export function tipoDoNome(nome?: string): TipoDispositivo | undefined {
     return undefined;
 }
 
+export function normalizarTipo(valor?: string): TipoDispositivo | undefined {
+    if (!valor) return undefined;
+    const id = valor.trim().toUpperCase();
+    return DISPOSITIVOS.find((d) => d.id === id)?.id ?? tipoDoNome(valor);
+}
+
 export const HORARIOS = Array.from({ length: 33 }, (_, i) => {
     const minutos = 6 * 60 + i * 30;
     return `${String(Math.floor(minutos / 60)).padStart(2, "0")}:${String(minutos % 60).padStart(2, "0")}`;
