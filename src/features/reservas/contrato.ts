@@ -10,9 +10,16 @@ export const HORA_MIN = "07:30";
 export const HORA_MAX = "21:45";
 export const foraDoExpediente = (hora: string) => hora < HORA_MIN || hora > HORA_MAX;
 export const MSG_EXPEDIENTE = `Escolha um horário entre ${HORA_MIN} e ${HORA_MAX}.`;
+export const MSG_FIM_DE_SEMANA = "Não é possível reservar aos sábados e domingos.";
 
 export function inicioNoPassado(data: string, hora: string, agora = Date.now()): boolean {
     return new Date(`${data}T${hora}:00${OFFSET_SAO_PAULO}`).getTime() <= agora;
+}
+
+export function ehFimDeSemana(data: string): boolean {
+    const [a, m, d] = data.split("-").map(Number);
+    const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay(); // 0 = domingo, 6 = sábado
+    return dia === 0 || dia === 6;
 }
 
 export const CATEGORIA: Record<Exclude<TipoReserva, "SALA">, string> = {

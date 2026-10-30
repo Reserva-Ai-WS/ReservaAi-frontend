@@ -1,7 +1,8 @@
 import type { ProblemDetails } from "@/lib/problem";
 import { dataComAntecedencia } from "./novaReserva";
 import type { TipoReserva } from "./types";
-import { foraDoExpediente, inicioNoPassado, MSG_EXPEDIENTE } from "./contrato";
+import { ehFimDeSemana, foraDoExpediente, inicioNoPassado, MSG_EXPEDIENTE, MSG_FIM_DE_SEMANA } from "./contrato";
+
 
 export type TipoDispositivo = Exclude<TipoReserva, "SALA">;
 
@@ -58,6 +59,7 @@ export function validar(v: NovaReservaDispositivoForm, maximo: number | null): E
 
     if (!v.data) erros.data = "Informe a data.";
     else if (v.data < dataComAntecedencia(0)) erros.data = "Não é possível reservar uma data passada.";
+    else if (ehFimDeSemana(v.data)) erros.data = MSG_FIM_DE_SEMANA;
 
     if (!v.horaInicio) erros.horaInicio = "Informe o horário de início.";
     else if (foraDoExpediente(v.horaInicio)) erros.horaInicio = MSG_EXPEDIENTE;

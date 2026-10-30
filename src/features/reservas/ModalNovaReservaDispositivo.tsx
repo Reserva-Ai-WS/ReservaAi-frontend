@@ -10,7 +10,7 @@ import { lerProblema, mensagemDe } from "@/lib/problem";
 import { cn } from "@/lib/utils";
 import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
-import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado } from "./contrato";
+import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado, ehFimDeSemana } from "./contrato";
 import {
     DISPOSITIVOS, errosDoProblema, normalizarTipo, validar,
     type CampoDispositivo, type ErrosDispositivo, type NovaReservaDispositivoForm, type TipoDispositivo,
@@ -56,6 +56,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
     const horaFim = valores.horaFim;
 
     const periodoValido = !!valores.data && !!valores.horaInicio && !!horaFim && horaFim > valores.horaInicio
+        && !ehFimDeSemana(valores.data)
         && !foraDoExpediente(valores.horaInicio) && !foraDoExpediente(horaFim)
         && valores.data >= dataComAntecedencia(0) && !inicioNoPassado(valores.data, valores.horaInicio);
     const chave = valores.tipo
