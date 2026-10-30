@@ -98,7 +98,7 @@ function Formulario({ salas, onCancelar, onSucesso }: {
                     <select
                         id="salaId" value={salaId} disabled={enviando} onChange={(e) => escolherSala(e.target.value)}
                         aria-invalid={!!erros.salaId} aria-describedby={erros.salaId ? "salaId-erro" : undefined}
-                        className={`${classeCampo(erros.salaId)} appearance-none pr-11 ${salaId ? "" : "text-slate-400"}`}
+                        className={`${classeCampo(erros.salaId)} ${salaId ? "" : "text-slate-400"} h-[55px] w-full appearance-none rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60`}
                     >
                         <option value="">Selecione</option>
                         {salas.map((s) => (
