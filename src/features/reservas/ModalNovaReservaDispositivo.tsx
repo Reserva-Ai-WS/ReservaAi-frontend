@@ -12,14 +12,15 @@ import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
 import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado } from "./contrato";
 import {
-    DISPOSITIVOS, errosDoProblema, validar,
+    DISPOSITIVOS, errosDoProblema, normalizarTipo, validar,
     type CampoDispositivo, type ErrosDispositivo, type NovaReservaDispositivoForm, type TipoDispositivo,
 } from "./novaReservaDispositivo";
 
 interface Props {
     open: boolean;
     onOpenChange: (aberto: boolean) => void;
-    tipoInicial?: TipoDispositivo;
+    /** Dispositivo do botão clicado: "TABLET", "Tablet" ou o nome do item. */
+    tipoInicial?: string;
 }
 
 function Seletor({ id, valor, desabilitado, erro, onChange, children }: {
@@ -41,11 +42,11 @@ function Seletor({ id, valor, desabilitado, erro, onChange, children }: {
 }
 
 function Formulario({ tipoInicial, onCancelar, onSucesso }: {
-    tipoInicial?: TipoDispositivo; onCancelar: () => void; onSucesso: () => void;
+    tipoInicial?: string; onCancelar: () => void; onSucesso: () => void;
 }) {
     const router = useRouter();
     const [valores, setValores] = useState<NovaReservaDispositivoForm>({
-        tipo: tipoInicial ?? "", quantidade: "1", data: "", horaInicio: "08:00", horaFim: "10:00", justificativa: "",
+        tipo: normalizarTipo(tipoInicial) ?? "", quantidade: "1", data: "", horaInicio: "08:00", horaFim: "10:00", justificativa: "",
     });
     const [erros, setErros] = useState<ErrosDispositivo>({});
     const [erroGeral, setErroGeral] = useState<string | null>(null);
@@ -80,6 +81,12 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
     const atual = Number.isInteger(Number(valores.quantidade)) && Number(valores.quantidade) >= 1 ? Number(valores.quantidade) : 1;
 
+    useEffect(() => {
+        if (disponivel !== null && disponivel >= 1 && Number(valores.quantidade) > disponivel) {
+            setValores((v) => ({ ...v, quantidade: String(disponivel) }));
+        }
+    }, [disponivel, valores.quantidade]);
+
     function alterar(nome: CampoDispositivo, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
         setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
@@ -89,9 +96,11 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
     function textoEstoque() {
         if (!dispositivo) return "Selecione o dispositivo para ver a quantidade disponível.";
         if (buscando) return "Verificando a disponibilidade...";
-        if (disponivel === null) return "A quantidade disponível será conferida ao enviar a solicitação.";
+        if (disponivel === null) return "A quantidade indisponível. Verifique se preencheu todos os campos.";
         if (disponivel === 0) return `Não há ${dispositivo.plural} disponíveis ${periodoValido ? "neste período" : "no momento"}.`;
-        return `Há somente ${disponivel} ${disponivel === 1 ? dispositivo.singular : dispositivo.plural} para a reserva`;
+        return disponivel === 1
+            ? "Tem 1 unidade disponível para reserva"
+            : `Tem ${disponivel} unidades disponíveis para reserva`;
     }
 
     async function enviar(e: FormEvent) {
@@ -153,7 +162,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
             <Campo id="tipo" rotulo="Dispositivo" erro={erros.tipo}>
                 <Seletor id="tipo" valor={valores.tipo} desabilitado={enviando} erro={erros.tipo}
                          onChange={(v) => alterar("tipo", v)}>
-                    <option value="">Selecione</option>
+                    <option value="" disabled>Selecione</option>
                     {DISPOSITIVOS.map((d) => <option key={d.id} value={d.id} className="text-[#151520]">{d.rotulo}</option>)}
                 </Seletor>
             </Campo>
@@ -167,12 +176,18 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
                     </button>
                     <input
                         id="quantidade" inputMode="numeric" value={valores.quantidade} disabled={enviando}
-                        onChange={(e) => alterar("quantidade", e.target.value.replace(/\D/g, "").slice(0, 4))}
+                        onChange={(e) => {
+                            const digitado = e.target.value.replace(/\D/g, "").slice(0, 4);
+                            const limitado = disponivel !== null && disponivel >= 1 && Number(digitado) > disponivel
+                                ? String(disponivel)
+                                : digitado;
+                            alterar("quantidade", limitado);
+                        }}
                         aria-invalid={!!erros.quantidade} aria-describedby={erros.quantidade ? "quantidade-erro" : undefined}
                         className={cn(classeCampo(erros.quantidade), "w-24 shrink-0 px-2 text-center")}
                     />
                     <button type="button" aria-label="Aumentar quantidade" className={botaoQtd}
-                            disabled={enviando || (disponivel !== null && atual >= disponivel)}
+                            disabled={enviando || buscando || (disponivel !== null && atual >= disponivel)}
                             onClick={() => alterar("quantidade", String(atual + 1))}>
                         <Plus className="size-4" />
                     </button>
@@ -253,7 +268,7 @@ export function ModalNovaReservaDispositivo({ open, onOpenChange, tipoInicial }:
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Nova Reserva de Dispositivo</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">Reserva - Dispositivo</DialogDescription>
 
-                <Formulario tipoInicial={tipoInicial} onCancelar={fechar} onSucesso={fechar} />
+                <Formulario key={tipoInicial ?? "nenhum"} tipoInicial={tipoInicial} onCancelar={fechar} onSucesso={fechar} />
             </DialogContent>
         </Dialog>
     );
