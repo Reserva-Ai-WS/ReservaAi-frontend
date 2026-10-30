@@ -12,6 +12,7 @@ import {tipoDoNome} from "@/features/reservas/novaReservaDispositivo";
 import type {SalaOpcao} from "@/features/reservas/novaReserva";
 import {RemoverSalaDialog} from "@/features/salas/RemoverSalaDialog";
 import {useRouter} from "next/navigation";
+import {EditarDispositivosDialog} from "@/features/dispositivos/EditarDispositivosDialog";
 
 type Props = {
     texto: string;
@@ -66,11 +67,11 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                         {texto}
                     </button>
 
-                    {/*<EditarDispositivosDialog*/}
-                    {/*    open={aberta}*/}
-                    {/*    onOpenChange={setAberta}*/}
-                    {/*    role={role}*/}
-                    {/*/>*/}
+                    <EditarDispositivosDialog
+                        open={aberta}
+                        onOpenChange={setAberta}
+                        role={role as DeviceRole}
+                    />
                 </>
             );
         } else if (funcao === "remover") {

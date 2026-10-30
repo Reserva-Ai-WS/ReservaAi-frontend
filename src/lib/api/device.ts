@@ -7,8 +7,6 @@ export interface RequestDeviceDTO {
     serialNumbers: string[];
 }
 
-// As chamadas passam pelo route do Next (app/api/dispositivos),
-// que lê o token do cookie e envia ao back como "Authorization: Bearer".
 const ROTA = "/api/dispositivos";
 
 export async function createDevices(data: RequestDeviceDTO): Promise<void> {
@@ -23,6 +21,27 @@ export async function createDevices(data: RequestDeviceDTO): Promise<void> {
             mensagemDe(await lerProblema(res), "Não foi possível cadastrar os dispositivos.")
         );
     }
+}
+
+export async function updateDevicesAvailability(
+    deviceCategory: DeviceType,
+    serialNumbers: string[],
+    availabe: boolean
+): Promise<void> {
+
+    const res = await fetch(ROTA, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({deviceCategory, serialNumbers, availabe}),
+    });
+
+    if (!res.ok) return;
+
+    if (res.status === 404) {
+        throw new Error("Um ou mais códigos não foram encontrados nessa categoria");
+    }
+
+    throw new Error(mensagemDe(await lerProblema(res),"Erro ao alterar dispositivos."))
 }
 
 export async function removeDevices(
