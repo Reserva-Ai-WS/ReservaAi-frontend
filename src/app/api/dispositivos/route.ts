@@ -7,12 +7,12 @@ import { getAllowedDeviceTypes, type DeviceRole } from "@/lib/auth/device.permis
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
 
-async function repassar(request: Request, method: "POST" | "DELETE") {
+async function repassar(request: Request, method: "POST" | "DELETE" | "PATCH") {
     const role = (await cookies()).get("role")?.value;
     const permitidos =
         role === "WEG" || role === "MANAGEMENT" ? getAllowedDeviceTypes(role as DeviceRole) : [];
 
-    let dados: { deviceCategory?: DeviceType; serialNumbers?: string[] };
+    let dados: { deviceCategory?: DeviceType; serialNumbers?: string[] , available?: boolean};
     try {
         dados = await request.json();
     } catch {
@@ -23,12 +23,17 @@ async function repassar(request: Request, method: "POST" | "DELETE") {
         return problema(403, "Acesso negado", "Seu perfil não pode gerenciar esse tipo de dispositivo.");
     }
 
+    if (method === "PATCH" && typeof dados.available !== "boolean") {
+        return problema(400,"Requisição Inválida", "Informe se o dispositivo está disponível ou indisponível.");
+    }
+
     const res = await apiFetch("/devices", {
         method,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
             deviceCategory: dados.deviceCategory,
             serialNumbers: dados.serialNumbers ?? [],
+            available: dados.available
         }),
     });
 
@@ -42,6 +47,10 @@ async function repassar(request: Request, method: "POST" | "DELETE") {
 
 export function POST(request: Request) {
     return repassar(request, "POST");
+}
+
+export function PATCH(request: Request) {
+    return repassar(request, "PATCH");
 }
 
 export function DELETE(request: Request) {
