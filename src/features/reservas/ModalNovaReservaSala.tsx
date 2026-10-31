@@ -8,7 +8,7 @@ import {Dialog , DialogClose, DialogContent, DialogDescription, DialogTitle} fro
 import {Campo , classeCampo} from "@/components/form/Campo";
 import { lerProblema, mensagemDe} from "@/lib/problem";
 import { consultarSalasDisponiveis } from "./disponibilidade";
-import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado } from "./contrato";
+import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado, ehFimDeSemana } from "./contrato";
 import {
     dataMinima, errosDoProblema, validar,
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
@@ -36,6 +36,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
     const [resultado, setResultado] = useState<{chave: string; lista: SalaOpcao[] | null} | null>(null);
 
     const periodoValido = !!valores.data && !!valores.horaInicio && !!valores.horaFim
+        && !ehFimDeSemana(valores.data)
         && valores.data >= dataMinima() && valores.horaFim > valores.horaInicio
         && !foraDoExpediente(valores.horaInicio) && !foraDoExpediente(valores.horaFim)
         && !inicioNoPassado(valores.data, valores.horaInicio);

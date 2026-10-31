@@ -16,10 +16,10 @@ export function CodesInput({
                            }: CodesInputProps) {
     const [inputValue, setInputValue] = useState("");
     const CODE_LENGTH = 5;
+    const isCodeComplete = inputValue.length === CODE_LENGTH;
 
     function addCode() {
         const code = inputValue.trim();
-
         if (code.length !== CODE_LENGTH || disabled) return;
 
         const alreadyExists = codes.some(
@@ -79,7 +79,7 @@ export function CodesInput({
                 <button
                     type="button"
                     onClick={addCode}
-                    disabled={disabled || !inputValue.trim()}
+                    disabled={disabled || !isCodeComplete}
                     aria-label="Adicionar código"
                     className="flex h-[55px] w-[55px] shrink-0 items-center justify-center rounded-[13px] bg-[#073780] text-white transition hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
                 >
