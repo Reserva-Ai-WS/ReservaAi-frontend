@@ -75,7 +75,7 @@ export function RemoveDeviceCodeInput({
                     onClick={addCode}
                     disabled={disabled || !isCodeComplete}
                     aria-label="Adicionar código"
-                    className="flex h-[55px] w-[55px] shrink-0 items-center justify-center rounded-[13px] bg-[#003078] text-white transition hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-[55px] w-[55px] shrink-0 cursor-pointer items-center justify-center rounded-[13px] bg-[#003078] text-white transition hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <Plus size={32} strokeWidth={2.5} />
                 </button>
@@ -105,7 +105,7 @@ export function RemoveDeviceCodeInput({
                                 onClick={() => removeCode(item)}
                                 disabled={disabled}
                                 aria-label={`Remover código ${item}`}
-                                className="shrink-0 text-[#252525] transition hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
+                                className="shrink-0 text-[#252525] cursor-pointer transition hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-50"
                             >
                                 <Trash2
                                     size={20}

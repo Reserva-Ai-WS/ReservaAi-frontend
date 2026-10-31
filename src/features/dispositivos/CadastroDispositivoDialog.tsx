@@ -172,7 +172,7 @@ export function CadastroDispositivoDialog({
                         onClick={closeDialog}
                         disabled={saving}
                         aria-label="Fechar formulário"
-                        className="absolute right-6 top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                        className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer  items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
                     >
                         <CircleX
                             className="h-[30px] w-[30px]"
@@ -213,7 +213,7 @@ export function CadastroDispositivoDialog({
                                             event.target.value as DeviceType | ""
                                         )
                                     }
-                                    className="h-[55px] w-full appearance-none rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
+                                    className="h-[55px] w-full appearance-none rounded-[13px] cursor-pointer border border-[#272477] bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
                                     style={{
                                         backgroundImage:
                                             "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b0b0b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
@@ -258,7 +258,7 @@ export function CadastroDispositivoDialog({
                             variant="outline"
                             disabled={saving}
                             onClick={closeDialog}
-                            className="h-[55px] flex-1 rounded-[13px] border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
                         >
                             Cancelar
                         </Button>
@@ -266,7 +266,7 @@ export function CadastroDispositivoDialog({
                         <Button
                             type="submit"
                             disabled={saving || (!isManager && !type)}
-                            className="h-[55px] flex-1 rounded-[13px] bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
                         >
                             {saving ? "Cadastrando..." : "Salvar alterações"}
                         </Button>

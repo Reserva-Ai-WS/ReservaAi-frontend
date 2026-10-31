@@ -4,7 +4,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronDown, CircleX, Info } from "lucide-react";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Campo, classeCampo } from "@/components/form/Campo";
 import type { SalaOpcao } from "@/features/reservas/novaReserva";
 import { lerProblema, mensagemDe } from "@/lib/problem";
@@ -29,15 +29,15 @@ const STATUS = [
     { valor: false, rotulo: "Indisponível", classe: "bg-[#ee5648] text-white" },
 ];
 
-function Formulario({ salas, onCancelar, onSucesso }: {
+function Formulario({ salas, onCancelar, onSucesso, enviando, setEnviando }: {
     salas: SalaEditavel[]; onCancelar: () => void; onSucesso: () => void;
+    enviando: boolean; setEnviando: (valor: boolean) => void;
 }) {
     const router = useRouter();
     const [salaId, setSalaId] = useState("");
     const [disponivel, setDisponivel] = useState<boolean | null>(null);
     const [erros, setErros] = useState<Erros>({});
     const [erroGeral, setErroGeral] = useState<string | null>(null);
-    const [enviando, setEnviando] = useState(false);
 
     function escolherSala(id: string) {
         setSalaId(id);
@@ -119,7 +119,7 @@ function Formulario({ salas, onCancelar, onSucesso }: {
                                 key={o.rotulo} type="button" aria-pressed={ativo} disabled={enviando}
                                 onClick={() => escolherStatus(o.valor)}
                                 className={cn(
-                                    "flex h-12 items-center justify-center gap-2 rounded-xl text-base font-bold transition",
+                                    "flex h-12 items-center cursor-pointer justify-center gap-2 rounded-xl text-base font-bold transition",
                                     o.classe,
                                     ativo ? "ring-4 ring-[#0b0b5e]/50" : disponivel !== null && "opacity-50",
                                 )}
@@ -146,11 +146,11 @@ function Formulario({ salas, onCancelar, onSucesso }: {
 
             <div className="grid grid-cols-2 gap-4">
                 <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
                 <button type="submit" disabled={enviando}
-                        className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Salvando..." : "Salvar alterações"}
                 </button>
             </div>
@@ -159,27 +159,44 @@ function Formulario({ salas, onCancelar, onSucesso }: {
 }
 
 export function ModalAlterarSala({ open, onOpenChange, salas, role }: Props) {
+    const [saving, setSaving] = useState(false);
+
     if (role !== "WEG") return null;
 
-    const fechar = () => onOpenChange(false);
+    function closeDialog() {
+        if (saving) return;
+        onOpenChange(false);
+    }
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
+        <Dialog open={open} onOpenChange={(aberto) => !aberto && closeDialog()}>
             <DialogContent
                 showCloseButton={false}
                 className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
             >
-                <DialogClose asChild>
-                    <button type="button" aria-label="Fechar"
-                            className="absolute right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-7" />
-                    </button>
-                </DialogClose>
+                <button
+                    type="button"
+                    onClick={closeDialog}
+                    disabled={saving}
+                    aria-label="Fechar formulário"
+                    className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                >
+                    <CircleX
+                        className="h-[30px] w-[30px]"
+                        strokeWidth={2.4}
+                    />
+                </button>
 
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Alterar Sala</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">WEG - Salas</DialogDescription>
 
-                <Formulario salas={salas} onCancelar={fechar} onSucesso={fechar} />
+                <Formulario
+                    salas={salas}
+                    onCancelar={closeDialog}
+                    onSucesso={() => onOpenChange(false)}
+                    enviando={saving}
+                    setEnviando={setSaving}
+                />
             </DialogContent>
         </Dialog>
     );

@@ -2,7 +2,8 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { Paginacao } from "./Paginacao";
+import { Paginacao } from "@/components/Paginacao";
+import { usePaginacao } from "@/hooks/usePaginacao";
 import { useRouter } from "next/navigation";
 import {
     CalendarDays,
@@ -17,7 +18,8 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CancelarDialog, DetalhesDialog } from "./ReservaDialogs";
+import { CancelarReservaDialog } from "./CancelarReserva";
+import { DetalhesDialog } from "./ReservaDialogs";
 import { StatusBadge } from "./StatusBadge";
 import type { Reserva, TipoReserva } from "./types";
 import { ehSala, filtrar, formatarDataHora, podeCancelar, rotuloTipo, type Aba, type Periodo } from "./utils";
@@ -37,7 +39,6 @@ const PERIODOS: { id: Periodo; label: string }[] = [
     { id: "MES", label: "Este mês" },
 ];
 
-const POR_PAGINA = 6;
 const GRID = "md:grid md:grid-cols-[2fr_1.2fr_1.4fr_1fr_1.6fr_1fr_9rem] md:items-center md:gap-4";
 
 function Celula({ rotulo, children }: { rotulo: string; children: ReactNode }) {
@@ -56,34 +57,24 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
     const [periodo, setPeriodo] = useState<Periodo>("TODOS");
     const [detalhe, setDetalhe] = useState<Reserva | null>(null);
     const [cancelar, setCancelar] = useState<Reserva | null>(null);
-    const [pagina, setPagina] = useState(1);
 
     const visiveis = useMemo(() => filtrar(reservas, { aba, busca, periodo }), [reservas, aba, busca, periodo]);
-
-    const totalPaginas = Math.max(1, Math.ceil(visiveis.length / POR_PAGINA));
-    const paginaAtual = Math.min(pagina, totalPaginas);
-
-    const pagina_ = useMemo(
-        () => visiveis.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA),
-        [visiveis, paginaAtual],
-    );
+    const { listaRef, itens, paginacao, voltarAoInicio } = usePaginacao(visiveis, !erro && visiveis.length > 0);
 
     return (
-        <section className="flex min-h-[calc(100dvh-8rem)] flex-col">
+        <section className="flex h-full min-h-0 flex-col">
             <h1 className="text-4xl font-bold text-[#00004D]">Minhas Reservas</h1>
             <p className="mt-1 text-base text-[#151520]">Acompanhe todas as suas reservas de salas e dispositivos.</p>
 
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <div className="mt-6 flex shrink-0 flex-wrap items-center justify-between gap-3">
                 <div className="flex flex-wrap gap-2" role="group" aria-label="Filtrar por tipo">
                     {ABAS.map(({ id, label, Icone }) => (
                         <button
                             key={id}
                             type="button"
                             aria-pressed={aba === id}
-                            onClick={() => { setAba(id); setPagina(1); }}
-                            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
-                            onChange={(e) => { setPeriodo(e.target.value as Periodo); setPagina(1); }}
-                            className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-base font-medium transition-colors ${
+                            onClick={() => { setAba(id); voltarAoInicio(); }}
+                            className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-base font-medium transition-colors cursor-pointer ${
                                 aba === id
                                     ? "border-[#0b3a78] bg-[#0b3a78] text-white"
                                     : "border-slate-300 bg-white text-slate-800 hover:bg-slate-50"
@@ -99,7 +90,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                         <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
                         <Input
                             value={busca}
-                            onChange={(e) => setBusca(e.target.value)}
+                            onChange={(e) => { setBusca(e.target.value); voltarAoInicio(); }}
                             placeholder="Pesquisar por nome, tipo ou status..."
                             aria-label="Pesquisar reservas"
                             className="h-9 border-slate-300 bg-white pl-9 text-sm"
@@ -107,17 +98,17 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                     </div>
                     <select
                         value={periodo}
-                        onChange={(e) => setPeriodo(e.target.value as Periodo)}
+                        onChange={(e) => { setPeriodo(e.target.value as Periodo); voltarAoInicio(); }}
                         aria-label="Filtrar por período"
-                        className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                        className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm cursor-pointer"
                     >
                         {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
                     </select>
                 </div>
             </div>
 
-            <div className="mt-4 flex-1 overflow-hidden rounded-2xl border border-slate-300 bg-white">
-                <div className={`hidden bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#00004D] ${GRID}`}>
+            <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white">
+                <div className={`hidden shrink-0 bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#00004D] ${GRID}`}>
                     <span>Reserva</span><span>Tipo</span><span>Item</span><span>Quantidade</span><span>Período</span><span>Status</span><span />
                 </div>
 
@@ -139,15 +130,15 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                         Nenhuma reserva encontrada com esses filtros.
                     </p>
                 ) : (
-                    <ul className="space-y-3 p-4">
-                        {pagina_.map((r) => {
+                    <ul ref={listaRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+                        {itens.map((r) => {
                             const Icone = ICONE[r.tipo];
                             const sala = ehSala(r);
                             return (
                                 <li
                                     key={r.id}
                                     onClick={() => setDetalhe(r)}
-                                    className={`cursor-pointer rounded-xl border border-slate-300 bg-white p-4 transition-colors hover:bg-slate-50 md:px-6 ${GRID}`}
+                                    className={`shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white p-4 transition-colors hover:bg-slate-50 md:px-6 ${GRID}`}
                                 >
                                     <div className="flex items-center gap-3">
                                         <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[#0b3a78]">
@@ -195,7 +186,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                                     <div className="mt-3 md:mt-0">
                                         {podeCancelar(r) ? (
                                             <Button
-                                                className="h-9 w-full bg-[#0b3a78] text-white hover:bg-[#09305f]"
+                                                className="h-9 w-full bg-[#0b3a78] text-white hover:bg-[#09305f] cursor-pointer"
                                                 onClick={(e) => { e.stopPropagation(); setCancelar(r); }}
                                             >
                                                 Cancelar Reserva
@@ -211,17 +202,10 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 )}
             </div>
 
-            {!erro && (
-                <Paginacao
-                    pagina={paginaAtual}
-                    porPagina={POR_PAGINA}
-                    total={visiveis.length}
-                    onChange={(p) => { setPagina(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                />
-            )}
+            {!erro && <Paginacao {...paginacao} unidade={["reserva", "reservas"]} />}
 
             <DetalhesDialog reserva={detalhe} onClose={() => setDetalhe(null)} />
-            <CancelarDialog
+            <CancelarReservaDialog
                 reserva={cancelar}
                 onClose={() => setCancelar(null)}
                 onCancelada={() => { setCancelar(null); router.refresh(); }}

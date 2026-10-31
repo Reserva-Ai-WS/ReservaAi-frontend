@@ -156,7 +156,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
         }
     }
 
-    const botaoQtd = "grid size-12 place-items-center rounded-xl border border-[#2a2275] bg-white text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-40";
+    const botaoQtd = "grid size-12 place-items-center cursor-pointer rounded-xl border border-[#2a2275] bg-white text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-40";
 
     return (
         <form onSubmit={enviar} noValidate className="mt-4 space-y-4">
@@ -226,7 +226,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
                 <input id="justificativa" value={valores.justificativa} disabled={enviando} maxLength={500} autoComplete="off"
                        onChange={(e) => alterar("justificativa", e.target.value)}
                        aria-invalid={!!erros.justificativa} aria-describedby={erros.justificativa ? "justificativa-erro" : undefined}
-                       placeholder="Ex.: Aula prática, reunião de equipe" className={classeCampo(erros.justificativa)} />
+                       placeholder="Ex.: Aula prática, reunião de equipe" className={`${classeCampo(erros.justificativa)} !cursor-text`} />
             </Campo>
 
             <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
@@ -238,11 +238,11 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
             <div className="grid grid-cols-2 gap-4">
                 <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
                 <button type="submit" disabled={enviando}
-                        className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Enviando..." : "Solicitar Reserva"}
                 </button>
             </div>
@@ -261,7 +261,7 @@ export function ModalNovaReservaDispositivo({ open, onOpenChange, tipoInicial }:
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"
-                            className="absolute right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
+                            className="absolute right-5 top-5 cursor-pointer rounded-full text-[#0b0b5e] hover:opacity-70">
                         <CircleX className="size-9" />
                     </button>
                 </DialogClose>

@@ -7,6 +7,8 @@ import { ModalCadastroUsuario } from "./ModalCadastroUsuario";
 import type {Role, Usuario} from "./types";
 import { ROTULO_ROLE } from "./utils";
 import ModalRemoverUsuario from "./ModalRemoverUsuario";
+import { Paginacao } from "@/components/Paginacao";
+import { usePaginacao } from "@/hooks/usePaginacao";
 
 const GRID = "md:grid md:grid-cols-[2fr_1fr_2fr_1.3fr_auto] md:items-center md:gap-4";
 
@@ -28,6 +30,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
     const [warning, setWarning] = useState<string | null>(null);
 
     const isAdmin = logado.role === "ADMIN";
+    const { listaRef, itens, paginacao } = usePaginacao(usuarios, !erro && usuarios.length > 0);
 
     useEffect(() => {
         if (!warning) return;
@@ -36,8 +39,8 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
     }, [warning]);
 
     return (
-        <section>
-            <div className="flex flex-wrap items-end justify-between gap-4">
+        <section className="flex h-full min-h-0 flex-col">
+            <div className="flex shrink-0 flex-wrap items-end justify-between gap-4">
                 <div>
                     <h1 className="text-3xl font-bold text-[#0f1a5c]">Usuários</h1>
                     <p className="mt-1 text-sm text-slate-700">Gerencie as contas e os perfis de acesso do sistema.</p>
@@ -49,11 +52,11 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
             </div>
 
             {warning && (
-                <p role="status" className="mt-4 rounded-lg bg-green-50 p-3 text-sm text-green-800">{warning}</p>
+                <p role="status" className="mt-4 shrink-0 rounded-lg bg-green-50 p-3 text-sm text-green-800">{warning}</p>
             )}
 
-            <div className="mt-6 overflow-hidden rounded-2xl border border-slate-300 bg-white">
-                <div className={`hidden bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#0f1a5c] ${GRID}`}>
+            <div className="mt-6 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white">
+                <div className={`hidden shrink-0 bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#0f1a5c] ${GRID}`}>
                     <span>Nome</span><span>Matrícula</span><span>E-mail</span><span>Perfil</span>
                 </div>
 
@@ -62,11 +65,11 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                 ) : usuarios.length === 0 ? (
                     <p className="px-4 py-12 text-center text-sm text-slate-600">Nenhum usuário cadastrado.</p>
                 ) : (
-                    <ul className="space-y-3 p-4">
-                        {usuarios.map((u) => {
+                    <ul ref={listaRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+                        {itens.map((u) => {
                             const user = u.email === logado.email;
                             return (
-                                <li key={u.id} className={`rounded-xl border border-slate-300 bg-white p-4 text-sm md:px-6 ${GRID}`}>
+                                <li key={u.id} className={`shrink-0 rounded-xl border border-slate-300 bg-white p-4 text-sm md:px-6 ${GRID}`}>
                                     <span className="block font-semibold">{u.name}</span>
                                     <span className="block text-slate-700">{u.registration}</span>
                                     <span className="block break-all text-slate-700">{u.email}</span>
@@ -79,7 +82,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                                                     onClick={() => setRemoving(u)}
                                                     disabled={user}
                                                     title={user ? "Você não pode remover a sua própria conta" : undefined}
-                                                    className="text-sm font-semibold text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline">
+                                                    className="text-sm font-semibold cursor-pointer text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline">
                                                 Remover
                                             </button>
                                         )}
@@ -90,6 +93,8 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                     </ul>
                 )}
             </div>
+
+            {!erro && <Paginacao {...paginacao} unidade={["usuário", "usuários"]} />}
 
             <ModalRemoverUsuario
                 user={removing}

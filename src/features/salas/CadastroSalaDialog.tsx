@@ -129,7 +129,7 @@ export function CadastroSalaDialog({
                         onClick={closeDialog}
                         disabled={saving}
                         aria-label="Fechar formulário"
-                        className="absolute right-6 top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                        className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
                     >
                         <CircleX
                             className="h-[30px] w-[30px]"
@@ -204,7 +204,7 @@ export function CadastroSalaDialog({
                             variant="outline"
                             disabled={saving}
                             onClick={closeDialog}
-                            className="h-[55px] flex-1 rounded-[13px] border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
                         >
                             Cancelar
                         </Button>
@@ -212,7 +212,7 @@ export function CadastroSalaDialog({
                         <Button
                             type="submit"
                             disabled={saving}
-                            className="h-[55px] flex-1 rounded-[13px] bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
                         >
                             {saving ? "Cadastrando..." : "Salvar alterações"}
                         </Button>

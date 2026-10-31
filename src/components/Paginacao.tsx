@@ -22,9 +22,10 @@ type Props = {
     porPagina: number;
     total: number;
     onChange: (pagina: number) => void;
+    unidade?: [singular: string, plural: string];
 };
 
-export function Paginacao({ pagina, porPagina, total, onChange }: Props) {
+export function Paginacao({ pagina, porPagina, total, onChange, unidade = ["item", "itens"] }: Props) {
     if (total === 0) return null;
 
     const totalPaginas = Math.max(1, Math.ceil(total / porPagina));
@@ -34,12 +35,9 @@ export function Paginacao({ pagina, porPagina, total, onChange }: Props) {
     const base = "grid h-9 min-w-9 place-items-center rounded-lg border px-2 text-sm transition-colors";
 
     return (
-        <nav
-            aria-label="Paginação"
-            className="sticky bottom-0 mt-auto flex flex-wrap items-center justify-between gap-3 border-slate-200 bg-white/95 py-3 backdrop-blur"
-        >
+        <nav aria-label="Paginação" className="flex shrink-0 flex-wrap items-center justify-between gap-3 pt-4">
             <p className="text-sm text-[#151520]">
-                Mostrando {primeiro}–{ultimo} de {total} {total === 1 ? "reserva" : "reservas"}
+                Mostrando {primeiro}–{ultimo} de {total} {total === 1 ? unidade[0] : unidade[1]}
             </p>
 
             <div className="flex items-center gap-2">

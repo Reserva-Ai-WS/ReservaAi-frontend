@@ -81,7 +81,7 @@ export function CodesInput({
                     onClick={addCode}
                     disabled={disabled || !isCodeComplete}
                     aria-label="Adicionar código"
-                    className="flex h-[55px] w-[55px] shrink-0 items-center justify-center rounded-[13px] bg-[#073780] text-white transition hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
+                    className="flex h-[55px] w-[55px] shrink-0 cursor-pointer items-center justify-center rounded-[13px] bg-[#073780] text-white transition hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
                 >
                     <Plus
                         className="h-[34px] w-[34px]"
@@ -114,7 +114,7 @@ export function CodesInput({
                                 onClick={() => removeCode(index)}
                                 disabled={disabled}
                                 aria-label={`Remover código ${code} da lista`}
-                                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md text-[#252525] transition hover:bg-gray-200 disabled:opacity-50"
+                                className="flex h-8 w-8 shrink-0 items-center cursor-pointer justify-center rounded-md text-[#252525] transition hover:bg-gray-200 disabled:opacity-50"
                             >
                                 <Trash2
                                     className="h-[19px] w-[19px]"
