@@ -2,6 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { Paginacao } from "./Paginacao";
 import { useRouter } from "next/navigation";
 import {
     CalendarDays,
@@ -36,7 +37,7 @@ const PERIODOS: { id: Periodo; label: string }[] = [
     { id: "MES", label: "Este mês" },
 ];
 
-
+const POR_PAGINA = 6;
 const GRID = "md:grid md:grid-cols-[2fr_1.2fr_1.4fr_1fr_1.6fr_1fr_9rem] md:items-center md:gap-4";
 
 function Celula({ rotulo, children }: { rotulo: string; children: ReactNode }) {
@@ -55,11 +56,20 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
     const [periodo, setPeriodo] = useState<Periodo>("TODOS");
     const [detalhe, setDetalhe] = useState<Reserva | null>(null);
     const [cancelar, setCancelar] = useState<Reserva | null>(null);
+    const [pagina, setPagina] = useState(1);
 
     const visiveis = useMemo(() => filtrar(reservas, { aba, busca, periodo }), [reservas, aba, busca, periodo]);
 
+    const totalPaginas = Math.max(1, Math.ceil(visiveis.length / POR_PAGINA));
+    const paginaAtual = Math.min(pagina, totalPaginas);
+
+    const pagina_ = useMemo(
+        () => visiveis.slice((paginaAtual - 1) * POR_PAGINA, paginaAtual * POR_PAGINA),
+        [visiveis, paginaAtual],
+    );
+
     return (
-        <section>
+        <section className="flex min-h-[calc(100dvh-8rem)] flex-col">
             <h1 className="text-4xl font-bold text-[#00004D]">Minhas Reservas</h1>
             <p className="mt-1 text-base text-[#151520]">Acompanhe todas as suas reservas de salas e dispositivos.</p>
 
@@ -70,7 +80,9 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                             key={id}
                             type="button"
                             aria-pressed={aba === id}
-                            onClick={() => setAba(id)}
+                            onClick={() => { setAba(id); setPagina(1); }}
+                            onChange={(e) => { setBusca(e.target.value); setPagina(1); }}
+                            onChange={(e) => { setPeriodo(e.target.value as Periodo); setPagina(1); }}
                             className={`inline-flex h-9 items-center gap-2 rounded-lg border px-3 text-base font-medium transition-colors ${
                                 aba === id
                                     ? "border-[#0b3a78] bg-[#0b3a78] text-white"
@@ -104,7 +116,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 </div>
             </div>
 
-            <div className="mt-4 overflow-hidden rounded-2xl border border-slate-300 bg-white">
+            <div className="mt-4 flex-1 overflow-hidden rounded-2xl border border-slate-300 bg-white">
                 <div className={`hidden bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#00004D] ${GRID}`}>
                     <span>Reserva</span><span>Tipo</span><span>Item</span><span>Quantidade</span><span>Período</span><span>Status</span><span />
                 </div>
@@ -128,7 +140,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                     </p>
                 ) : (
                     <ul className="space-y-3 p-4">
-                        {visiveis.map((r) => {
+                        {pagina_.map((r) => {
                             const Icone = ICONE[r.tipo];
                             const sala = ehSala(r);
                             return (
@@ -198,6 +210,15 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                     </ul>
                 )}
             </div>
+
+            {!erro && (
+                <Paginacao
+                    pagina={paginaAtual}
+                    porPagina={POR_PAGINA}
+                    total={visiveis.length}
+                    onChange={(p) => { setPagina(p); window.scrollTo({ top: 0, behavior: "smooth" }); }}
+                />
+            )}
 
             <DetalhesDialog reserva={detalhe} onClose={() => setDetalhe(null)} />
             <CancelarDialog
