@@ -16,7 +16,7 @@ const FILTROS: { id: Filtro; label: string; Icone: LucideIcon }[] = [
     { id: "DISPOSITIVOS", label: "Dispositivos", Icone: Laptop },
 ];
 
-const BOTAO = "h-8 rounded-lg px-6 text-xs font-semibold";
+const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
 const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
 const PRIMARIO = `${BOTAO} bg-[#0b3a78] text-white hover:bg-[#09305f]`;
 

@@ -10,7 +10,7 @@ import ModalRemoverUsuario from "./ModalRemoverUsuario";
 import { Paginacao } from "@/components/Paginacao";
 import { usePaginacao } from "@/hooks/usePaginacao";
 
-const GRID = "md:grid md:grid-cols-[2fr_1fr_2fr_1.3fr_auto] md:items-center md:gap-4";
+const GRID = "md:grid md:grid-cols-[2fr_1fr_2fr_1.3fr_6rem] md:items-center md:gap-4";
 
 export interface UsuarioLogado {
     email: string;
@@ -46,7 +46,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                     <p className="mt-1 text-sm text-slate-700">Gerencie as contas e os perfis de acesso do sistema.</p>
                 </div>
                 <button type="button" onClick={() => setCadastrando(true)}
-                        className="inline-flex h-10 items-center gap-2 rounded-lg bg-[#0b3a78] px-4 text-sm font-semibold text-white hover:bg-[#09305f]">
+                        className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#0b3a78] px-4 text-sm font-semibold text-white hover:bg-[#09305f]">
                     <UserPlus className="size-4" /> Cadastrar usuário
                 </button>
             </div>
@@ -56,8 +56,8 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
             )}
 
             <div className="mt-6 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white">
-                <div className={`hidden shrink-0 bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#0f1a5c] ${GRID}`}>
-                    <span>Nome</span><span>Matrícula</span><span>E-mail</span><span>Perfil</span>
+                <div className={`hidden shrink-0 bg-[#f1f5fb] px-[41px] py-3 text-sm font-bold uppercase text-[#0f1a5c] ${GRID}`}>
+                    <span>Nome</span><span>Matrícula</span><span>E-mail</span><span>Perfil</span><span>{isAdmin && "Ações"}</span>
                 </div>
 
                 {erro ? (

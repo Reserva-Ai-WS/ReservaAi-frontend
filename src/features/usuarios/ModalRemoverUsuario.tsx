@@ -128,7 +128,7 @@ export default function ModalRemoverUsuario({
             aria-describedby="mru-notice"
             onCancel={handleCancel}
             onClick={handleBackdropClick}
-            className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34.5rem,calc(100vw-2rem))] rounded-[22px] border-0 bg-white p-0 text-[#111] shadow-[0_24px_60px_rgba(8,20,50,0.3)] backdrop:bg-[#0a1e3e]/60 sm:rounded-[28px]"
+            className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34.5rem,calc(100vw-2rem))] rounded-[22px] border-0 bg-white p-0 text-[#111] shadow-[0_24px_60px_rgba(8,20,50,0.3)] backdrop:bg-black/10 backdrop:backdrop-blur-xs sm:rounded-[28px]"
         >
             {user && (
                 <div className="relative flex flex-col gap-4 px-5 pb-6 pt-9 sm:gap-5 sm:px-[2.9rem] sm:pb-[2.9rem] sm:pt-11">
@@ -138,7 +138,7 @@ export default function ModalRemoverUsuario({
                         onClick={onClose}
                         disabled={loading}
                         aria-label="Fechar formulário"
-                        className="absolute right-6 cursor-pointer top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                        className="absolute right-6 cursor-pointer disabled:cursor-not-allowed top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
                     >
                         <CircleX
                             className="h-[30px] w-[30px]"

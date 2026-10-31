@@ -32,7 +32,7 @@ export function Paginacao({ pagina, porPagina, total, onChange, unidade = ["item
     const primeiro = (pagina - 1) * porPagina + 1;
     const ultimo = Math.min(pagina * porPagina, total);
 
-    const base = "grid h-9 min-w-9 place-items-center rounded-lg border px-2 text-sm transition-colors";
+    const base = "grid h-9 min-w-9 cursor-pointer place-items-center rounded-lg border px-2 text-sm transition-colors";
 
     return (
         <nav aria-label="Paginação" className="flex shrink-0 flex-wrap items-center justify-between gap-3 pt-4">

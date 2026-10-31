@@ -108,7 +108,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
             </div>
 
             <div className="mt-4 flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white">
-                <div className={`hidden shrink-0 bg-[#f1f5fb] px-10 py-3 text-sm font-bold uppercase text-[#00004D] ${GRID}`}>
+                <div className={`hidden shrink-0 bg-[#f1f5fb] px-[41px] py-3 text-sm font-bold uppercase text-[#00004D] ${GRID}`}>
                     <span>Reserva</span><span>Tipo</span><span>Item</span><span>Quantidade</span><span>Período</span><span>Status</span><span />
                 </div>
 
@@ -148,7 +148,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); setDetalhe(r); }}
-                                                className="block max-w-full truncate text-left font-semibold hover:underline"
+                                                className="block max-w-full cursor-pointer truncate text-left font-semibold hover:underline"
                                             >
                                                 {r.nome}
                                             </button>

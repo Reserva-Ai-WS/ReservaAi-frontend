@@ -111,7 +111,7 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
                             onClick={closeDialog}
                             disabled={saving}
                             aria-label="Fechar formulário"
-                            className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                            className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
                         >
                             <CircleX
                                 className="h-[30px] w-[30px]"

@@ -136,7 +136,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                         id="salaId" value={salaId} disabled={enviando}
                         onChange={(e) => alterar("salaId", e.target.value)}
                         aria-invalid={!!erroSala} aria-describedby={erroSala ? "salaId-erro" : undefined}
-                        className={`${classeCampo(erroSala)} appearance-none pr-11 ${salaId ? "" : "text-slate-400"}`}
+                        className={`${classeCampo(erroSala)} cursor-pointer disabled:cursor-not-allowed appearance-none pr-11 ${salaId ? "" : "text-slate-400"}`}
                     >
                         <option value="" disabled>Selecione</option>
                         {opcoes.map((o) => (
@@ -162,7 +162,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
             <Campo id="justificativa" rotulo="Finalidade" erro={erros.justificativa}>
                 <input {...props("justificativa")} maxLength={500} autoComplete="off"
-                       placeholder="Ex.: Aula prática, reunião de equipe" className={`${classeCampo(erros.justificativa)} !cursor-text`} />
+                       placeholder="Ex.: Aula prática, reunião de equipe" className={classeCampo(erros.justificativa)} />
             </Campo>
 
             <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
@@ -177,11 +177,11 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
             <div className="grid grid-cols-2 gap-4">
                 <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
                 <button type="submit" disabled={enviando || !salaId}
-                        className="h-12 rounded-xl cursor-pointer bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Enviando..." : "Solicitar Reserva"}
                 </button>
             </div>

@@ -114,7 +114,7 @@ export function CodesInput({
                                 onClick={() => removeCode(index)}
                                 disabled={disabled}
                                 aria-label={`Remover código ${code} da lista`}
-                                className="flex h-8 w-8 shrink-0 items-center cursor-pointer justify-center rounded-md text-[#252525] transition hover:bg-gray-200 disabled:opacity-50"
+                                className="flex h-8 w-8 shrink-0 items-center cursor-pointer disabled:cursor-not-allowed justify-center rounded-md text-[#252525] transition hover:bg-gray-200 disabled:opacity-50"
                             >
                                 <Trash2
                                     className="h-[19px] w-[19px]"

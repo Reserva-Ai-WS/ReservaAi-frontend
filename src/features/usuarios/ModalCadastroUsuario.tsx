@@ -146,11 +146,11 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
             <div className="grid grid-cols-2 gap-4">
                 <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
                 <button type="submit" disabled={enviando || !valores.role}
-                        className="h-12 rounded-xl cursor-pointer bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Salvando..." : "Salvar alterações"}
                 </button>
             </div>

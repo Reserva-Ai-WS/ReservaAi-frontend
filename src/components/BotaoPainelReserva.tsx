@@ -112,7 +112,12 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                         {texto}
                     </button>
 
-                    <CadastroSalaDialog open={aberta} onOpenChange={setAberta} onCreated={atualizarSalas} role={role as DeviceRole} />
+                    <CadastroSalaDialog
+                        open={aberta}
+                        onOpenChange={setAberta}
+                        onCreated={atualizarSalas}
+                        role={role as DeviceRole}
+                    />
                 </>
             );
         } else if (funcao === "editar") {
@@ -125,7 +130,6 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                     <ModalAlterarSala
                         open={aberta}
                         onOpenChange={setAberta}
-                        salas={salas ?? []}
                         role={role}
                     />
                 </>
@@ -137,7 +141,12 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
                         {texto}
                     </button>
 
-                    <RemoverSalaDialog open={aberta} onOpenChange={setAberta} onRemoved={atualizarSalas} role={role as DeviceRole} />
+                    <RemoverSalaDialog
+                        open={aberta}
+                        onOpenChange={setAberta}
+                        onRemoved={atualizarSalas}
+                        role={role as DeviceRole}
+                    />
                 </>
         );
         }

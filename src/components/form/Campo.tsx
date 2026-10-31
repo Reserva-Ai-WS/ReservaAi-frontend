@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
 export const classeCampo = (erro?: string) =>
-    `h-12 w-full rounded-xl border cursor-pointer px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
+    `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
         erro
             ? "border-red-600 bg-red-50 focus:ring-red-300"
             : "border-[#2a2275] bg-[#f6f5fc] focus:ring-[#0b3a78]/40"
