@@ -20,8 +20,8 @@ const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
 const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
 const PRIMARIO = `${BOTAO} bg-[#0b3a78] text-white hover:bg-[#09305f]`;
 
-function Coluna({ titulo, total, erro, vazio, children }: {
-    titulo: string; total: number; erro: string | null; vazio: string; children: ReactNode;
+function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
+    titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
 }) {
     return (
         <section className="rounded-3xl bg-[#f4f4fb] p-5 sm:p-6">
@@ -40,7 +40,11 @@ function Coluna({ titulo, total, erro, vazio, children }: {
                     <p className="max-w-xs text-sm text-slate-600">{vazio}</p>
                 </div>
             ) : (
-                <ul className="mt-4 max-h-[34rem] space-y-3 overflow-y-auto pr-1">{children}</ul>
+                <ul className={grade
+                    ? "mt-4 grid gap-3 lg:grid-cols-2"
+                    : "mt-4 max-h-[34rem] space-y-3 overflow-y-auto pr-1"}>
+                    {children}
+                </ul>
             )}
         </section>
     );
@@ -82,7 +86,8 @@ function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
     );
 }
 
-export function AprovacaoReservas({ pendentes, aprovadas, erroPendentes, erroAprovadas }: {
+export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, erroAprovadas }: {
+    role: string;
     pendentes: ReservaAprovacao[]; aprovadas: ReservaAprovacao[];
     erroPendentes: string | null; erroAprovadas: string | null;
 }) {
@@ -95,6 +100,16 @@ export function AprovacaoReservas({ pendentes, aprovadas, erroPendentes, erroApr
 
     const abrir = (reserva: ReservaAprovacao, acao: AcaoReserva) => setAlvo({ reserva, acao });
 
+    // WEG: duas colunas (pendentes + aprovadas). Demais perfis (ex.: MANAGEMENT): só a fila de pendentes.
+    const ehWeg = role === "WEG";
+
+    const acoesPendente = (r: ReservaAprovacao) => (
+        <>
+            <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "RECUSAR")}>Recusar</button>
+            <button type="button" className={PRIMARIO} onClick={() => abrir(r, "APROVAR")}>Aprovar</button>
+        </>
+    );
+
     return (
         <section>
             <h1 className="text-4xl font-bold text-[#00004D]">Aprovação de Reservas</h1>
@@ -102,31 +117,36 @@ export function AprovacaoReservas({ pendentes, aprovadas, erroPendentes, erroApr
                 Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas
             </p>
 
-            <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
-                <Coluna
-                    titulo="Aguardando aprovação da WEG" total={pend.length} erro={erroPendentes}
-                    vazio={pendentes.length === 0 ? "Não há reservas aguardando aprovação no momento." : "Nenhuma pendência deste tipo."}
-                >
-                    {pend.map((r) => (
-                        <Cartao key={r.id} r={r} acoes={<>
-                            <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "RECUSAR")}>Recusar</button>
-                            <button type="button" className={PRIMARIO} onClick={() => abrir(r, "APROVAR")}>Aprovar</button>
-                        </>
-                                                 } />
-                    ))}
-                </Coluna>
+            {ehWeg ? (
+                <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
+                    <Coluna
+                        titulo="Aguardando aprovação da WEG" total={pend.length} erro={erroPendentes}
+                        vazio={pendentes.length === 0 ? "Não há reservas aguardando aprovação no momento." : "Nenhuma pendência deste tipo."}
+                    >
+                        {pend.map((r) => <Cartao key={r.id} r={r} acoes={acoesPendente(r)} />)}
+                    </Coluna>
 
-                <Coluna
-                    titulo="Aprovadas" total={aprov.length} erro={erroAprovadas}
-                    vazio={aprovadas.length === 0 ? "Nenhuma reserva aprovada no momento." : "Nenhuma reserva aprovada deste tipo."}
-                >
-                    {aprov.map((r) => (
-                        <Cartao key={r.id} r={r} acoes={
-                                                     <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "CANCELAR")}>Cancelar Reserva</button>
-                                                 } />
-                    ))}
-                </Coluna>
-            </div>
+                    <Coluna
+                        titulo="Aprovadas" total={aprov.length} erro={erroAprovadas}
+                        vazio={aprovadas.length === 0 ? "Nenhuma reserva aprovada no momento." : "Nenhuma reserva aprovada deste tipo."}
+                    >
+                        {aprov.map((r) => (
+                            <Cartao key={r.id} r={r} acoes={
+                                <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "CANCELAR")}>Cancelar Reserva</button>
+                            } />
+                        ))}
+                    </Coluna>
+                </div>
+            ) : (
+                <div className="mt-4">
+                    <Coluna
+                        titulo="Aguardando aprovação da SENAI" total={pend.length} erro={erroPendentes} grade
+                        vazio={pendentes.length === 0 ? "Não há reservas aguardando aprovação no momento." : "Nenhuma pendência deste tipo."}
+                    >
+                        {pend.map((r) => <Cartao key={r.id} r={r} acoes={acoesPendente(r)} />)}
+                    </Coluna>
+                </div>
+            )}
 
             <AcaoReservaDialog
                 alvo={alvo}

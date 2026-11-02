@@ -36,6 +36,13 @@ export function CadastroSalaDialog({
     const [capacity, setCapacity] = useState("");
     const [saving, setSaving] = useState(false);
 
+    const capacityNumber = Number(capacity);
+    const isFormValid =
+        location.trim().length > 0 &&
+        capacity.trim() !== "" &&
+        Number.isInteger(capacityNumber) &&
+        capacityNumber > 0;
+
     function resetForm() {
         setLocation("");
         setCapacity("");
@@ -61,7 +68,6 @@ export function CadastroSalaDialog({
         }
 
         const trimmedLocation = location.trim();
-        const capacityNumber = Number(capacity);
 
         if (!trimmedLocation) {
             toast.error("Informe a sala.");
@@ -211,8 +217,8 @@ export function CadastroSalaDialog({
 
                         <Button
                             type="submit"
-                            disabled={saving}
-                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
+                            disabled={saving || !isFormValid}
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66] disabled:cursor-not-allowed disabled:opacity-50"
                         >
                             {saving ? "Cadastrando..." : "Salvar alterações"}
                         </Button>

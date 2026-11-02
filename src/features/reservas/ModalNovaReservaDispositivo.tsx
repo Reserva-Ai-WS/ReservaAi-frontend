@@ -46,7 +46,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 }) {
     const router = useRouter();
     const [valores, setValores] = useState<NovaReservaDispositivoForm>({
-        tipo: normalizarTipo(tipoInicial) ?? "", quantidade: "1", data: "", horaInicio: "08:00", horaFim: "10:00", justificativa: "",
+        tipo: normalizarTipo(tipoInicial) ?? "", quantidade: "1", data: "", horaInicio: "", horaFim: "", justificativa: "",
     });
     const [erros, setErros] = useState<ErrosDispositivo>({});
     const [erroGeral, setErroGeral] = useState<string | null>(null);
