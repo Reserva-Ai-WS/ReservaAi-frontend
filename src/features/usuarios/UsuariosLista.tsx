@@ -7,6 +7,7 @@ import { ModalCadastroUsuario } from "./ModalCadastroUsuario";
 import type {Role, Usuario} from "./types";
 import { ROTULO_ROLE } from "./utils";
 import ModalRemoverUsuario from "./ModalRemoverUsuario";
+import { ModalEditarUsuario } from "./ModalEditarUsuario";
 import { Paginacao } from "@/components/Paginacao";
 import { usePaginacao } from "@/hooks/usePaginacao";
 
@@ -27,6 +28,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
     const router = useRouter();
     const [cadastrando, setCadastrando] = useState(false);
     const [removing, setRemoving] = useState<Usuario | null>(null);
+    const [editando, setEditando] = useState<Usuario | null>(null);
     const [warning, setWarning] = useState<string | null>(null);
 
     const isAdmin = logado.role === "ADMIN";
@@ -76,15 +78,24 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                                     <span className="mt-2 inline-flex h-7 w-fit items-center rounded-lg bg-blue-100 px-2.5 text-xs font-semibold text-blue-700 md:mt-0">
                                         {ROTULO_ROLE[u.role] ?? u.role}
                                     </span>
-                                    <span className="mt-3 block md:mt-0">
+                                    <span className="mt-3 flex md:mt-0 gap-2 justify-end w-full">
                                         {isAdmin && (
-                                            <button type="button"
-                                                    onClick={() => setRemoving(u)}
-                                                    disabled={user}
-                                                    title={user ? "Você não pode remover a sua própria conta" : undefined}
-                                                    className="text-sm font-semibold cursor-pointer text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline">
-                                                Remover
-                                            </button>
+                                            <>
+                                                <button type="button"
+                                                        onClick={() => { setEditando(u); }}
+                                                        disabled={user}
+                                                        title={user ? "Você não pode editar a sua própria conta" : undefined}
+                                                        className="text-sm font-semibold cursor-pointer text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline mr-2">
+                                                    Editar
+                                                </button>
+                                                <button type="button"
+                                                        onClick={() => setRemoving(u)}
+                                                        disabled={user}
+                                                        title={user ? "Você não pode remover a sua própria conta" : undefined}
+                                                        className="text-sm font-semibold cursor-pointer text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline">
+                                                    Remover
+                                                </button>
+                                            </>
                                         )}
                                     </span>
                                 </li>
@@ -104,6 +115,15 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                 onRemoved={(u) => {
                     setWarning(`Usuário ${u.name} removido com sucesso.`);
                     router.refresh(); // same pattern as the register modal: the row disappears without a full reload
+                }}
+            />
+
+            <ModalEditarUsuario
+                usuario={editando}
+                onClose={() => setEditando(null)}
+                onAtualizado={() => {
+                    setEditando(null);
+                    router.refresh();
                 }}
             />
 
