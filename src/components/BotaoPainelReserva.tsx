@@ -29,6 +29,7 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
     const [aberta, setAberta] = useState(false);
     const router = useRouter();
 
+    // atualiza a página ao criar e deletar sala
     const atualizarSalas = () => router.refresh();
 
     if (tipo === "dispositivo") {
