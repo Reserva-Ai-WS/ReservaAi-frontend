@@ -39,7 +39,7 @@ jest.mock("next/server", () => {
     return { NextResponse: FakeNextResponse };
 });
 
-import { POST } from "@/app/api/usuarios/route";
+import { POST, DELETE } from "@/app/api/usuarios/route";
 import { cookies } from "next/headers";
 import { apiFetch } from "@/lib/api";
 
@@ -250,5 +250,149 @@ describe("POST /api/usuarios — corpo inválido", () => {
 
         const body = await res.json();
         expect(body.title).toBe("Requisição inválida");
+    });
+});
+
+
+// ===========================================================================
+// DELETE /api/usuarios
+// ===========================================================================
+
+function makeDeleteRequest(email?: string) {
+    const url = email
+        ? `http://localhost/api/usuarios?email=${encodeURIComponent(email)}`
+        : "http://localhost/api/usuarios";
+    return new Request(url, { method: "DELETE" });
+}
+
+describe("DELETE /api/usuarios — controle de acesso (RN-01)", () => {
+    it("retorna 403 quando não há cookie de role", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore(undefined));
+
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(403);
+
+        const body = await res.json();
+        expect(body.title).toBe("Acesso negado");
+        expect(body.detail).toBe("Somente administradores podem remover usuários.");
+    });
+
+    it("retorna 403 quando role é 'WEG'", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(403);
+    });
+
+    it("retorna 403 quando role é 'MANAGEMENT'", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("MANAGEMENT"));
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(403);
+    });
+
+    it("retorna 403 quando role é 'SENAI'", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("SENAI"));
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(403);
+    });
+});
+
+describe("DELETE /api/usuarios — validação de parâmetro", () => {
+    it("retorna 400 quando o parâmetro de e-mail não é fornecido", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("ADMIN"));
+
+        const res = await DELETE(makeDeleteRequest());
+        expect(res.status).toBe(400);
+
+        const body = await res.json();
+        expect(body.title).toBe("Requisição inválida");
+        expect(body.detail).toBe("Informe o e-mail do usuário a ser removido.");
+        expect(mockApiFetch).not.toHaveBeenCalled();
+    });
+});
+
+describe("DELETE /api/usuarios — remoção com sucesso", () => {
+    it("chama apiFetch com o endpoint e método corretos e retorna 204", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("ADMIN"));
+        mockApiFetch.mockResolvedValue(
+            new Response(null, {
+                status: 204,
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(204);
+
+        expect(mockApiFetch).toHaveBeenCalledWith(
+            "/usuarios/maria%40weg.net",
+            expect.objectContaining({
+                method: "DELETE",
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        // Status 204 não deve ter corpo
+        const text = await res.text();
+        expect(text).toBe("");
+    });
+
+    it("retorna resposta com corpo quando backend responde 200", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("ADMIN"));
+        mockApiFetch.mockResolvedValue(
+            new Response(JSON.stringify({ message: "Removido com sucesso" }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(200);
+        const body = await res.json();
+        expect(body.message).toBe("Removido com sucesso");
+    });
+});
+
+describe("DELETE /api/usuarios — erros da API", () => {
+    it("repassa o status 404 quando o usuário não existe no backend", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("ADMIN"));
+        const problemBody = JSON.stringify({
+            title: "Não encontrado",
+            status: 404,
+            detail: "Usuário não encontrado.",
+        });
+        mockApiFetch.mockResolvedValue(
+            new Response(problemBody, {
+                status: 404,
+                headers: { "Content-Type": "application/problem+json" },
+            })
+        );
+
+        const res = await DELETE(makeDeleteRequest("inexistente@weg.net"));
+        expect(res.status).toBe(404);
+
+        const body = await res.json();
+        expect(body.detail).toBe("Usuário não encontrado.");
+        expect(res.headers.get("Content-Type")).toBe("application/problem+json");
+    });
+
+    it("repassa o status 409 quando o usuário possui vínculos que impedem exclusão", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("ADMIN"));
+        const problemBody = JSON.stringify({
+            title: "Conflito",
+            status: 409,
+            detail: "Não é possível remover usuário com reservas ativas.",
+        });
+        mockApiFetch.mockResolvedValue(
+            new Response(problemBody, {
+                status: 409,
+                headers: { "Content-Type": "application/problem+json" },
+            })
+        );
+
+        const res = await DELETE(makeDeleteRequest("maria@weg.net"));
+        expect(res.status).toBe(409);
+
+        const body = await res.json();
+        expect(body.detail).toBe("Não é possível remover usuário com reservas ativas.");
     });
 });

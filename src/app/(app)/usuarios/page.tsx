@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import { UsuariosLista } from "@/features/usuarios/UsuariosLista";
-import type {Role, Usuario} from "@/features/usuarios/types";
+import type { Role, Usuario } from "@/features/usuarios/types";
 
 function readSession(token: string | undefined) : { email: string, role: string } | null {
     if (!token) return null;

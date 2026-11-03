@@ -18,8 +18,27 @@ Spring-style API (problem+json errors). UI and domain code are in Brazilian Port
 - `npm run dev` / `npm run build` / `npm run start`
 - `npm run lint` — ESLint flat config (`eslint` with no args, lints the repo).
 - `npx tsc --noEmit` — there is no `typecheck` script. `next build` also type-checks.
-- No test framework or test script exists; do not invent one.
+- `npm test` — Jest suite once; `npm run test:watch` to watch.
 - Use **npm** (`package-lock.json` is the lockfile). `pnpm` appears in `dependencies` but is not the package manager.
+
+## Tests
+
+- Jest 30 + `ts-jest` (`jest.config.ts`). Default `testEnvironment` is `jsdom`; route-handler
+  suites opt into Node with a `/** @jest-environment node */` docblock at the top of the file.
+- Suites live in `__tests__/<dominio>/` and mirror `src/`: domain helpers
+  (`reservas/contrato.test.ts`), BFF route handlers (`dispositivos/routes.test.ts`) and component
+  tests (`.tsx`, Testing Library). Only `**/__tests__/**/*.test.(ts|tsx)` is collected, so
+  anything else placed next to a suite is ignored.
+- `@/` maps to `src/`, and `\.(css|scss|sass)$` maps to `__mocks__/fileMock.ts` via
+  `moduleNameMapper`. `jest.setup.ts` only imports `@testing-library/jest-dom`.
+- Route-handler tests `jest.mock` `next/headers` (`cookies`), `@/lib/api` (`apiFetch`) and
+  sometimes `next/server` (a minimal `NextResponse` stub). Those calls are hoisted, so they must
+  stay above the imports of the code under test.
+- Component tests stub `@/components/ui/dialog` with plain `<div role="dialog">` wrappers instead
+  of exercising Radix portals, mock `sonner`'s `toast`, and assign `global.fetch` a `jest.fn()`
+  returning a hand-rolled `Response`-like object (`jsdom` has no `Response`).
+- `describe`/`it` names and the coverage notes at the top of each file are in pt-BR.
+- The full suite passes (`npm test`, 49 suites / 671 tests) — keep it that way.
 
 ## Environment
 

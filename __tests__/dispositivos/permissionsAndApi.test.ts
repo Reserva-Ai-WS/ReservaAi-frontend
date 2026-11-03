@@ -1,0 +1,166 @@
+/**
+ * Testes unitários para:
+ * - src/lib/auth/device.permission.ts (Controle de permissões por perfil)
+ * - src/lib/api/device.ts (Funções cliente HTTP createDevices, updateDevicesAvailability, removeDevices)
+ */
+import { getAllowedDeviceTypes } from "@/lib/auth/device.permission";
+import {
+    createDevices,
+    updateDevicesAvailability,
+    removeDevices,
+} from "@/lib/api/device";
+
+// Polyfill Response para jsdom
+function fakeResponse(body: string, init?: { status?: number; ok?: boolean }) {
+    const status = init?.status ?? 200;
+    const ok = init?.ok ?? (status >= 200 && status < 300);
+    return {
+        ok,
+        status,
+        headers: { get: () => "application/json" },
+        json: async () => (body ? JSON.parse(body) : {}),
+        text: async () => body,
+    };
+}
+
+const mockFetch = jest.fn();
+global.fetch = mockFetch as unknown as typeof fetch;
+
+beforeEach(() => {
+    jest.clearAllMocks();
+});
+
+// ===========================================================================
+// 1. TESTES DE PERMISSÕES (device.permission.ts)
+// ===========================================================================
+describe("device.permission.ts — getAllowedDeviceTypes", () => {
+    it("MANAGEMENT só possui permissão para gerenciar TABLET", () => {
+        const permitidos = getAllowedDeviceTypes("MANAGEMENT");
+        expect(permitidos).toEqual(["TABLET"]);
+        expect(permitidos).not.toContain("NOTEBOOK");
+        expect(permitidos).not.toContain("HEADPHONE");
+    });
+
+    it("WEG possui permissão para gerenciar NOTEBOOK e HEADPHONE", () => {
+        const permitidos = getAllowedDeviceTypes("WEG");
+        expect(permitidos).toEqual(["NOTEBOOK", "HEADPHONE"]);
+        expect(permitidos).not.toContain("TABLET");
+    });
+});
+
+// ===========================================================================
+// 2. TESTES DAS FUNÇÕES CLIENTE HTTP (lib/api/device.ts)
+// ===========================================================================
+describe("lib/api/device.ts — Funções de API de Dispositivos", () => {
+    describe("createDevices()", () => {
+        it("faz POST para /api/dispositivos com payload correto", async () => {
+            mockFetch.mockResolvedValue(fakeResponse("", { status: 201 }));
+
+            await expect(
+                createDevices({
+                    deviceCategory: "NOTEBOOK",
+                    serialNumbers: ["NB-001", "NB-002"],
+                })
+            ).resolves.toBeUndefined();
+
+            expect(mockFetch).toHaveBeenCalledWith(
+                "/api/dispositivos",
+                expect.objectContaining({
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        deviceCategory: "NOTEBOOK",
+                        serialNumbers: ["NB-001", "NB-002"],
+                    }),
+                })
+            );
+        });
+
+        it("lança erro com mensagem do backend quando a criação falha", async () => {
+            mockFetch.mockResolvedValue(
+                fakeResponse(
+                    JSON.stringify({ detail: "Número de série NB-001 já cadastrado." }),
+                    { status: 409, ok: false }
+                )
+            );
+
+            await expect(
+                createDevices({
+                    deviceCategory: "NOTEBOOK",
+                    serialNumbers: ["NB-001"],
+                })
+            ).rejects.toThrow("Número de série NB-001 já cadastrado.");
+        });
+    });
+
+    describe("updateDevicesAvailability()", () => {
+        it("faz chamada para alterar status de disponibilidade", async () => {
+            mockFetch.mockResolvedValue(fakeResponse("", { status: 200 }));
+
+            await updateDevicesAvailability("TABLET", ["TAB-100"], false);
+
+            expect(mockFetch).toHaveBeenCalledWith(
+                "/api/dispositivos",
+                expect.objectContaining({
+                    method: "POST",
+                    body: JSON.stringify({
+                        deviceCategory: "TABLET",
+                        serialNumbers: ["TAB-100"],
+                        availabe: false,
+                    }),
+                })
+            );
+        });
+
+        it("lança erro amigável quando status é 404 (códigos não encontrados)", async () => {
+            mockFetch.mockResolvedValue(fakeResponse("", { status: 404, ok: false }));
+
+            await expect(
+                updateDevicesAvailability("TABLET", ["INEXISTENTE"], true)
+            ).rejects.toThrow("Um ou mais códigos não foram encontrados nessa categoria");
+        });
+    });
+
+    describe("removeDevices()", () => {
+        it("faz DELETE para /api/dispositivos com categoria e números de série", async () => {
+            mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
+
+            await expect(
+                removeDevices("HEADPHONE", ["HP-01", "HP-02"])
+            ).resolves.toBeUndefined();
+
+            expect(mockFetch).toHaveBeenCalledWith(
+                "/api/dispositivos",
+                expect.objectContaining({
+                    method: "DELETE",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        deviceCategory: "HEADPHONE",
+                        serialNumbers: ["HP-01", "HP-02"],
+                    }),
+                })
+            );
+        });
+
+        it("lança erro amigável quando status é 404", async () => {
+            mockFetch.mockResolvedValue(fakeResponse("", { status: 404, ok: false }));
+
+            await expect(
+                removeDevices("HEADPHONE", ["HP-999"])
+            ).rejects.toThrow("Um ou mais códigos não foram encontrados nessa categoria.");
+        });
+
+        it("lança erro com detalhe do backend caso status seja 400 ou 409", async () => {
+            mockFetch.mockResolvedValue(
+                fakeResponse(
+                    JSON.stringify({ detail: "Dispositivo atualmente em uso por reserva ativa." }),
+                    { status: 409, ok: false }
+                )
+            );
+
+            await expect(
+                removeDevices("HEADPHONE", ["HP-01"])
+            ).rejects.toThrow("Dispositivo atualmente em uso por reserva ativa.");
+        });
+    });
+});
