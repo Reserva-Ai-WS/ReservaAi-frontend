@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
 
 
-const endpointBack = (id: string) => `/salas/${encodeURIComponent(id)}`;
+const endpointBack = (id: string) => `/rooms/${encodeURIComponent(id)}`;
 
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });

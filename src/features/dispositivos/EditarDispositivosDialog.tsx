@@ -173,7 +173,7 @@ export function EditarDispositivosDialog({
                         onClick={closeDialog}
                         disabled={saving}
                         aria-label="Fechar formulário"
-                        className="absolute right-6 top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                        className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
                     >
                         <CircleX className="h-[30px] w-[30px]" strokeWidth={2.4} />
                     </button>
@@ -208,7 +208,7 @@ export function EditarDispositivosDialog({
                                         setErrors((prev) => ({ ...prev, type: undefined }));
                                     }}
                                     className={cn(
-                                        "h-[55px] w-full appearance-none rounded-[13px] border bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60",
+                                        "h-[55px] w-full appearance-none rounded-[13px] cursor-pointer disabled:cursor-not-allowed border bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60",
                                         errors.type ? "border-red-600 bg-red-50" : "border-[#272477]"
                                     )}
                                     style={{
@@ -274,7 +274,7 @@ export function EditarDispositivosDialog({
                                                 setErrors((prev) => ({ ...prev, status: undefined }));
                                             }}
                                             className={cn(
-                                                "flex h-[55px] items-center justify-center gap-2 rounded-[13px] font-[family-name:var(--font-poppins)] text-[16px] font-bold transition disabled:cursor-not-allowed",
+                                                "flex h-[55px] items-center cursor-pointer justify-center gap-2 rounded-[13px] font-[family-name:var(--font-poppins)] text-[16px] font-bold transition disabled:cursor-not-allowed",
                                                 option.className,
                                                 active
                                                     ? "ring-4 ring-[#0b0b5e]/50"
@@ -309,15 +309,15 @@ export function EditarDispositivosDialog({
                             variant="outline"
                             disabled={saving}
                             onClick={closeDialog}
-                            className="h-[55px] flex-1 rounded-[13px] border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
                         >
                             Cancelar
                         </Button>
 
                         <Button
                             type="submit"
-                            disabled={saving}
-                            className="h-[55px] flex-1 rounded-[13px] bg-[#003078] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
+                            disabled={saving || !type || codes.length === 0}
+                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#003078] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
                         >
                             {saving ? "Salvando..." : "Salvar alterações"}
                         </Button>

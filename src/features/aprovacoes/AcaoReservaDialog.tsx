@@ -111,11 +111,11 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 
             <div className="grid grid-cols-2 gap-3">
                 <button type="button" onClick={onClose} disabled={enviando}
-                        className="h-11 rounded-xl border border-[#2a2275] bg-white text-sm font-semibold text-[#00004D] hover:bg-slate-50 disabled:opacity-60">
+                        className="h-11 cursor-pointer disabled:cursor-not-allowed rounded-xl border border-[#2a2275] bg-white text-sm font-semibold text-[#00004D] hover:bg-slate-50 disabled:opacity-60">
                     Voltar
                 </button>
                 <button type="button" onClick={confirmar} disabled={enviando}
-                        className={`h-11 rounded-xl text-sm font-semibold text-white disabled:opacity-60 ${cfg.classe}`}>
+                        className={`h-11 cursor-pointer disabled:cursor-not-allowed rounded-xl text-sm font-semibold text-white disabled:opacity-60 ${cfg.classe}`}>
                     {enviando ? cfg.enviando : cfg.confirmar}
                 </button>
             </div>

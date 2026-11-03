@@ -110,7 +110,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                 <Campo id="role" rotulo="Perfil" erro={erros.role}>
                     <div className="relative">
                         <select {...props("role")} onChange={(e) => alterar("role", e.target.value as Role)}
-                                className={`${campo(erros.role)} appearance-none pr-11 ${valores.role ? "" : "text-slate-400"}`}>
+                                className={`${campo(erros.role)} cursor-pointer appearance-none pr-11 ${valores.role ? "" : "text-slate-400"}`}>
                             <option value="" disabled>Selecione</option>
                             {ROLES.map((r) => (
                                 <option key={r} value={r} className="text-[#151520]">{ROTULO_ROLE[r]}</option>
@@ -146,11 +146,11 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
             <div className="grid grid-cols-2 gap-4">
                 <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
                     Cancelar
                 </button>
                 <button type="submit" disabled={enviando || !valores.role}
-                        className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
+                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
                     {enviando ? "Salvando..." : "Salvar alterações"}
                 </button>
             </div>
@@ -169,7 +169,7 @@ export function ModalCadastroUsuario({ aberto, onFechar, onCadastrado }: {
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"
-                            className="absolute right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
+                            className="absolute cursor-pointer right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
                         <CircleX className="size-9" />
                     </button>
                 </DialogClose>

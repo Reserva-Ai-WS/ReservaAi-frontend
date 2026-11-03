@@ -21,13 +21,19 @@ export default async function AprovacoesPage() {
     const role = (await cookies()).get("role")?.value ?? "";
     if (!ROLES_APROVADORES.includes(role)) redirect("/");
 
+    // só a WEG vê a coluna de "Aprovadas"; os demais perfis veem apenas a fila de pendentes
+    const ehWeg = role === "WEG";
+
     const [pendentes, aprovadas] = await Promise.all([
         carregar("/reservas/pendentes", "Não foi possível carregar as reservas pendentes."), // GET /api/v1/reservas/pendentes
-        carregar("/reservas/aprovadas", "Não foi possível carregar as reservas aprovadas."),
+        ehWeg
+            ? carregar("/reservas/aprovadas", "Não foi possível carregar as reservas aprovadas.")
+            : Promise.resolve({ dados: [] as ReservaAprovacao[], erro: null }),
     ]);
 
     return (
         <AprovacaoReservas
+            role={role}
             pendentes={pendentes.dados} erroPendentes={pendentes.erro}
             aprovadas={aprovadas.dados} erroAprovadas={aprovadas.erro}
         />
