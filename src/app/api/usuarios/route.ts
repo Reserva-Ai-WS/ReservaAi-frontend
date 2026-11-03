@@ -2,7 +2,7 @@ import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
 
-const ENDPOINT_BACK = `/usuarios`;
+const ENDPOINT_BACK = "/usuarios";
 
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
@@ -53,7 +53,7 @@ export async function DELETE(request: Request) {
 
     const res = await apiFetch(`${ENDPOINT_BACK}/${encodeURIComponent(email)}`, {
         method: "DELETE",
-        headers: { "Content-Type": "application/json" },
+        headers: {"Content-Type": "application/json"},
     });
 
     // 204 must not have a body

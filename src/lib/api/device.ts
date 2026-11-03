@@ -35,7 +35,7 @@ export async function updateDevicesAvailability(
         body: JSON.stringify({deviceCategory, serialNumbers, availabe}),
     });
 
-    if (!res.ok) return;
+    if (res.ok) return;
 
     if (res.status === 404) {
         throw new Error("Um ou mais códigos não foram encontrados nessa categoria");
