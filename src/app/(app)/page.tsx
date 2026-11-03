@@ -24,14 +24,35 @@ const dispositivos = [
     { id: 3, nome: "Fone de Ouvido" },
 ];
 
+async function buscarDatasComReserva(): Promise<string[]>
+{
+    try
+    {
+        const res = await apiFetch("/reserves/rooms");
+        if (!res.ok) return [];
+
+        const lista = (await res.json()) as { startAt: string }[];
+        const datas = lista.map((r) =>
+            new Date(r.startAt).toLocaleDateString("sv-SE", {
+                timeZone: "America/Sao_Paulo",
+            }),
+        );
+        return [...new Set(datas)];
+    } catch
+    {
+        return [];
+    }
+}
+
 export default async function CalendarioPage() {
     const role = (await cookies()).get("role")?.value ?? "";
     const catalogo = podeGerenciarCatalogo(role);
     const salas = await buscarSalas();
+    const datasComReserva = await buscarDatasComReserva();
 
     return (
         <div className="grid gap-6 lg:h-full lg:grid-cols-[1fr_500px]">
-            <Calendario reservas={[""]} />
+            <Calendario reservas={datasComReserva} />
 
             <aside className="flex flex-col gap-6 lg:min-h-0">
                 <PainelReserva

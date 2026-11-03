@@ -65,7 +65,7 @@ export function Calendario({reservas= []} :{reservas?: string[]}) {
                             >
                                 {data.getDate()}
                                 {temReserva && (
-                                    <button className="mt-auto mb-2 cursor-pointer rounded-md bg-[#003078] py-1 text-[10px] font-medium text-white">
+                                    <button className="mt-auto mb-2 cursor-pointer rounded-md bg-[#003078] py-2 px-6 text-[12px] font-semibold text-white w-full max-w-[200px] text-center">
                                         Ver Reservas
                                     </button>
                                 )}
