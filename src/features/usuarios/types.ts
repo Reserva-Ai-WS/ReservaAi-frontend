@@ -7,6 +7,7 @@ export interface Usuario {
     email: string;
     role: Role;
     createdAt: string;
+    ativo: boolean;
 }
 
 export interface NovoUsuario {
