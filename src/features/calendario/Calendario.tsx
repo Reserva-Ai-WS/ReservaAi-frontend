@@ -3,13 +3,17 @@
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { gerarDias, nomeDoMes } from "@/lib/calendario";
+import { gerarDias, nomeDoMes, chaveDia } from "@/lib/calendario";
+import { ModalReservasDia, type ReservaDoDia } from "@/features/reservas/ModalReservasDia";
 
 const SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 
-export function Calendario({reservas= []} :{reservas?: string[]}) {
+export function Calendario({ reservas = [] }: { reservas?: ReservaDoDia[] }) {
     const hoje = new Date();
+    const [diaSelecionado, setDiaSelecionado] = useState<Date | null>(null);
     const [mes, setMes] = useState(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
+
+    const diasComReserva = new Set(reservas.map((r) => chaveDia(r.inicio)));
 
     const mudarMes = (passo: number) =>
         setMes(new Date(mes.getFullYear(), mes.getMonth() + passo, 1));
@@ -52,7 +56,7 @@ export function Calendario({reservas= []} :{reservas?: string[]}) {
                     {dias.map((data) => {
                         const doMes = data.getMonth() === mes.getMonth();
                         const fimDeSemana = data.getDay() === 0 || data.getDay() === 6;
-                        const temReserva = doMes && reservas.includes(data.toLocaleDateString("sv-SE"));
+                        const temReserva = doMes && diasComReserva.has(chaveDia(data));
 
                         return (
                             <div
@@ -65,7 +69,8 @@ export function Calendario({reservas= []} :{reservas?: string[]}) {
                             >
                                 {data.getDate()}
                                 {temReserva && (
-                                    <button className="mt-auto mb-2 cursor-pointer rounded-md bg-[#003078] py-2 px-6 text-[12px] font-semibold text-white w-full max-w-[200px] text-center">
+                                    <button onClick={() => setDiaSelecionado(data)}
+                                            className="mt-auto mb-2 cursor-pointer rounded-md bg-[#003078] py-2 px-6 text-[12px] font-semibold text-white w-full max-w-[200px] text-center">
                                         Ver Reservas
                                     </button>
                                 )}
@@ -74,6 +79,15 @@ export function Calendario({reservas= []} :{reservas?: string[]}) {
                     })}
                 </div>
             </div>
+
+            {diaSelecionado && (
+                <ModalReservasDia
+                    aberto
+                    onFechar={() => setDiaSelecionado(null)}
+                    dia={diaSelecionado}
+                    reservas={reservas.filter((r) => chaveDia(r.inicio) === chaveDia(diaSelecionado))}
+                />
+            )}
         </section>
     );
 }
