@@ -11,6 +11,7 @@ import {
     Headphones,
     Laptop,
     Search,
+    ChevronDown,
     Tablet,
     Users,
     type LucideIcon,
@@ -96,14 +97,29 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                             className="h-9 border-slate-300 bg-white pl-9 text-sm"
                         />
                     </div>
-                    <select
-                        value={periodo}
-                        onChange={(e) => { setPeriodo(e.target.value as Periodo); voltarAoInicio(); }}
-                        aria-label="Filtrar por período"
-                        className="h-9 rounded-lg border border-slate-300 bg-white px-3 text-sm cursor-pointer"
-                    >
-                        {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
-                    </select>
+
+                    <div className="relative flex h-9 items-center gap-2 rounded-lg border border-[#8E8EB5] bg-white px-3 focus-within:ring-2 focus-within:ring-[#00004D]/30">
+                        <CalendarDays
+                            aria-hidden="true"
+                            strokeWidth={2}
+                            className="size-4 shrink-0 text-[#00004D]"
+                        />
+
+                        <select
+                            value={periodo}
+                            onChange={(e) => { setPeriodo(e.target.value as Periodo); voltarAoInicio(); }}
+                            aria-label="Filtrar por período"
+                            className="h-full cursor-pointer appearance-none !border-0 !bg-transparent !p-0 !pr-6 text-sm font-medium text-[#00004D] outline-none"
+                        >
+                            {PERIODOS.map((p) => <option key={p.id} value={p.id}>{p.label}</option>)}
+                        </select>
+
+                        <ChevronDown
+                            aria-hidden="true"
+                            strokeWidth={3}
+                            className="pointer-events-none absolute right-3 size-3.5 text-[#00004D]"
+                        />
+                    </div>
                 </div>
             </div>
 
