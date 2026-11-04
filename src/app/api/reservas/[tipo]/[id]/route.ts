@@ -14,7 +14,15 @@ export async function DELETE(
         return NextResponse.json({ title: "Tipo de reserva inválido.", status: 400 }, { status: 400 });
     }
 
-    const res = await apiFetch(`/reservas/${tipo}/${encodeURIComponent(id)}`, { method: "DELETE" });
+    let type;
+
+    if (tipo == "salas") {
+        type = "rooms";
+    } else {
+        type = "devices";
+    }
+
+    const res = await apiFetch(`/reserves/${type}/${encodeURIComponent(id)}`, { method: "DELETE" });
     if (res.ok) return new NextResponse(null, { status: 204 });
 
     return new NextResponse(await res.text(), {
