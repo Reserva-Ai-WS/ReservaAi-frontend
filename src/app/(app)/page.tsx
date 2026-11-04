@@ -6,6 +6,7 @@ import { apiFetch } from "@/lib/api";
 import type { SalaOpcao } from "@/features/reservas/novaReserva";
 import type { ReservaDoDia } from "@/features/reservas/ModalReservasDia";
 import { paraReserva } from "@/features/reservas/buscarMinhasReservas";
+import {AtualizarPeriodicamente} from "@/features/calendario/AtualizarPeriodicamente";
 
 // busca as salas cadastradas no back; se falhar, o painel mostra a lista vazia
 async function buscarSalas(): Promise<SalaOpcao[]> {
@@ -35,6 +36,8 @@ async function buscarReservas(salas: SalaOpcao[]): Promise<ReservaDoDia[]> {
         const json = (await res.json()) as unknown;
         const lista = (Array.isArray(json) ? json : ((json as { content?: unknown })?.content ?? [])) as Record<string, unknown>[];
 
+        console.log("reservas da API:", Array.isArray(json) ? json.length : json);
+
         return lista.flatMap((bruto) => {
             const r = paraReserva(bruto);
             if (!r || r.status === "RECUSADA" || r.status === "CANCELADA") return [];
@@ -62,6 +65,7 @@ export default async function CalendarioPage() {
 
     return (
         <div className="grid gap-6 lg:h-full lg:grid-cols-[1fr_500px]">
+            <AtualizarPeriodicamente />
             <Calendario reservas={reservas} />
 
             <aside className="flex flex-col gap-6 lg:min-h-0">
