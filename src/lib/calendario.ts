@@ -12,3 +12,6 @@ export function nomeDoMes(mes: Date) {
     const nome = mes.toLocaleDateString("pt-BR", { month: "long" });
     return `${nome[0].toUpperCase()}${nome.slice(1)} ${mes.getFullYear()}`;
 }
+
+export const chaveDia = (d: Date | string) =>
+    new Date(d).toLocaleDateString("en-CA", { timeZone: "America/Sao_Paulo" });
