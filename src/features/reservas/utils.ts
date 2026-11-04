@@ -22,7 +22,18 @@ export type Periodo = "TODOS" | "HOJE" | "7DIAS" | "MES";
 
 export const ehSala = (r: Reserva) => r.tipo === "SALA";
 export const rotuloTipo = (r: Reserva) => (ehSala(r) ? "Sala" : "Dispositivo");
-export const podeCancelar = (r: Reserva) => r.status === "PENDENTE" || r.status === "APROVADA";
+export const podeCancelar = (r: Reserva) => {
+    if (r.status !== "PENDENTE" && r.status !== "APROVADA") return false;
+    return ehDiaOuFuturo(r.inicio);
+};
+
+function ehDiaOuFuturo(iso: string) {
+    const reserva = new Date(new Date(iso).toLocaleString("en-US", { timeZone: FUSO }));
+    const hoje = new Date(new Date().toLocaleString("en-US", { timeZone: FUSO }));
+    reserva.setHours(0, 0, 0, 0);
+    hoje.setHours(0, 0, 0, 0);
+    return reserva >= hoje;
+}
 
 export function formatarDataHora(iso: string) {
     const d = new Date(iso);
