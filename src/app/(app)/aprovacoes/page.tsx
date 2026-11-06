@@ -4,6 +4,7 @@ import { apiFetch } from "@/lib/api";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 import { AprovacaoReservas } from "@/features/aprovacoes/AprovacaoReservas";
 import type { ReservaAprovacao } from "@/features/aprovacoes/types";
+import { buscarAprovadas, buscarPendentes } from "@/features/aprovacoes/api";
 import { ROLES_APROVADORES } from "@/features/aprovacoes/utils";
 
 async function carregar(path: string, padrao: string) {
@@ -21,14 +22,11 @@ export default async function AprovacoesPage() {
     const role = (await cookies()).get("role")?.value ?? "";
     if (!ROLES_APROVADORES.includes(role)) redirect("/");
 
-    // só a WEG vê a coluna de "Aprovadas"; os demais perfis veem apenas a fila de pendentes
     const ehWeg = role === "WEG";
 
     const [pendentes, aprovadas] = await Promise.all([
-        carregar("/reservas/pendentes", "Não foi possível carregar as reservas pendentes."), // GET /api/v1/reservas/pendentes
-        ehWeg
-            ? carregar("/reservas/aprovadas", "Não foi possível carregar as reservas aprovadas.")
-            : Promise.resolve({ dados: [] as ReservaAprovacao[], erro: null }),
+        buscarPendentes(),
+        ehWeg ? buscarAprovadas() : Promise.resolve({ dados: [], erro: null }),
     ]);
 
     return (

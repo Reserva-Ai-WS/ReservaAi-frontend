@@ -56,8 +56,7 @@ export function Calendario({ reservas = [] }: { reservas?: ReservaDoDia[] }) {
                     {dias.map((data) => {
                         const doMes = data.getMonth() === mes.getMonth();
                         const fimDeSemana = data.getDay() === 0 || data.getDay() === 6;
-                        const passou = chaveDia(data) < chaveDia(hoje);
-                        const temReserva = doMes && !passou && diasComReserva.has(chaveDia(data));
+                        const temReserva = doMes && diasComReserva.has(chaveDia(data));
 
                         return (
                             <div

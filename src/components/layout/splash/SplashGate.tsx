@@ -1,15 +1,23 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { SPLASH_STORAGE_KEY } from "./constants";
 
-type Phase = "intro" | "lockup" | "exit" | "gone";
+/**
+ * intro → logo vem da esquerda e o nome da direita, com efeito mola;
+ *         quando os dois param no meio, o brilho passa pela logo
+ * exit  → tudo sobe junto com o fundo, como uma cortina
+ * gone  → abertura removida da página
+ */
+type Phase = "intro" | "exit" | "gone";
 
-const LOGO_IN = 750;
-const LOCKUP = 1750;
+const MIN_TIME = 2100;
 const EXIT = 950;
 const MAX_WAIT = 8000;
+
+const SPRING =
+    "linear(0,0.07,0.138,0.204,0.268,0.329,0.388,0.444,0.499,0.551,0.601,0.649,0.694,0.737,0.778,0.816,0.853,0.887,0.918,0.948,0.975,1,0.977,0.958,0.944,0.935,0.931,0.931,0.935,0.944,0.958,0.977,1,0.99,0.984,0.979,0.978,0.979,0.984,0.99,1,0.996,0.994,0.994,0.996,1 90%,1)";
 
 const BACKGROUND = [
     "radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(5, 18, 32, 0.6))",
@@ -21,7 +29,7 @@ const BACKGROUND = [
     "#0d273e",
 ].join(", ");
 
-export function SplashGate({children}: {children: ReactNode}) {
+export function SplashGate({ children }: { children: ReactNode }) {
     const [phase, setPhase] = useState<Phase>("intro");
 
     useEffect(() => {
@@ -44,16 +52,14 @@ export function SplashGate({children}: {children: ReactNode}) {
         });
 
         let alive = true;
-        const lockup = setTimeout(() => setPhase("lockup"), LOGO_IN);
 
         Promise.race([
-            Promise.all([wait(LOCKUP), pageLoaded, document.fonts.ready]),
+            Promise.all([wait(MIN_TIME), pageLoaded, document.fonts.ready]),
             wait(MAX_WAIT),
         ]).then(() => alive && setPhase("exit"));
 
         return () => {
             alive = false;
-            clearTimeout(lockup);
         };
     }, []);
 
@@ -79,8 +85,8 @@ export function SplashGate({children}: {children: ReactNode}) {
 
     return (
         <>
-            <div className="contents" inert={phase === "intro" || phase === "lockup"}>
-              {children}
+            <div className="contents" inert={phase === "intro"}>
+                {children}
             </div>
 
             {visible && (
@@ -88,8 +94,8 @@ export function SplashGate({children}: {children: ReactNode}) {
                     role="status"
                     aria-label="Carregando Reserva Aí!"
                     data-phase={phase}
-                    data-open={phase !== "intro" || undefined}
-                    className="group fixed inset-0 z-[9999] grid place-items-center data-[phase=exit]:pointer-events-none motion-reduce:hidden [html[data-splash=seen]_&]:hidden"
+                    style={{ "--spring": SPRING } as CSSProperties}
+                    className="group fixed inset-0 z-[9999] grid place-items-center overflow-hidden data-[phase=exit]:pointer-events-none motion-reduce:hidden [html[data-splash=seen]_&]:hidden"
                 >
                     <div
                         className="absolute inset-0 transition-[clip-path] duration-[950ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
@@ -102,9 +108,9 @@ export function SplashGate({children}: {children: ReactNode}) {
                         }}
                     />
 
-                    <div className="relative flex items-center transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-data-[phase=exit]:-translate-y-[38vh] group-data-[phase=exit]:scale-90 group-data-[phase=exit]:opacity-0">
-                        <div className="relative w-[clamp(5rem,10.5vw,9.5rem)] shrink-0 transition-all delay-[120ms] duration-[750ms] ease-[cubic-bezier(0.16,1,0.3,1)] starting:translate-y-3 starting:scale-[0.86] starting:opacity-0 starting:blur-[6px]">
-                            <span className="absolute inset-px rounded-[9%/16%] bg-[linear-gradient(105deg,transparent_30%,rgba(190,222,235,0.85)_50%,transparent_70%)] bg-size-[300%_100%] bg-position-[-30%_0] transition-[background-position] delay-[650ms] duration-[1200ms] ease-in-out starting:bg-position-[130%_0]" />
+                    <div className="relative flex items-center gap-[clamp(1rem,2.2vw,1.9rem)] transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-data-[phase=exit]:-translate-y-[38vh] group-data-[phase=exit]:scale-90 group-data-[phase=exit]:opacity-0">
+                        <div className="relative w-[clamp(5rem,10.5vw,9.5rem)] shrink-0 [transition:translate_1300ms_var(--spring),opacity_350ms_ease] starting:-translate-x-[45vw] starting:opacity-0">
+                            <span className="absolute inset-px rounded-[9%/16%] bg-[linear-gradient(105deg,transparent_30%,rgba(190,222,235,0.85)_50%,transparent_70%)] bg-size-[300%_100%] bg-position-[-30%_0] transition-[background-position] delay-[1150ms] duration-[900ms] ease-in-out starting:bg-position-[130%_0]" />
                             <Image
                                 src="/images/logo-light.png"
                                 alt=""
@@ -116,13 +122,9 @@ export function SplashGate({children}: {children: ReactNode}) {
                             />
                         </div>
 
-                        <div className="grid grid-cols-[0fr] transition-all duration-1000 ease-[cubic-bezier(0.65,0,0.35,1)] group-data-open:ml-[clamp(1rem,2.2vw,1.9rem)] group-data-open:grid-cols-[1fr]">
-                            <p className="min-w-0 overflow-hidden py-[0.12em] font-[family-name:var(--font-poppins)] text-[clamp(1.9rem,4.4vw,3.75rem)] leading-[1.1] font-bold tracking-[-0.015em] whitespace-nowrap text-white">
-                                <span className="inline-block -translate-x-[40%] opacity-0 transition-all delay-100 duration-[950ms] ease-[cubic-bezier(0.65,0,0.35,1)] group-data-open:translate-x-0 group-data-open:opacity-100">
-                                    Reserva Aí!
-                                </span>
-                            </p>
-                        </div>
+                        <p className="py-[0.12em] font-[family-name:var(--font-poppins)] text-[clamp(1.9rem,4.4vw,3.75rem)] leading-[1.1] font-bold tracking-[-0.015em] whitespace-nowrap text-white [transition:translate_1300ms_var(--spring),opacity_350ms_ease] starting:translate-x-[45vw] starting:opacity-0">
+                            Reserva Aí!
+                        </p>
                     </div>
                 </div>
             )}
