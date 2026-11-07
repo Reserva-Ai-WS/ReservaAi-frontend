@@ -1,7 +1,7 @@
 /**
  * Testes para os inputs de código de dispositivo:
- * - src/features/dispositivos/CadastroCódigoInput.tsx (CodesInput)
- * - src/features/dispositivos/RemoverCódigoInput.tsx (RemoveDeviceCodeInput)
+ * - src/features/dispositivos/CadastroCodigoInput.tsx (CodesInput)
+ * - src/features/dispositivos/RemoverCodigoInput.tsx (RemoveDeviceCodeInput)
  *
  * Cobrem: entrada apenas numérica com 5 dígitos, botão de adicionar
  * desabilitado até completar, adição por clique e por Enter, bloqueio de
@@ -10,8 +10,8 @@
 import React, { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { CodesInput } from "@/features/dispositivos/CadastroCódigoInput";
-import { RemoveDeviceCodeInput } from "@/features/dispositivos/RemoverCódigoInput";
+import { CodesInput } from "@/features/dispositivos/CadastroCodigoInput";
+import { RemoveDeviceCodeInput } from "@/features/dispositivos/RemoverCodigoInput";
 
 function Harness({
     inicial = [],

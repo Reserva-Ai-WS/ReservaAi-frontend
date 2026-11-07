@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import {useState} from "react";
+import { login } from "./api";
 
 export function LoginForm() {
     const router = useRouter();
@@ -16,12 +17,7 @@ export function LoginForm() {
         e.preventDefault();
         const dados = Object.fromEntries((new FormData(e.currentTarget)));
 
-        const res = await fetch("/api/auth/login", {
-            method: "POST",
-            body: JSON.stringify(dados),
-        });
-
-        if (!res.ok) {
+        if (!(await login(dados))) {
             toast.error("Não foi possível entrar! Email ou senha inválidos.");
             return;
         }

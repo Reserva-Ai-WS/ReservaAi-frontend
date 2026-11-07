@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import {RemoveDeviceCodeInput} from "@/features/dispositivos/RemoverCódigoInput";
+import {RemoveDeviceCodeInput} from "@/features/dispositivos/RemoverCodigoInput";
 
 import { removeDevices } from "./api";
 import type { DeviceType } from "./types";

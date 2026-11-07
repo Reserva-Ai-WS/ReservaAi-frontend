@@ -1,7 +1,7 @@
 import type { Reserva, StatusReserva, TipoReserva } from "./types";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 
-const BASE_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "";
+const BASE_URL = process.env.API_URL ?? "";
 
 type Bruto = Record<string, unknown>;
 
