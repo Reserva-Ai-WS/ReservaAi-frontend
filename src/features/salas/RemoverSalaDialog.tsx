@@ -13,7 +13,8 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import { roomsApi, type RoomResponse } from "./RoomsAPI";
+import { listarSalas, removerSala } from "./api";
+import type { RoomResponse } from "./types";
 
 import { type DeviceRole } from "@/lib/auth/device.permission";
 
@@ -41,8 +42,7 @@ export function RemoverSalaDialog({
     useEffect(() => {
         if (!open || !canManageRooms) return;
 
-        roomsApi
-            .list()
+        listarSalas()
             .then(setRooms)
             .catch((error) => {
                 setRooms([]);
@@ -82,7 +82,7 @@ export function RemoverSalaDialog({
         setSaving(true);
 
         try {
-            await roomsApi.remove(roomId);
+            await removerSala(roomId);
 
             toast.success("Sala removida com sucesso!");
 

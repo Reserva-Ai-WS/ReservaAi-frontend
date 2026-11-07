@@ -1,11 +1,12 @@
 /**
- * Testes unitários para src/features/salas/RoomsAPI.ts:
- * - list(): GET /api/salas
- * - create(): POST /api/salas
- * - remove(): DELETE /api/salas/:id
+ * Testes unitários para src/features/salas/api.ts:
+ * - listarSalas(): GET /api/salas
+ * - cadastrarSala(): POST /api/salas
+ * - removerSala(): DELETE /api/salas/:id
  * - Tratamento de erros RFC 7807 (detail/title) e mensagens padrão
  */
-import { roomsApi, type RoomResponse } from "@/features/salas/RoomsAPI";
+import { cadastrarSala, listarSalas, removerSala } from "@/features/salas/api";
+import type { RoomResponse } from "@/features/salas/types";
 
 // Polyfill de Response para o jsdom
 function fakeResponse(
@@ -44,11 +45,11 @@ beforeEach(() => {
 // ===========================================================================
 // 1. list()
 // ===========================================================================
-describe("roomsApi.list() — Listagem de salas", () => {
+describe("listarSalas() — Listagem de salas", () => {
     it("faz GET em /api/salas sem cache e retorna a lista", async () => {
         mockFetch.mockResolvedValue(fakeResponse(JSON.stringify([sala])));
 
-        await expect(roomsApi.list()).resolves.toEqual([sala]);
+        await expect(listarSalas()).resolves.toEqual([sala]);
         expect(mockFetch).toHaveBeenCalledWith("/api/salas", { cache: "no-store" });
     });
 
@@ -60,13 +61,13 @@ describe("roomsApi.list() — Listagem de salas", () => {
             )
         );
 
-        await expect(roomsApi.list()).rejects.toThrow("Falha ao consultar o catálogo.");
+        await expect(listarSalas()).rejects.toThrow("Falha ao consultar o catálogo.");
     });
 
     it("usa a mensagem padrão quando o problema não traz detail/title/message", async () => {
         mockFetch.mockResolvedValue(fakeResponse("{}", { status: 500 }));
 
-        await expect(roomsApi.list()).rejects.toThrow("Não foi possível carregar as salas.");
+        await expect(listarSalas()).rejects.toThrow("Não foi possível carregar as salas.");
     });
 
     it("aceita title como mensagem quando não há detail", async () => {
@@ -74,19 +75,19 @@ describe("roomsApi.list() — Listagem de salas", () => {
             fakeResponse(JSON.stringify({ title: "Serviço indisponível" }), { status: 503 })
         );
 
-        await expect(roomsApi.list()).rejects.toThrow("Serviço indisponível");
+        await expect(listarSalas()).rejects.toThrow("Serviço indisponível");
     });
 });
 
 // ===========================================================================
 // 2. create()
 // ===========================================================================
-describe("roomsApi.create() — Cadastro de sala", () => {
+describe("cadastrarSala() — Cadastro de sala", () => {
     it("faz POST em /api/salas com capacity e location", async () => {
         mockFetch.mockResolvedValue(fakeResponse(JSON.stringify(sala), { status: 201 }));
 
         await expect(
-            roomsApi.create({ capacity: 30, location: "Sala de Conectividade" })
+            cadastrarSala({ capacity: 30, location: "Sala de Conectividade" })
         ).resolves.toEqual(sala);
 
         expect(mockFetch).toHaveBeenCalledWith(
@@ -108,7 +109,7 @@ describe("roomsApi.create() — Cadastro de sala", () => {
         );
 
         await expect(
-            roomsApi.create({ capacity: 10, location: "Sala Duplicada" })
+            cadastrarSala({ capacity: 10, location: "Sala Duplicada" })
         ).rejects.toThrow("Já existe uma sala com esse nome.");
     });
 
@@ -116,7 +117,7 @@ describe("roomsApi.create() — Cadastro de sala", () => {
         mockFetch.mockResolvedValue(fakeResponse("{}", { status: 400 }));
 
         await expect(
-            roomsApi.create({ capacity: 10, location: "Sala X" })
+            cadastrarSala({ capacity: 10, location: "Sala X" })
         ).rejects.toThrow("Não foi possível cadastrar a sala.");
     });
 });
@@ -124,11 +125,11 @@ describe("roomsApi.create() — Cadastro de sala", () => {
 // ===========================================================================
 // 3. remove()
 // ===========================================================================
-describe("roomsApi.remove() — Remoção de sala", () => {
+describe("removerSala() — Remoção de sala", () => {
     it("faz DELETE em /api/salas/:id", async () => {
         mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
 
-        await expect(roomsApi.remove("room-101")).resolves.toBeUndefined();
+        await expect(removerSala("room-101")).resolves.toBeUndefined();
         expect(mockFetch).toHaveBeenCalledWith("/api/salas/room-101", {
             method: "DELETE",
         });
@@ -137,7 +138,7 @@ describe("roomsApi.remove() — Remoção de sala", () => {
     it("codifica o id antes de montar a URL", async () => {
         mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
 
-        await roomsApi.remove("sala 1/2");
+        await removerSala("sala 1/2");
         expect(mockFetch).toHaveBeenCalledWith("/api/salas/sala%201%2F2", {
             method: "DELETE",
         });
@@ -151,7 +152,7 @@ describe("roomsApi.remove() — Remoção de sala", () => {
             )
         );
 
-        await expect(roomsApi.remove("room-101")).rejects.toThrow(
+        await expect(removerSala("room-101")).rejects.toThrow(
             "A sala possui reservas ativas."
         );
     });
@@ -159,7 +160,7 @@ describe("roomsApi.remove() — Remoção de sala", () => {
     it("usa a mensagem padrão quando o problema não traz mensagem", async () => {
         mockFetch.mockResolvedValue(fakeResponse("{}", { status: 404 }));
 
-        await expect(roomsApi.remove("inexistente")).rejects.toThrow(
+        await expect(removerSala("inexistente")).rejects.toThrow(
             "Não foi possível remover a sala."
         );
     });

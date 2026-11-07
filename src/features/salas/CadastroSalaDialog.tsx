@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import { roomsApi } from "./RoomsAPI";
+import { cadastrarSala } from "./api";
 
 import { type DeviceRole } from "@/lib/auth/device.permission";
 
@@ -82,7 +82,7 @@ export function CadastroSalaDialog({
         setSaving(true);
 
         try {
-            await roomsApi.create({
+            await cadastrarSala({
                 capacity: capacityNumber,
                 location: trimmedLocation,
             });
