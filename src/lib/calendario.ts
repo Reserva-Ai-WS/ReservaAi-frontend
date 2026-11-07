@@ -1,7 +1,7 @@
 export function gerarDias(mes: Date) {
     const ano = mes.getFullYear();
     const m = mes.getMonth();
-    const vazios = mes.getDay(); // dias antes do dia 1
+    const vazios = mes.getDay();
     const diasNoMes = new Date(ano, m + 1, 0).getDate();
     const total = Math.ceil((vazios + diasNoMes) / 7) * 7;
 

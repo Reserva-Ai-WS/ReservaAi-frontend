@@ -7,7 +7,6 @@ const ENDPOINT_BACK = "/usuarios";
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
 
-
 export async function POST(request: Request) {
 
     if ((await cookies()).get("role")?.value !== "ADMIN") {
@@ -56,7 +55,6 @@ export async function DELETE(request: Request) {
         headers: {"Content-Type": "application/json"},
     });
 
-    // 204 must not have a body
     const body = res.status === 204 ? null : await res.text();
 
     return new NextResponse(body, {

@@ -15,10 +15,3 @@ export interface Reserva {
     solicitadaEm: string;
 }
 
-export interface ProblemDetails {
-    type?: string;
-    title?: string;
-    status?: number;
-    detail?: string;
-    message?: string;
-}

@@ -1,5 +1,5 @@
 import type { Reserva, StatusReserva, TipoReserva } from "./types";
-import { lerProblema, mensagemDe } from "./utils";
+import { lerProblema, mensagemDe } from "@/lib/problem";
 
 const BASE_URL = process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL ?? "";
 

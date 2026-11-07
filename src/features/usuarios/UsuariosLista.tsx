@@ -114,7 +114,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                 onClose={() => setRemoving(null)}
                 onRemoved={(u) => {
                     setWarning(`Usuário ${u.name} removido com sucesso.`);
-                    router.refresh(); // same pattern as the register modal: the row disappears without a full reload
+                    router.refresh();
                 }}
             />
 
@@ -130,7 +130,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
             <ModalCadastroUsuario
                 aberto={cadastrando}
                 onFechar={() => setCadastrando(false)}
-                onCadastrado={() => { setCadastrando(false); router.refresh(); }} // atualiza a lista sem recarregar a página
+                onCadastrado={() => { setCadastrando(false); router.refresh(); }}
             />
         </section>
     );

@@ -100,7 +100,6 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
 
     const abrir = (reserva: ReservaAprovacao, acao: AcaoReserva) => setAlvo({ reserva, acao });
 
-    // WEG: duas colunas (pendentes + aprovadas). Demais perfis (ex.: MANAGEMENT): só a fila de pendentes.
     const ehWeg = role === "WEG";
 
     const acoesPendente = (r: ReservaAprovacao) => (

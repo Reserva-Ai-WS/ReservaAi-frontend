@@ -19,7 +19,6 @@ import {
 interface Props {
     open: boolean;
     onOpenChange: (aberto: boolean) => void;
-    /** Dispositivo do botão clicado: "TABLET", "Tablet" ou o nome do item. */
     tipoInicial?: string;
 }
 
@@ -68,7 +67,6 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
         const [tipo, data, inicio, fim] = chave.split("|");
         const cancelar = new AbortController();
 
-        // sem período válido consulta só o tipo; se a consulta falhar (null) o back valida no envio
         consultarDispositivosDisponiveis(tipo as TipoDispositivo, data, inicio, fim, cancelar.signal)
             .then((disponivel) => setResultado({ chave, disponivel }))
             .catch(() => { if (!cancelar.signal.aborted) setResultado({ chave, disponivel: null }); });
@@ -90,7 +88,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
     function alterar(nome: CampoDispositivo, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
-        setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
+        setErros((e) => ({ ...e, [nome]: undefined }));
         setErroGeral(null);
     }
 
@@ -117,7 +115,6 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
         setEnviando(true);
         try {
-            // 1) confere de novo, no momento do envio, a quantidade livre nesse dia e horário
             const livres = await consultarDispositivosDisponiveis(
                 dados.tipo as TipoDispositivo, dados.data, dados.horaInicio, dados.horaFim,
             );
@@ -131,7 +128,6 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
                 return;
             }
 
-            // 2) disponível: cria a reserva
             const res = await fetch("/api/reservas/dispositivos", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },

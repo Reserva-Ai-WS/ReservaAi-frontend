@@ -47,7 +47,6 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
         const [data, inicio, fim] = chave.split("|");
         const cancelar = new AbortController();
 
-        // se a consulta falhar (null), mantém a lista completa: o back valida de qualquer forma no envio
         consultarSalasDisponiveis(data, inicio, fim, cancelar.signal)
             .then((lista) => setResultado({ chave, lista }))
             .catch(() => { if (!cancelar.signal.aborted) setResultado({ chave, lista: null }); });
@@ -59,7 +58,6 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
     const buscando = !!chave && resultado?.chave !== chave;
     const opcoes = disponiveis ?? salas;
 
-    // só vale a sala escolhida se ela ainda estiver entre as opções
     const salaId = opcoes.some((o) => String(o.id) === valores.salaId) ? valores.salaId : "";
     const salaIndisponivel = !!valores.salaId && !salaId;
     const erroSala = erros.salaId
@@ -68,7 +66,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
     function alterar(nome: CampoReserva, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
-        setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
+        setErros((e) => ({ ...e, [nome]: undefined }));
         setErroGeral(null);
     }
 
@@ -95,7 +93,6 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
         setEnviando(true);
         try {
-            // 1) confere de novo, no momento do envio, se a sala está livre nesse dia e horário
             const livres = await consultarSalasDisponiveis(dados.data, dados.horaInicio, dados.horaFim);
             if (livres && !livres.some((l) => String(l.id) === dados.salaId)) {
                 setErros({ salaId: "A sala escolhida não está mais disponível nesse período." });
@@ -103,7 +100,6 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                 return;
             }
 
-            // 2) disponível: cria a reserva
             const res = await fetch("/api/reservas/salas", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
@@ -112,7 +108,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
             if (res.ok) {
                 toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
-                router.refresh(); // atualiza calendário e painel sem recarregar a página
+                router.refresh();
                 onSucesso();
                 return;
             }
@@ -188,7 +184,6 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
         </form>
     );
 }
-
 
 export function ModalNovaReservaSala({ open, onOpenChange, salas, salaInicialId }: Props) {
     const fechar = () => onOpenChange(false);

@@ -40,7 +40,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
     function alterar(nome: CampoUsuario, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
-        setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
+        setErros((e) => ({ ...e, [nome]: undefined }));
     }
 
     const props = (nome: CampoUsuario) => ({
@@ -80,7 +80,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                 return;
             }
 
-            const problema = await lerProblema(res); // RFC 7807 (400 e 409)
+            const problema = await lerProblema(res);
             const porCampo = errosDoProblema(problema);
             if (Object.keys(porCampo).length) setErros(porCampo);
             else setErroGeral(mensagemDe(problema, "Não foi possível cadastrar o usuário."));

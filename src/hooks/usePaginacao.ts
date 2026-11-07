@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useMemo, useRef, useState } from "react";
 export function usePaginacao<T>(lista: T[], ativo: boolean, { minimo = 1, inicial = 6 } = {}) {
     const listaRef = useRef<HTMLUListElement>(null);
     const [porPagina, setPorPagina] = useState(inicial);
-    const [inicio, setInicio] = useState(0); // índice do primeiro item exibido
+    const [inicio, setInicio] = useState(0);
 
     const medir = useCallback(() => {
         const ul = listaRef.current;

@@ -35,7 +35,6 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
     const canManageRooms = role === "WEG";
     const router = useRouter();
 
-    // null = ainda carregando; a lista é buscada de novo a cada abertura
     const [rooms, setRooms] = useState<RoomResponse[] | null>(null);
     const [roomId, setRoomId] = useState("");
     const [disponivel, setDisponivel] = useState<boolean | null>(null);

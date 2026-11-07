@@ -442,6 +442,22 @@ describe("MinhasReservas — Período", () => {
 // 6. CANCELAMENTO
 // ===========================================================================
 describe("MinhasReservas — Cancelamento", () => {
+    beforeEach(() => {
+        jest.useFakeTimers({
+            now: new Date("2026-06-05T15:00:00Z"),
+            doNotFake: [
+                "setTimeout", "clearTimeout", "setInterval", "clearInterval",
+                "setImmediate", "clearImmediate", "nextTick", "queueMicrotask",
+                "performance", "requestAnimationFrame", "cancelAnimationFrame",
+                "requestIdleCallback", "cancelIdleCallback", "hrtime",
+            ],
+        });
+    });
+
+    afterEach(() => {
+        jest.useRealTimers();
+    });
+
     it("oferece cancelar apenas para reservas pendentes ou aprovadas", () => {
         renderizar();
 

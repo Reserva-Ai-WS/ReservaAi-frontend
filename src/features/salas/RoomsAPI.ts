@@ -11,8 +11,6 @@ export interface RoomResponse {
     location: string;
 }
 
-// As chamadas passam pelos routes do Next (app/api/salas),
-// que leem o token do cookie e enviam ao back como "Authorization: Bearer".
 async function verificar(res: Response, padrao: string) {
     if (!res.ok) throw new Error(mensagemDe(await lerProblema(res), padrao));
 }
