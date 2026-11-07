@@ -1,34 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ProblemDetails } from "@/lib/problem";
+import { removeUser } from "./api";
 import type { Role, Usuario } from "./types";
 import { ROTULO_ROLE } from "./utils";
 
 import { Info, CircleX } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
-
-const getToken = () => (typeof window !== "undefined" ? localStorage.getItem("token") ?? "" : "");
-
-function fallbackMessage(status: number): string {
-    if (status === 400 || status === 409) return "Não foi possível remover este usuário.";
-    if (status === 401 || status === 403) return "Você não tem permissão para remover usuários.";
-    return "Não foi possível concluir a remoção. Tente novamente.";
-}
-
-export async function removeUser(email: Usuario["email"]): Promise<void> {
-    const res = await fetch(`/api/usuarios?email=${encodeURIComponent(email)}`, { method: "DELETE" });
-
-    if (res.status === 200 || res.status === 204) return;
-
-    let problem: ProblemDetails | null = null;
-    try {
-        problem = (await res.json()) as ProblemDetails;
-    } catch {
-    }
-    throw new Error(problem?.detail ?? problem?.title ?? fallbackMessage(res.status));
-}
+export { removeUser };
 
 function initials(name: string): string {
     const parts = name.trim().split(/\s+/).filter(Boolean);
