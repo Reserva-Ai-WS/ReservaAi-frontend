@@ -15,10 +15,8 @@ import {
 import { Button } from "@/components/ui/button";
 import {RemoveDeviceCodeInput} from "@/features/dispositivos/RemoverCódigoInput";
 
-import {
-    removeDevices,
-    type DeviceType,
-} from "@/lib/api/device";
+import { removeDevices } from "./api";
+import type { DeviceType } from "./types";
 
 import {
     getAllowedDeviceTypes,

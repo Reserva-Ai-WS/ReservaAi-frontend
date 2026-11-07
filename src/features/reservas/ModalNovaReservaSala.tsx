@@ -6,7 +6,8 @@ import {toast} from "sonner";
 import {ChevronDown, CircleX, Info} from "lucide-react";
 import {Dialog , DialogClose, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
 import {Campo , classeCampo} from "@/components/form/Campo";
-import { lerProblema, mensagemDe} from "@/lib/problem";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { solicitarReservaSala } from "./api";
 import { consultarSalasDisponiveis } from "./disponibilidade";
 import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado, ehFimDeSemana } from "./contrato";
 import {
@@ -100,25 +101,18 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                 return;
             }
 
-            const res = await fetch("/api/reservas/salas", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...dados, justificativa: dados.justificativa.trim() }),
-            });
-
-            if (res.ok) {
-                toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
-                router.refresh();
-                onSucesso();
+            await solicitarReservaSala(dados);
+            toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
+            router.refresh();
+            onSucesso();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
                 return;
             }
-
-            const problema = await lerProblema(res);
-            const porCampo = errosDoProblema(problema);
+            const porCampo = errosDoProblema(e.problema);
             if (Object.keys(porCampo).length) setErros(porCampo);
-            else setErroGeral(mensagemDe(problema, "Não foi possível solicitar a reserva."));
-        } catch {
-            setErroGeral("Não foi possível conectar ao servidor. Tente novamente em instantes.");
+            else setErroGeral(e.message);
         } finally {
             setEnviando(false);
         }

@@ -15,8 +15,11 @@ import {
 } from "@/components/ui/dialog";
 
 import type { Reserva, TipoReserva } from "./types";
-import { lerProblema } from "@/lib/problem";
-import { SEGMENTO_API, formatarDataHora } from "./utils";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { cancelarReserva } from "./api";
+import { formatarDataHora } from "./utils";
+
+export { cancelarReserva };
 
 export const ICON_BY_TYPE: Record<TipoReserva, typeof DoorOpen> = {
     SALA: DoorOpen,
@@ -27,30 +30,6 @@ export const ICON_BY_TYPE: Record<TipoReserva, typeof DoorOpen> = {
 
 const AVISO_SALA = "Ao cancelar, a sala voltará a ficar disponível para o período.";
 const AVISO_DISPOSITIVO = "Ao cancelar, a quantidade será devolvida ao estoque disponível.";
-
-const FALLBACK_BY_STATUS: Record<number, string> = {
-    401: "Sua sessão expirou. Entre novamente para continuar.",
-    403: "Você só pode cancelar reservas criadas por você.",
-    404: "Esta reserva não existe mais.",
-    409: "Esta reserva não pode mais ser cancelada.",
-    422: "Esta reserva não pode mais ser cancelada.",
-};
-
-export async function cancelarReserva({ id, tipo }: Pick<Reserva, "id" | "tipo">) {
-    const response = await fetch(`/api/reservas/${SEGMENTO_API[tipo]}/${encodeURIComponent(id)}`, {
-        method: "DELETE",
-    });
-
-    if (response.ok) return;
-
-    const problem = await lerProblema(response);
-    throw new Error(
-        problem.detail ??
-        FALLBACK_BY_STATUS[response.status] ??
-        problem.title ??
-        "Não foi possível cancelar a reserva.",
-    );
-}
 
 function descricao(reserva: Reserva) {
     const periodo = `${formatarDataHora(reserva.inicio)} até ${formatarDataHora(reserva.fim)}`;
@@ -84,9 +63,7 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
             toast.success("Reserva cancelada.");
             onCancelada();
         } catch (e) {
-            setErrorMessage(e instanceof TypeError
-                ? "Não foi possível conectar ao servidor."
-                : (e as Error).message);
+            setErrorMessage(e instanceof ApiError ? e.message : ERRO_CONEXAO);
         } finally {
             setSaving(false);
         }

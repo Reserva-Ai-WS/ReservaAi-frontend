@@ -1,30 +1,25 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
-import type { DeviceType } from "@/lib/api/device";
+import type { DeviceType } from "@/features/dispositivos/types";
 import { getAllowedDeviceTypes, type DeviceRole } from "@/lib/auth/device.permission";
+import { corpoInvalido, lerJson, problema, repassar } from "@/server/http";
 
-const problema = (status: number, title: string, detail: string) =>
-    NextResponse.json({ title, status, detail }, { status });
+type Corpo = { deviceCategory?: DeviceType; serialNumbers?: string[]; available?: boolean };
 
-async function repassar(request: Request, method: "POST" | "DELETE" | "PATCH") {
+async function encaminhar(request: Request, method: "POST" | "DELETE" | "PATCH") {
     const role = (await cookies()).get("role")?.value;
     const permitidos =
         role === "WEG" || role === "MANAGEMENT" ? getAllowedDeviceTypes(role as DeviceRole) : [];
 
-    let dados: { deviceCategory?: DeviceType; serialNumbers?: string[] , available?: boolean};
-    try {
-        dados = await request.json();
-    } catch {
-        return problema(400, "Requisição inválida", "O corpo da requisição não é um JSON válido.");
-    }
+    const dados = await lerJson<Corpo>(request);
+    if (!dados) return corpoInvalido();
 
     if (!dados.deviceCategory || !permitidos.includes(dados.deviceCategory)) {
         return problema(403, "Acesso negado", "Seu perfil não pode gerenciar esse tipo de dispositivo.");
     }
 
     if (method === "PATCH" && typeof dados.available !== "boolean") {
-        return problema(400,"Requisição Inválida", "Informe se o dispositivo está disponível ou indisponível.");
+        return problema(400, "Requisição Inválida", "Informe se o dispositivo está disponível ou indisponível.");
     }
 
     const res = await apiFetch("/devices", {
@@ -33,26 +28,13 @@ async function repassar(request: Request, method: "POST" | "DELETE" | "PATCH") {
         body: JSON.stringify({
             deviceCategory: dados.deviceCategory,
             serialNumbers: dados.serialNumbers ?? [],
-            available: dados.available
+            available: dados.available,
         }),
     });
 
-    if (res.status === 204) return new NextResponse(null, { status: 204 });
-
-    return new NextResponse(await res.text(), {
-        status: res.status,
-        headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
-    });
+    return repassar(res);
 }
 
-export function POST(request: Request) {
-    return repassar(request, "POST");
-}
-
-export function PATCH(request: Request) {
-    return repassar(request, "PATCH");
-}
-
-export function DELETE(request: Request) {
-    return repassar(request, "DELETE");
-}
+export const POST = (request: Request) => encaminhar(request, "POST");
+export const PATCH = (request: Request) => encaminhar(request, "PATCH");
+export const DELETE = (request: Request) => encaminhar(request, "DELETE");

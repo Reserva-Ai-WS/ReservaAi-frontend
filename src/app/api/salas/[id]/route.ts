@@ -1,63 +1,34 @@
-import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
+import { corpoInvalido, exigirPerfil, lerJson, problema, repassarOuVazio } from "@/server/http";
 
+type Contexto = { params: Promise<{ id: string }> };
 
-const endpointBack = (id: string) => `/rooms/${encodeURIComponent(id)}`;
+const rotaDaSala = (id: string) => `/rooms/${encodeURIComponent(id)}`;
 
-const problema = (status: number, title: string, detail: string) =>
-    NextResponse.json({ title, status, detail }, { status });
+export async function PATCH(request: Request, { params }: Contexto) {
+    const negado = await exigirPerfil(["WEG"], "Somente o Funcionário WEG pode alterar salas.");
+    if (negado) return negado;
 
-export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
-
-    if ((await cookies()).get("role")?.value !== "WEG") {
-        return problema(403, "Acesso negado", "Somente o Funcionário WEG pode alterar salas.");
-    }
-
-    let dados: { disponivel?: unknown };
-    try {
-        dados = await request.json();
-    } catch {
-        return problema(400, "Requisição inválida", "O corpo da requisição não é um JSON válido.");
-    }
+    const dados = await lerJson<{ disponivel?: unknown }>(request);
+    if (!dados) return corpoInvalido();
     if (typeof dados.disponivel !== "boolean") {
         return problema(400, "Requisição inválida", "Informe se a sala está disponível ou indisponível.");
     }
 
     const { id } = await params;
-
-    const res = await apiFetch(endpointBack(id), {
+    const res = await apiFetch(rotaDaSala(id), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ available: dados.disponivel }),
     });
 
-    if (res.ok) return new NextResponse(null, { status: 204 });
-
-    return new NextResponse(await res.text(), {
-        status: res.status,
-        headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
-    });
+    return repassarOuVazio(res);
 }
 
-export async function DELETE(
-    _request: Request,
-    { params }: { params: Promise<{ id: string }> },
-) {
-    if ((await cookies()).get("role")?.value !== "WEG") {
-        return NextResponse.json(
-            {title: "Acesso negado", status: 403, detail: "Somente o perfil WEG pode remover salas."},
-            {status: 403},
-        );
-    }
+export async function DELETE(_request: Request, { params }: Contexto) {
+    const negado = await exigirPerfil(["WEG"], "Somente o perfil WEG pode remover salas.");
+    if (negado) return negado;
 
     const { id } = await params;
-    const res = await apiFetch(`/rooms/${encodeURIComponent(id)}`, { method: "DELETE" });
-
-    if (res.ok) return new NextResponse(null, { status: 204 });
-
-    return new NextResponse(await res.text(), {
-        status: res.status,
-        headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
-    });
+    return repassarOuVazio(await apiFetch(rotaDaSala(id), { method: "DELETE" }));
 }

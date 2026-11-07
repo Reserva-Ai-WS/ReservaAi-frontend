@@ -83,6 +83,7 @@ import { UsuariosLista } from "@/features/usuarios/UsuariosLista";
 import { ROTULO_ROLE } from "@/features/usuarios/utils";
 
 const admin: Usuario = {
+    ativo: true,
     id: "u1",
     registration: "12345",
     name: "Admin",
@@ -92,6 +93,7 @@ const admin: Usuario = {
 };
 
 const maria: Usuario = {
+    ativo: true,
     id: "u2",
     registration: "23456",
     name: "Maria",
@@ -101,6 +103,7 @@ const maria: Usuario = {
 };
 
 const joao: Usuario = {
+    ativo: true,
     id: "u3",
     registration: "34567",
     name: "João",

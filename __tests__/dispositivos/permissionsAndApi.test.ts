@@ -1,14 +1,14 @@
 /**
  * Testes unitários para:
  * - src/lib/auth/device.permission.ts (Controle de permissões por perfil)
- * - src/lib/api/device.ts (Funções cliente HTTP createDevices, updateDevicesAvailability, removeDevices)
+ * - src/features/dispositivos/api.ts (Funções cliente HTTP createDevices, updateDevicesAvailability, removeDevices)
  */
 import { getAllowedDeviceTypes } from "@/lib/auth/device.permission";
 import {
     createDevices,
     updateDevicesAvailability,
     removeDevices,
-} from "@/lib/api/device";
+} from "@/features/dispositivos/api";
 
 // Polyfill Response para jsdom
 function fakeResponse(body: string, init?: { status?: number; ok?: boolean }) {
@@ -49,9 +49,9 @@ describe("device.permission.ts — getAllowedDeviceTypes", () => {
 });
 
 // ===========================================================================
-// 2. TESTES DAS FUNÇÕES CLIENTE HTTP (lib/api/device.ts)
+// 2. TESTES DAS FUNÇÕES CLIENTE HTTP (features/dispositivos/api.ts)
 // ===========================================================================
-describe("lib/api/device.ts — Funções de API de Dispositivos", () => {
+describe("features/dispositivos/api.ts — Funções de API de Dispositivos", () => {
     describe("createDevices()", () => {
         it("faz POST para /api/dispositivos com payload correto", async () => {
             mockFetch.mockResolvedValue(fakeResponse("", { status: 201 }));
@@ -102,11 +102,11 @@ describe("lib/api/device.ts — Funções de API de Dispositivos", () => {
             expect(mockFetch).toHaveBeenCalledWith(
                 "/api/dispositivos",
                 expect.objectContaining({
-                    method: "POST",
+                    method: "PATCH",
                     body: JSON.stringify({
                         deviceCategory: "TABLET",
                         serialNumbers: ["TAB-100"],
-                        availabe: false,
+                        available: false,
                     }),
                 })
             );

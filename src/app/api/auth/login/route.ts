@@ -17,6 +17,5 @@ export async function POST(request: Request) {
         resposta.headers.append("set-cookie", cookie);
     });
 
-    console.log(resposta);
     return resposta;
 }

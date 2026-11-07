@@ -1,5 +1,5 @@
-import { NextResponse } from "next/server";
 import { apiFetch } from "@/lib/api";
+import { repassar } from "@/server/http";
 
 export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
@@ -8,10 +8,5 @@ export async function GET(request: Request) {
         endAt: searchParams.get("endAt") ?? "",
     });
 
-    const res = await apiFetch(`/reserves/rooms/available?${consulta}`);
-
-    return new NextResponse(await res.text(), {
-        status: res.status,
-        headers: { "Content-Type": res.headers.get("Content-Type") ?? "application/json" },
-    });
+    return repassar(await apiFetch(`/reserves/rooms/available?${consulta}`));
 }

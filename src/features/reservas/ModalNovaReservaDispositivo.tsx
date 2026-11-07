@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { ChevronDown, CircleX, Info, Minus, Plus } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Campo, classeCampo } from "@/components/form/Campo";
-import { lerProblema, mensagemDe } from "@/lib/problem";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { solicitarReservaDispositivo } from "./api";
 import { cn } from "@/lib/utils";
 import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
@@ -128,25 +129,18 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
                 return;
             }
 
-            const res = await fetch("/api/reservas/dispositivos", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...dados, quantidade: Number(dados.quantidade), justificativa: dados.justificativa.trim() }),
-            });
-
-            if (res.ok) {
-                toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
-                router.refresh();
-                onSucesso();
+            await solicitarReservaDispositivo(dados);
+            toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
+            router.refresh();
+            onSucesso();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
                 return;
             }
-
-            const problema = await lerProblema(res);
-            const porCampo = errosDoProblema(problema);
+            const porCampo = errosDoProblema(e.problema);
             if (Object.keys(porCampo).length) setErros(porCampo);
-            else setErroGeral(mensagemDe(problema, "Não foi possível solicitar a reserva."));
-        } catch {
-            setErroGeral("Não foi possível conectar ao servidor. Tente novamente em instantes.");
+            else setErroGeral(e.message);
         } finally {
             setEnviando(false);
         }
