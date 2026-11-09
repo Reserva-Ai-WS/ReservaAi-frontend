@@ -1,45 +1,14 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { ProblemDetails } from "@/lib/problem";
+import { removeUser } from "./api";
 import type { Role, Usuario } from "./types";
 import { ROTULO_ROLE } from "./utils";
 
 import { Info, CircleX } from "lucide-react";
 
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
+export { removeUser };
 
-// Adjust to wherever the project stores the JWT (context, zustand, cookie...)
-const getToken = () => (typeof window !== "undefined" ? localStorage.getItem("token") ?? "" : "");
-
-function fallbackMessage(status: number): string {
-    if (status === 400 || status === 409) return "Não foi possível remover este usuário.";
-    if (status === 401 || status === 403) return "Você não tem permissão para remover usuários.";
-    return "Não foi possível concluir a remoção. Tente novamente.";
-}
-
-export async function removeUser(email: Usuario["email"]): Promise<void> {
-    const res = await fetch(`/api/usuarios?email=${encodeURIComponent(email)}`, { method: "DELETE" });
-
-    // 200 OK or 204 No Content = success (CA-02)
-    if (res.status === 200 || res.status === 204) return;
-
-
-    // Error in RFC 7807 format (CA-03): the reason comes from `detail`
-    let problem: ProblemDetails | null = null;
-    try {
-        problem = (await res.json()) as ProblemDetails;
-    } catch {
-        /* empty or non-JSON body */
-    }
-    throw new Error(problem?.detail ?? problem?.title ?? fallbackMessage(res.status));
-}
-
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
-
-/** "Ana Paula Souza" → "AP" (first and last word of the name) */
 function initials(name: string): string {
     const parts = name.trim().split(/\s+/).filter(Boolean);
     if (parts.length === 0) return "?";
@@ -47,20 +16,11 @@ function initials(name: string): string {
     return (parts[0][0] + last).toUpperCase();
 }
 
-/* ------------------------------------------------------------------ */
-/* Component                                                           */
-/* ------------------------------------------------------------------ */
-
 interface Props {
-    /** Selected user. `null` = modal closed. */
     user: Usuario | null;
-    /** Logged-in user's id (blocks self-deletion — RN-20). */
     loggedUserId: Usuario["id"];
-    /** Logged-in user's role (RN-01: administrators only). */
     loggedUserRole: Role;
-    /** Closes the modal (Cancel, X, ESC, backdrop click, after success). */
     onClose: () => void;
-    /** After a successful removal: remove the row from the list and fire the Toast. */
     onRemoved: (user: Usuario) => void;
 }
 
@@ -80,7 +40,6 @@ export default function ModalRemoverUsuario({
     const isSelf = user !== null && user.email === loggedUserId;
     const blocked = !isAdmin || isSelf;
 
-    // Opens/closes the native <dialog> (focus trap and ESC come for free)
     useEffect(() => {
         const dialog = dialogRef.current;
         if (!dialog) return;
@@ -93,13 +52,11 @@ export default function ModalRemoverUsuario({
         }
     }, [isOpen]);
 
-    // ESC: cancels without any request (CA-04). Does not close while submitting.
     const handleCancel = (e: React.SyntheticEvent) => {
         e.preventDefault();
         if (!loading) onClose();
     };
 
-    // Clicking the dark backdrop also closes
     const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
         if (e.target === dialogRef.current && !loading) onClose();
     };
@@ -132,7 +89,6 @@ export default function ModalRemoverUsuario({
         >
             {user && (
                 <div className="relative flex flex-col gap-4 px-5 pb-6 pt-9 sm:gap-5 sm:px-[2.9rem] sm:pb-[2.9rem] sm:pt-11">
-                    {/* Close (X) */}
                     <button
                         type="button"
                         onClick={onClose}
@@ -146,7 +102,6 @@ export default function ModalRemoverUsuario({
                         />
                     </button>
 
-                    {/* Header */}
                     <header className="mb-1">
                         <h2 id="mru-title" className="text-[1.6rem] font-bold leading-tight tracking-tight text-[#0a0a5c] sm:text-[2rem]">
                             Remover usuário
@@ -154,7 +109,6 @@ export default function ModalRemoverUsuario({
                         <p className="mt-2 text-[1.05rem]">Administrador - Usuários</p>
                     </header>
 
-                    {/* User card */}
                     <div className="flex items-center gap-4 rounded-2xl bg-[#f5f6f8] px-4 py-3.5 sm:px-[1.4rem] sm:py-4">
             <span
                 aria-hidden="true"
@@ -170,7 +124,6 @@ export default function ModalRemoverUsuario({
                         </div>
                     </div>
 
-                    {/* Notice */}
                     <div id="mru-notice" className="flex items-start gap-3 rounded-xl bg-[#e8ecf8] px-[1.1rem] py-4 text-sm">
                         <Info className="mt-[1px] h-[17px] w-[17px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
                         <div className="flex flex-col gap-1">
@@ -179,12 +132,10 @@ export default function ModalRemoverUsuario({
                         </div>
                     </div>
 
-                    {/* Errors */}
                     {isSelf && <ErrorMessage>Você não pode remover a sua própria conta.</ErrorMessage>}
                     {!isAdmin && <ErrorMessage>Somente administradores podem remover usuários.</ErrorMessage>}
                     {error && <ErrorMessage>{error}</ErrorMessage>}
 
-                    {/* Actions */}
                     <footer className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
                         <button
                             type="button"

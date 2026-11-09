@@ -3,7 +3,8 @@ import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ChevronDown, CircleX, Info } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { lerProblema, mensagemDe } from "@/lib/problem";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { cadastrarUsuario } from "./api";
 import type { NovoUsuario, Role } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar, type CampoUsuario, type ErrosUsuario } from "./utils";
 
@@ -40,7 +41,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
     function alterar(nome: CampoUsuario, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
-        setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
+        setErros((e) => ({ ...e, [nome]: undefined }));
     }
 
     const props = (nome: CampoUsuario) => ({
@@ -63,29 +64,17 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
         setEnviando(true);
         try {
-            const res = await fetch("/api/usuarios", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    ...valores,
-                    name: valores.name.trim(),
-                    registration: valores.registration.trim(),
-                    email: valores.email.trim()
-                }),
-            });
-
-            if (res.ok) {
-                toast.success("Usuário cadastrado com sucesso.");
-                onSucesso();
-                return;
+            await cadastrarUsuario(valores);
+            toast.success("Usuário cadastrado com sucesso.");
+            onSucesso();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
+            } else {
+                const porCampo = errosDoProblema(e.problema);
+                if (Object.keys(porCampo).length) setErros(porCampo);
+                else setErroGeral(e.message);
             }
-
-            const problema = await lerProblema(res); // RFC 7807 (400 e 409)
-            const porCampo = errosDoProblema(problema);
-            if (Object.keys(porCampo).length) setErros(porCampo);
-            else setErroGeral(mensagemDe(problema, "Não foi possível cadastrar o usuário."));
-        } catch {
-            setErroGeral("Não foi possível conectar ao servidor. Tente novamente em instantes.");
         } finally {
             setEnviando(false);
         }

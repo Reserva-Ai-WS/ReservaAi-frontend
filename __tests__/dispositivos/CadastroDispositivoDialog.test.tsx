@@ -11,7 +11,7 @@ import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CadastroDispositivoDialog } from "@/features/dispositivos/CadastroDispositivoDialog";
-import { createDevices } from "@/lib/api/device";
+import { createDevices } from "@/features/dispositivos/api";
 import { toast } from "sonner";
 
 // ---------------------------------------------------------------------------
@@ -21,7 +21,7 @@ jest.mock("sonner", () => ({
     toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock("@/lib/api/device", () => ({
+jest.mock("@/features/dispositivos/api", () => ({
     createDevices: jest.fn(),
 }));
 

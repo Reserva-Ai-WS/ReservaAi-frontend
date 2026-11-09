@@ -27,7 +27,7 @@ export default async function UsuariosPage() {
     let erro: string | null = null;
 
     try {
-        const res = await apiFetch(`/usuarios`); // GET /api/v1/usuarios
+        const res = await apiFetch(`/usuarios`);
         if (!res.ok) throw new Error("Não foi possível carregar os usuários.");
 
         usuarios = await res.json();

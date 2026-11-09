@@ -48,6 +48,7 @@ global.fetch = mockFetch as unknown as typeof fetch;
 // Mock Data e Helpers
 // ---------------------------------------------------------------------------
 const mockUsuario: Usuario = {
+    ativo: true,
     id: "usr-1",
     name: "Ana Paula Souza",
     registration: "12345",
@@ -57,6 +58,7 @@ const mockUsuario: Usuario = {
 };
 
 const mockUsuarioAdmin: Usuario = {
+    ativo: true,
     id: "usr-admin",
     name: "Carlos Admin",
     registration: "99999",

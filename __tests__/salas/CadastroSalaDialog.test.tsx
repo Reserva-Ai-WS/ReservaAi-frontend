@@ -11,7 +11,8 @@ import React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CadastroSalaDialog } from "@/features/salas/CadastroSalaDialog";
-import { roomsApi, type RoomResponse } from "@/features/salas/RoomsAPI";
+import { cadastrarSala } from "@/features/salas/api";
+import type { RoomResponse } from "@/features/salas/types";
 import { toast } from "sonner";
 
 // ---------------------------------------------------------------------------
@@ -21,12 +22,8 @@ jest.mock("sonner", () => ({
     toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock("@/features/salas/RoomsAPI", () => ({
-    roomsApi: {
-        list: jest.fn(),
-        create: jest.fn(),
-        remove: jest.fn(),
-    },
+jest.mock("@/features/salas/api", () => ({
+    cadastrarSala: jest.fn(),
 }));
 
 jest.mock("@/components/ui/dialog", () => ({
@@ -38,7 +35,7 @@ jest.mock("@/components/ui/dialog", () => ({
     DialogDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
 }));
 
-const mockCreate = roomsApi.create as jest.Mock;
+const mockCreate = cadastrarSala as jest.Mock;
 
 const novaSala: RoomResponse = {
     id: "room-1",

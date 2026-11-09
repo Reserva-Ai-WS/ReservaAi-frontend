@@ -57,7 +57,6 @@ export function DetalhesDialog({ reserva, onClose }: { reserva: Reserva | null; 
                             </DialogDescription>
                         </DialogHeader>
 
-                        {/* Resumo */}
                         <div className="mb-[18px] flex items-center gap-4 rounded-[15px] bg-[#F4F5F8] p-4 sm:px-6">
                             <span
                                 aria-hidden

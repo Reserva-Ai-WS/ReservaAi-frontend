@@ -22,6 +22,10 @@ jest.mock("@/features/calendario/Calendario", () => ({
     Calendario: () => <div data-testid="calendario" />,
 }));
 
+jest.mock("@/features/calendario/AtualizarPeriodicamente", () => ({
+    AtualizarPeriodicamente: () => null,
+}));
+
 jest.mock("@/features/calendario/PainelReserva", () => ({
     PainelReserva: (props: Record<string, unknown>) => {
         mockPainel(props);

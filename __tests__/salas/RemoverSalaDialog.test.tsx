@@ -1,8 +1,8 @@
 /**
  * Testes para o componente RemoverSalaDialog:
  * - Permissão de acesso (somente WEG) e abertura/fechamento
- * - Carregamento das salas via roomsApi.list()
- * - Remoção via roomsApi.remove() com o id selecionado
+ * - Carregamento das salas via listarSalas()
+ * - Remoção via removerSala() com o id selecionado
  * - Notificações de sucesso/erro, callbacks e estado de salvamento
  * - Reset do formulário ao fechar
  */
@@ -10,7 +10,8 @@ import React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RemoverSalaDialog } from "@/features/salas/RemoverSalaDialog";
-import { roomsApi, type RoomResponse } from "@/features/salas/RoomsAPI";
+import { listarSalas, removerSala } from "@/features/salas/api";
+import type { RoomResponse } from "@/features/salas/types";
 import { toast } from "sonner";
 
 // ---------------------------------------------------------------------------
@@ -20,12 +21,9 @@ jest.mock("sonner", () => ({
     toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock("@/features/salas/RoomsAPI", () => ({
-    roomsApi: {
-        list: jest.fn(),
-        create: jest.fn(),
-        remove: jest.fn(),
-    },
+jest.mock("@/features/salas/api", () => ({
+    listarSalas: jest.fn(),
+    removerSala: jest.fn(),
 }));
 
 jest.mock("@/components/ui/dialog", () => ({
@@ -37,8 +35,8 @@ jest.mock("@/components/ui/dialog", () => ({
     DialogDescription: ({ children }: { children: React.ReactNode }) => <p>{children}</p>,
 }));
 
-const mockList = roomsApi.list as jest.Mock;
-const mockRemove = roomsApi.remove as jest.Mock;
+const mockList = listarSalas as jest.Mock;
+const mockRemove = removerSala as jest.Mock;
 
 const salas: RoomResponse[] = [
     { id: "101", capacity: 10, location: "Sala de Reunião A" },

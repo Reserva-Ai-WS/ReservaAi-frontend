@@ -14,9 +14,10 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import { lerProblema, mensagemDe } from "@/lib/problem";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cn } from "@/lib/utils";
-import { roomsApi, type RoomResponse } from "./RoomsAPI";
+import { alterarDisponibilidadeSala, listarSalas } from "./api";
+import type { RoomResponse } from "./types";
 
 interface Props {
     open: boolean;
@@ -35,7 +36,6 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
     const canManageRooms = role === "WEG";
     const router = useRouter();
 
-    // null = ainda carregando; a lista é buscada de novo a cada abertura
     const [rooms, setRooms] = useState<RoomResponse[] | null>(null);
     const [roomId, setRoomId] = useState("");
     const [disponivel, setDisponivel] = useState<boolean | null>(null);
@@ -48,8 +48,7 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
     useEffect(() => {
         if (!open || !canManageRooms) return;
 
-        roomsApi
-            .list()
+        listarSalas()
             .then(setRooms)
             .catch((error) => {
                 setRooms([]);
@@ -91,26 +90,19 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
         setErroGeral(null);
 
         try {
-            const res = await fetch(`/api/salas/${encodeURIComponent(roomId)}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ disponivel }),
-            });
-
-            if (res.ok) {
-                toast.success(disponivel ? "Sala marcada como disponível." : "Sala marcada como indisponível.");
-                resetForm();
-                onOpenChange(false);
-                router.refresh();
-                return;
+            await alterarDisponibilidadeSala(roomId, disponivel);
+            toast.success(disponivel ? "Sala marcada como disponível." : "Sala marcada como indisponível.");
+            resetForm();
+            onOpenChange(false);
+            router.refresh();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
+            } else {
+                const doStatus = e.problema.errors?.find((x) => x.field === "available")?.message;
+                if (doStatus) setErroStatus(doStatus);
+                else setErroGeral(e.message);
             }
-
-            const problema = await lerProblema(res);
-            const doStatus = problema.errors?.find((x) => x.field === "available")?.message;
-            if (doStatus) setErroStatus(doStatus);
-            else setErroGeral(mensagemDe(problema, "Não foi possível alterar a sala."));
-        } catch {
-            setErroGeral("Não foi possível conectar ao servidor. Tente novamente em instantes.");
         } finally {
             setSaving(false);
         }

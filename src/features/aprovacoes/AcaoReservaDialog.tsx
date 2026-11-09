@@ -3,10 +3,10 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { lerProblema, mensagemDe } from "@/lib/problem";
-import { SEGMENTO_API } from "@/features/reservas/utils";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { executarAcaoReserva } from "./acao";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
-import { CAMINHO_ACAO, ROTULO_TIPO, formatarPeriodo } from "./utils";
+import { ROTULO_TIPO, formatarPeriodo } from "./utils";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -54,19 +54,11 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
         setEnviando(true);
         setErro(null);
         try {
-            const res = await fetch(`/api/reservas/${SEGMENTO_API[r.tipo]}/${encodeURIComponent(r.id)}/${CAMINHO_ACAO[acao]}`, {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(acao === "RECUSAR" ? { motivo: motivo.trim() } : {}),
-            });
-            if (!res.ok) {
-                setErro(mensagemDe(await lerProblema(res), "Não foi possível concluir a ação."));
-                return;
-            }
+            await executarAcaoReserva(r, acao, motivo);
             toast.success(cfg.sucesso);
             onConcluida();
-        } catch {
-            setErro("Não foi possível conectar ao servidor.");
+        } catch (e) {
+            setErro(e instanceof ApiError ? e.message : ERRO_CONEXAO);
         } finally {
             setEnviando(false);
         }

@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { CircleArrowRight } from "lucide-react";
+import { logout } from "@/features/auth/api";
 
 const links = [
     { href: "/minhas-reservas", label: "Minhas Reservas", roles: ["SENAI", "MANAGEMENT", "WEG"] },
@@ -17,9 +18,7 @@ export function Header({ role }: { role: string }) {
     const  visiveis = links.filter((l) => l.roles.includes(role) && l.href !== pathname);
 
     async function sair() {
-        const response = await fetch("/api/auth/logout", {method: "POST"});
-
-        if (response.ok) {
+        if (await logout()) {
             router.push("/login");
             router.refresh();
         }

@@ -1,4 +1,4 @@
-import type { DeviceType } from "@/lib/api/device";
+import type { DeviceType } from "@/features/dispositivos/types";
 
 export type DeviceRole = "MANAGEMENT" | "WEG";
 

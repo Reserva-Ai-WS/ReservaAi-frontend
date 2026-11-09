@@ -24,7 +24,7 @@ export function filtrar(reservas: ReservaAprovacao[], filtro: Filtro) {
     return reservas;
 }
 
-const FUSO = "America/Sao_Paulo"; // fixo, para servidor e navegador formatarem igual
+const FUSO = "America/Sao_Paulo";
 const data = (d: Date) => d.toLocaleDateString("pt-BR", { timeZone: FUSO });
 const hora = (d: Date) => d.toLocaleTimeString("pt-BR", { timeZone: FUSO, hour: "2-digit", minute: "2-digit" });
 

@@ -284,10 +284,16 @@ describe("reservas/utils.ts — Regras, Filtros e Formatações", () => {
     });
 
     it("podeCancelar() retorna true somente para PENDENTE e APROVADA", () => {
-        expect(podeCancelar(mockReservaSala)).toBe(true);
-        expect(podeCancelar(mockReservaNotebook)).toBe(true);
-        expect(podeCancelar(mockReservaRecusada)).toBe(false);
-        expect(podeCancelar(mockReservaCancelada)).toBe(false);
+        jest.useFakeTimers();
+        jest.setSystemTime(new Date("2026-06-05T15:00:00Z"));
+        try {
+            expect(podeCancelar(mockReservaSala)).toBe(true);
+            expect(podeCancelar(mockReservaNotebook)).toBe(true);
+            expect(podeCancelar(mockReservaRecusada)).toBe(false);
+            expect(podeCancelar(mockReservaCancelada)).toBe(false);
+        } finally {
+            jest.useRealTimers();
+        }
     });
 
     it("formatarDataHora() formata com fuso de São Paulo", () => {

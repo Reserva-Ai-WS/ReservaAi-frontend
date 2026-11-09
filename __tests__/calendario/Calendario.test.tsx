@@ -14,6 +14,10 @@ const JUNHO = new Date(2026, 5, 1);
 const JULHO = new Date(2026, 6, 1);
 const MAIO = new Date(2026, 4, 1);
 
+function reservaEm(inicio: string) {
+    return { id: inicio, tipo: "SALA" as const, nome: "Sala de Reunião A", inicio, fim: inicio };
+}
+
 function botoesDoMes(rotulo: string) {
     const pill = screen.getAllByText(rotulo)[0].closest("div") as HTMLElement;
     return within(pill).getAllByRole("button");
@@ -68,25 +72,33 @@ describe("Calendario — Estrutura", () => {
 
 describe("Calendario — Reservas", () => {
     it("mostra 'Ver Reservas' apenas nos dias do mês com reserva", () => {
-        render(<Calendario reservas={["2026-06-15"]} />);
+        render(<Calendario reservas={[reservaEm("2026-06-15T15:00:00Z")]} />);
 
         expect(screen.getAllByRole("button", { name: "Ver Reservas" })).toHaveLength(1);
     });
 
     it("ignora reservas de dias vizinhos que aparecem na grade", () => {
-        render(<Calendario reservas={["2026-05-31", "2026-07-01"]} />);
+        render(<Calendario reservas={[reservaEm("2026-05-31T15:00:00Z"), reservaEm("2026-07-01T15:00:00Z")]} />);
 
         expect(screen.queryByRole("button", { name: "Ver Reservas" })).not.toBeInTheDocument();
     });
 
     it("mostra vários dias com reserva", () => {
-        render(<Calendario reservas={["2026-06-01", "2026-06-15", "2026-06-30"]} />);
+        render(
+            <Calendario
+                reservas={[
+                    reservaEm("2026-06-15T15:00:00Z"),
+                    reservaEm("2026-06-22T15:00:00Z"),
+                    reservaEm("2026-06-30T15:00:00Z"),
+                ]}
+            />
+        );
 
         expect(screen.getAllByRole("button", { name: "Ver Reservas" })).toHaveLength(3);
     });
 
     it("ignora datas em formato não ISO", () => {
-        render(<Calendario reservas={["15/06/2026"]} />);
+        render(<Calendario reservas={[reservaEm("15/06/2026")]} />);
 
         expect(screen.queryByRole("button", { name: "Ver Reservas" })).not.toBeInTheDocument();
     });

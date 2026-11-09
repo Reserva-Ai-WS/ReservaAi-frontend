@@ -10,21 +10,10 @@ import {
     DialogTitle,
     DialogClose,
 } from "@/components/ui/dialog";
-import { lerProblema, mensagemDe } from "@/lib/problem";
-import type { Role, Usuario } from "./types";
-import { ROLES, ROTULO_ROLE } from "./utils";
-
-type AtualizarUsuario = {
-    name: string;
-    registration: string;
-    email: string;
-    role: Role;
-    ativo: boolean;
-};
-
-const API_BASE = process.env.NEXT_PUBLIC_API_URL ?? "";
-
-const getToken = () => (typeof window !== "undefined" ? localStorage.getItem("token") ?? "" : "");
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { atualizarUsuario } from "./api";
+import type { AtualizarUsuario, Role, Usuario } from "./types";
+import { ROLES, ROTULO_ROLE, errosDoProblema } from "./utils";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -98,37 +87,17 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
 
         setEnviando(true);
         try {
-            const res = await fetch(`${API_BASE}/api/usuarios/${usuario.id}`, {
-                method: "PUT",
-                headers: {
-                    "Content-Type": "application/json",
-                    ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}),
-                },
-                body: JSON.stringify({
-                    name: valores.name.trim(),
-                    registration: valores.registration.trim(),
-                    email: valores.email.trim(),
-                    role: valores.role,
-                    ativo: valores.ativo,
-                }),
-            });
-
-            if (res.ok) {
-                toast.success("Usuário atualizado com sucesso.");
-                onSucesso();
-                return;
+            await atualizarUsuario(usuario.id, valores);
+            toast.success("Usuário atualizado com sucesso.");
+            onSucesso();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
+            } else {
+                const porCampo = errosDoProblema(e.problema);
+                if (Object.keys(porCampo).length) setErros(porCampo);
+                else setErroGeral(e.message);
             }
-
-            const problema = await lerProblema(res);
-            const porCampo: Partial<Record<keyof AtualizarUsuario, string>> = {};
-            for (const err of problema.errors ?? []) {
-                const campo = err.field as keyof AtualizarUsuario;
-                if (campo && !porCampo[campo]) porCampo[campo] = err.message;
-            }
-            if (Object.keys(porCampo).length) setErros(porCampo);
-            else setErroGeral(mensagemDe(problema, "Não foi possível atualizar o usuário."));
-        } catch {
-            setErroGeral("Não foi possível conectar ao servidor. Tente novamente em instantes.");
         } finally {
             setEnviando(false);
         }

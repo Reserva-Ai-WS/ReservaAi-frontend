@@ -13,12 +13,10 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
-import { CodesInput } from "./CadastroCódigoInput";
+import { CodesInput } from "./CadastroCodigoInput";
 
-import {
-    createDevices,
-    type DeviceType,
-} from "@/lib/api/device";
+import { createDevices } from "./api";
+import type { DeviceType } from "./types";
 
 import {
     getAllowedDeviceTypes,

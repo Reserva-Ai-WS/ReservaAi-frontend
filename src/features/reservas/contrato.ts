@@ -18,7 +18,7 @@ export function inicioNoPassado(data: string, hora: string, agora = Date.now()):
 
 export function ehFimDeSemana(data: string): boolean {
     const [a, m, d] = data.split("-").map(Number);
-    const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay(); // 0 = domingo, 6 = sábado
+    const dia = new Date(Date.UTC(a, m - 1, d)).getUTCDay();
     return dia === 0 || dia === 6;
 }
 

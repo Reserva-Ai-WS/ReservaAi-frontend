@@ -1,7 +1,7 @@
 /**
  * Testes para o componente ModalAlterarSala:
  * - Permissão de acesso (somente WEG) e abertura/fechamento
- * - Carregamento das salas via roomsApi.list()
+ * - Carregamento das salas via listarSalas()
  * - Seleção de sala e status (Disponível/Indisponível)
  * - Envio do PATCH /api/salas/:id com { disponivel }
  * - Erros de validação, erros do backend (RFC 7807) e falha de rede
@@ -11,7 +11,8 @@ import React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ModalAlterarSala } from "@/features/salas/ModalAlterarSala";
-import { roomsApi, type RoomResponse } from "@/features/salas/RoomsAPI";
+import { listarSalas } from "@/features/salas/api";
+import type { RoomResponse } from "@/features/salas/types";
 import { toast } from "sonner";
 
 // ---------------------------------------------------------------------------
@@ -26,12 +27,9 @@ jest.mock("sonner", () => ({
     toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock("@/features/salas/RoomsAPI", () => ({
-    roomsApi: {
-        list: jest.fn(),
-        create: jest.fn(),
-        remove: jest.fn(),
-    },
+jest.mock("@/features/salas/api", () => ({
+    ...jest.requireActual("@/features/salas/api"),
+    listarSalas: jest.fn(),
 }));
 
 jest.mock("@/components/ui/dialog", () => ({
@@ -66,7 +64,7 @@ function fakeResponse(
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
 
-const mockList = roomsApi.list as jest.Mock;
+const mockList = listarSalas as jest.Mock;
 
 const salas: RoomResponse[] = [
     { id: "101", capacity: 10, location: "Sala de Reunião A" },

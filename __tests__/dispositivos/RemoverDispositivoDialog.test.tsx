@@ -10,7 +10,7 @@ import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RemoverDispositivosDialog } from "@/features/dispositivos/RemoverDispositivoDialog";
-import { removeDevices } from "@/lib/api/device";
+import { removeDevices } from "@/features/dispositivos/api";
 import { toast } from "sonner";
 
 // ---------------------------------------------------------------------------
@@ -20,7 +20,7 @@ jest.mock("sonner", () => ({
     toast: { success: jest.fn(), error: jest.fn() },
 }));
 
-jest.mock("@/lib/api/device", () => ({
+jest.mock("@/features/dispositivos/api", () => ({
     removeDevices: jest.fn(),
 }));
 

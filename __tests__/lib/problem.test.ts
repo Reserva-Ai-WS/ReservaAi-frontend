@@ -3,8 +3,9 @@
  * - lerProblema(): leitura de application/problem+json
  * - lerProblema(): fallback para {} quando o corpo não é JSON
  * - mensagemDe(): precedência detail > title > message > mensagem padrão
+ * - exigirOk(): resolve em 2xx e lança ApiError com status e problema nas demais respostas
  */
-import { lerProblema, mensagemDe, type ProblemDetails } from "@/lib/problem";
+import { ApiError, exigirOk, lerProblema, mensagemDe, type ProblemDetails } from "@/lib/problem";
 
 function fakeResponse(json: () => Promise<unknown>) {
     return { json } as unknown as Response;
@@ -74,5 +75,48 @@ describe("mensagemDe() — Precedência das mensagens", () => {
 
     it("respeita string vazia em detail (nullish, não falsy)", () => {
         expect(mensagemDe({ detail: "", title: "Título" }, "Padrão")).toBe("");
+    });
+});
+
+
+// ===========================================================================
+// 3. exigirOk() e ApiError
+// ===========================================================================
+describe("exigirOk() — Erros padronizados das chamadas à API", () => {
+    function resposta(status: number, corpo?: unknown) {
+        return {
+            ok: status >= 200 && status < 300,
+            status,
+            json: async () => {
+                if (corpo === undefined) throw new Error("sem corpo");
+                return corpo;
+            },
+        } as unknown as Response;
+    }
+
+    it("resolve sem erro quando a resposta é 2xx", async () => {
+        await expect(exigirOk(resposta(204), "Padrão")).resolves.toBeUndefined();
+    });
+
+    it("lança ApiError com a mensagem do problema, o status e o problema original", async () => {
+        const problema = { title: "Conflito", detail: "Já existe.", status: 409 };
+
+        const erro = await exigirOk(resposta(409, problema), "Padrão").catch((e) => e);
+
+        expect(erro).toBeInstanceOf(ApiError);
+        expect(erro.message).toBe("Já existe.");
+        expect(erro.status).toBe(409);
+        expect(erro.problema).toEqual(problema);
+    });
+
+    it("usa a mensagem padrão quando o corpo não é JSON", async () => {
+        await expect(exigirOk(resposta(500), "Padrão")).rejects.toThrow("Padrão");
+    });
+
+    it("aceita uma função que escolhe a mensagem padrão pelo status", async () => {
+        const porStatus = (status: number) => (status === 403 ? "Sem permissão." : "Falhou.");
+
+        await expect(exigirOk(resposta(403), porStatus)).rejects.toThrow("Sem permissão.");
+        await expect(exigirOk(resposta(500), porStatus)).rejects.toThrow("Falhou.");
     });
 });

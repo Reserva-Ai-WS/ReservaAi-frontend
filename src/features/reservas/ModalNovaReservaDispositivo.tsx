@@ -6,7 +6,8 @@ import { toast } from "sonner";
 import { ChevronDown, CircleX, Info, Minus, Plus } from "lucide-react";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Campo, classeCampo } from "@/components/form/Campo";
-import { lerProblema, mensagemDe } from "@/lib/problem";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { solicitarReservaDispositivo } from "./api";
 import { cn } from "@/lib/utils";
 import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
@@ -19,7 +20,6 @@ import {
 interface Props {
     open: boolean;
     onOpenChange: (aberto: boolean) => void;
-    /** Dispositivo do botão clicado: "TABLET", "Tablet" ou o nome do item. */
     tipoInicial?: string;
 }
 
@@ -68,7 +68,6 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
         const [tipo, data, inicio, fim] = chave.split("|");
         const cancelar = new AbortController();
 
-        // sem período válido consulta só o tipo; se a consulta falhar (null) o back valida no envio
         consultarDispositivosDisponiveis(tipo as TipoDispositivo, data, inicio, fim, cancelar.signal)
             .then((disponivel) => setResultado({ chave, disponivel }))
             .catch(() => { if (!cancelar.signal.aborted) setResultado({ chave, disponivel: null }); });
@@ -90,7 +89,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
     function alterar(nome: CampoDispositivo, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
-        setErros((e) => ({ ...e, [nome]: undefined })); // limpa o erro ao editar o campo
+        setErros((e) => ({ ...e, [nome]: undefined }));
         setErroGeral(null);
     }
 
@@ -117,7 +116,6 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
 
         setEnviando(true);
         try {
-            // 1) confere de novo, no momento do envio, a quantidade livre nesse dia e horário
             const livres = await consultarDispositivosDisponiveis(
                 dados.tipo as TipoDispositivo, dados.data, dados.horaInicio, dados.horaFim,
             );
@@ -131,26 +129,18 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
                 return;
             }
 
-            // 2) disponível: cria a reserva
-            const res = await fetch("/api/reservas/dispositivos", {
-                method: "POST",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ ...dados, quantidade: Number(dados.quantidade), justificativa: dados.justificativa.trim() }),
-            });
-
-            if (res.ok) {
-                toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
-                router.refresh();
-                onSucesso();
+            await solicitarReservaDispositivo(dados);
+            toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
+            router.refresh();
+            onSucesso();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
                 return;
             }
-
-            const problema = await lerProblema(res);
-            const porCampo = errosDoProblema(problema);
+            const porCampo = errosDoProblema(e.problema);
             if (Object.keys(porCampo).length) setErros(porCampo);
-            else setErroGeral(mensagemDe(problema, "Não foi possível solicitar a reserva."));
-        } catch {
-            setErroGeral("Não foi possível conectar ao servidor. Tente novamente em instantes.");
+            else setErroGeral(e.message);
         } finally {
             setEnviando(false);
         }

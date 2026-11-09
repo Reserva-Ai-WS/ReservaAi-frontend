@@ -1,8 +1,7 @@
-import type { ProblemDetails, Reserva, StatusReserva, TipoReserva } from "./types";
+import type { Reserva, StatusReserva, TipoReserva } from "./types";
 
 const FUSO = "America/Sao_Paulo";
 
-/** DELETE /api/v1/reservas/{segmento}/{id} */
 export const SEGMENTO_API: Record<TipoReserva, string> = {
     SALA: "salas",
     TABLET: "tablets",
@@ -69,13 +68,3 @@ export function filtrar(reservas: Reserva[], f: { aba: Aba; busca: string; perio
         return normalizar([r.nome, r.item, rotuloTipo(r), STATUS_INFO[r.status].label].join(" ")).includes(termo);
     });
 }
-
-export async function lerProblema(res: Response): Promise<ProblemDetails> {
-    try {
-        return (await res.json()) as ProblemDetails;
-    } catch {
-        return {};
-    }
-}
-
-export const mensagemDe = (p: ProblemDetails, padrao: string) => p.detail ?? p.title ?? p.message ?? padrao;

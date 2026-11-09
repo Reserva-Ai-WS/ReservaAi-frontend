@@ -15,7 +15,7 @@ import userEvent from "@testing-library/user-event";
 
 const mockUpdate = jest.fn();
 
-jest.mock("@/lib/api/device", () => ({
+jest.mock("@/features/dispositivos/api", () => ({
     updateDevicesAvailability: (...args: unknown[]) => mockUpdate(...args),
 }));
 

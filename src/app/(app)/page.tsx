@@ -8,7 +8,6 @@ import type { ReservaDoDia } from "@/features/reservas/ModalReservasDia";
 import { paraReserva } from "@/features/reservas/buscarMinhasReservas";
 import {AtualizarPeriodicamente} from "@/features/calendario/AtualizarPeriodicamente";
 
-// busca as salas cadastradas no back; se falhar, o painel mostra a lista vazia
 async function buscarSalas(): Promise<SalaOpcao[]> {
     try {
         const res = await apiFetch("/rooms");
@@ -27,7 +26,6 @@ const dispositivos = [
     { id: 3, nome: "Fone de Ouvido" },
 ];
 
-// busca as reservas do back e converte para o formato do calendário/modal
 async function buscarReservas(salas: SalaOpcao[]): Promise<ReservaDoDia[]> {
     try {
         const res = await apiFetch("/reserves/rooms");
