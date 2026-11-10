@@ -31,7 +31,7 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
 1. Clone o repositório e entre na pasta:
 
    ```bash
-   git clone https://github.com/<seu-usuario>/ReservaAi-frontend.git
+   git clone https://github.com/Reserva-Ai-WS/ReservaAi-frontend.git
    ```
 
 2. Entre na pasta criada:
