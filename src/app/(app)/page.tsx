@@ -4,9 +4,8 @@ import { PainelReserva } from "@/features/calendario/PainelReserva";
 import { podeGerenciarCatalogo, podeGerenciarTablets } from "@/lib/auth/permissions";
 import { apiFetch } from "@/lib/api";
 import type { SalaOpcao } from "@/features/reservas/novaReserva";
-import type { ReservaDoDia } from "@/features/reservas/ModalReservasDia";
-import { paraReserva } from "@/features/reservas/buscarMinhasReservas";
 import {AtualizarPeriodicamente} from "@/features/calendario/AtualizarPeriodicamente";
+import { buscarReservasDoMes } from "@/features/calendario/api";
 
 async function buscarSalas(): Promise<SalaOpcao[]> {
     try {
@@ -26,40 +25,11 @@ const dispositivos = [
     { id: 3, nome: "Fone de Ouvido" },
 ];
 
-async function buscarReservas(salas: SalaOpcao[]): Promise<ReservaDoDia[]> {
-    try {
-        const res = await apiFetch("/reserves/rooms");
-        if (!res.ok) return [];
-
-        const json = (await res.json()) as unknown;
-        const lista = (Array.isArray(json) ? json : ((json as { content?: unknown })?.content ?? [])) as Record<string, unknown>[];
-
-        console.log("reservas da API:", Array.isArray(json) ? json.length : json);
-
-        return lista.flatMap((bruto) => {
-            const r = paraReserva(bruto);
-            if (!r || r.status === "RECUSADA" || r.status === "CANCELADA") return [];
-
-            const sala = salas.find((s) => String(s.id) === String(bruto.roomId));
-            return [{
-                id: r.id,
-                tipo: r.tipo,
-                nome: sala?.nome ?? r.nome,
-                quantidade: r.quantidade ?? undefined,
-                inicio: r.inicio,
-                fim: r.fim,
-            }];
-        });
-    } catch {
-        return [];
-    }
-}
-
 export default async function CalendarioPage() {
     const role = (await cookies()).get("role")?.value ?? "";
     const catalogo = podeGerenciarCatalogo(role);
     const salas = await buscarSalas();
-    const reservas = await buscarReservas(salas);
+    const reservas = await buscarReservasDoMes(salas);
 
     return (
         <div className="grid gap-6 lg:h-full lg:grid-cols-[1fr_500px]">
