@@ -1,36 +1,124 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Reserva Aí — Front-end
 
-## Getting Started
+Interface web do **Reserva Aí**, sistema de reserva de **salas** e **dispositivos** (tablets, notebooks e fones de ouvido). Permite visualizar o calendário de reservas aprovadas, solicitar reservas, acompanhar as próprias, aprovar ou recusar pedidos e administrar usuários, salas e dispositivos, conforme o perfil de cada pessoa.
 
-First, run the development server:
+O back-end está em outro repositório: **ReservaAi-core**. O front-end **precisa dele rodando** para funcionar.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Tecnologias
+
+- Next.js 16 (App Router) e React 19
+- TypeScript
+- Tailwind CSS 4, shadcn/ui e Radix UI
+- Jest e Testing Library (testes)
+
+## Como funciona
+
+O navegador nunca fala direto com o back-end. As chamadas passam por rotas do próprio Next.js (`src/app/api/**`), que repassam a requisição ao back-end com o token do usuário (guardado em cookie):
+
+```
+Navegador → /api/* (rotas do Next.js) → API Spring Boot
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Pré-requisitos
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Node.js 20.9 ou superior** (recomendado a versão LTS atual). Confira com `node -v`.
+- **npm** (já vem com o Node)
+- **Git**
+- O **back-end rodando** (veja o README do ReservaAi-core)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Passo a passo
 
-## Learn More
+1. Clone o repositório e entre na pasta:
 
-To learn more about Next.js, take a look at the following resources:
+   ```bash
+   git clone https://github.com/<seu-usuario>/ReservaAi-frontend.git
+   cd ReservaAi-frontend
+   ```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. Instale as dependências:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```bash
+   npm install
+   ```
 
-## Deploy on Vercel
+3. Crie o arquivo `.env.local` na raiz do projeto com o endereço do back-end:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   ```
+   API_URL=http://localhost:8080/api/v1
+   ```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   - Use a porta **8080** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
+   - Use a porta **8081** se estiver rodando o perfil padrão (produção).
+   - O endereço deve terminar em `/api/v1`, sem barra no final.
+
+4. Inicie o servidor de desenvolvimento:
+
+   ```bash
+   npm run dev
+   ```
+
+5. Abra **http://localhost:3000** no navegador. Você será levado à tela de login.
+
+## Primeiro acesso
+
+Se o back-end foi iniciado com o perfil `local` (README do back-end), entre com um destes usuários, todos com a senha `Senha@123`:
+
+| Perfil | E-mail |
+|---|---|
+| ADMIN | admin@reservaai.local |
+| WEG | weg@reservaai.local |
+| MANAGEMENT | gestor@reservaai.local |
+| SENAI | senai@reservaai.local |
+
+Sugestão para ver tudo funcionando: entre como **WEG**, cadastre uma sala, solicite uma reserva com o usuário **SENAI** e aprove com o **WEG** ou **MANAGEMENT**. A reserva aprovada aparece no calendário.
+
+## O que cada perfil vê
+
+| Perfil | Acesso |
+|---|---|
+| `ADMIN` | Cadastro e remoção de usuários |
+| `WEG` | Calendário, minhas reservas, aprovações, cadastro de salas e dispositivos |
+| `MANAGEMENT` | Calendário, minhas reservas, aprovações e dispositivos |
+| `SENAI` | Calendário, solicitar reservas e minhas reservas |
+
+## Scripts
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor de desenvolvimento (porta 3000) |
+| `npm run build` | Gera a versão de produção |
+| `npm start` | Executa a versão gerada pelo `build` |
+| `npm test` | Roda os testes |
+| `npm run test:watch` | Testes em modo observação |
+| `npm run lint` | Verifica o código com o ESLint |
+
+## Variáveis de ambiente
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `API_URL` | Sim | URL base da API do back-end, incluindo `/api/v1` |
+
+O arquivo `.env.local` não vai para o Git. Depois de alterá-lo, reinicie o `npm run dev`.
+
+## Estrutura do projeto
+
+```
+src/
+├── app/
+│   ├── (public)/login        Tela de login
+│   ├── (app)/                Páginas autenticadas (calendário, minhas reservas, aprovações, usuários)
+│   └── api/                  Rotas do Next.js que repassam as chamadas ao back-end
+├── features/<domínio>/       Componentes, tipos e api.ts de cada área
+│                             (aprovacoes, auth, calendario, dispositivos, reservas, salas, usuarios)
+├── components/               Componentes visuais compartilhados (ui, form, layout)
+├── lib/                      Tratamento de erros (problem.ts), apiFetch e permissões
+└── server/                   Funções compartilhadas pelas rotas do Next.js
+```
+
+Padrão de camadas: o componente chama a função do `api.ts` da sua feature, que chama `/api/*`. A rota em `app/api` valida o perfil e repassa ao back-end. Erros da API chegam como `ApiError` (formato RFC 7807).
+
+## Problemas comuns
+
+- **Login falha ou aparece "Não foi possível conectar ao servidor":** confira se o back-end está rodando e se `API_URL` aponta para a porta certa (8080 ou 8081), terminando em `/api/v1`.
+- **Mudei o `.env.local` e nada mudou:** pare e rode `npm run dev` de novo.
+- **Porta 3000 ocupada:** rode `npm run dev -- -p 3001`.
