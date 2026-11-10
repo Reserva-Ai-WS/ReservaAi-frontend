@@ -44,10 +44,10 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
 3. Crie o arquivo `.env.local` na raiz do projeto com o endereço do back-end:
 
    ```
-   API_URL=http://localhost:8080/api/v1
+   API_URL=http://localhost:8082/api/v1
    ```
 
-   - Use a porta **8080** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
+   - Use a porta **8082** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
    - Use a porta **8081** se estiver rodando o perfil padrão (produção).
    - O endereço deve terminar em `/api/v1`, sem barra no final.
 
@@ -57,7 +57,7 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
    npm run dev
    ```
 
-5. Abra **http://localhost:3000** no navegador. Você será levado à tela de login.
+5. Abra **http://localhost:3000** (Nota: A porta 3000 é o padrão, mas pode variar. Para confirmar a URL exata, verifique a rota disponibilizada no terminal onde o comando de inicialização foi executado) no navegador. Você será levado à tela de login.
 
 ## Primeiro acesso
 
