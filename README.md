@@ -31,33 +31,38 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
 1. Clone o repositório e entre na pasta:
 
    ```bash
-   git clone https://github.com/<seu-usuario>/ReservaAi-frontend.git
+   git clone https://github.com/Reserva-Ai-WS/ReservaAi-frontend.git
+   ```
+
+2. Entre na pasta criada:
+
+   ```bash
    cd ReservaAi-frontend
    ```
 
-2. Instale as dependências:
+3. Instale as dependências:
 
    ```bash
    npm install
    ```
 
-3. Crie o arquivo `.env.local` na raiz do projeto com o endereço do back-end:
+4. Crie o arquivo `.env.local` na raiz do projeto com o endereço do back-end:
 
    ```
-   API_URL=http://localhost:8080/api/v1
+   API_URL=http://localhost:8082/api/v1
    ```
 
-   - Use a porta **8080** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
+   - Use a porta **8082** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
    - Use a porta **8081** se estiver rodando o perfil padrão (produção).
    - O endereço deve terminar em `/api/v1`, sem barra no final.
 
-4. Inicie o servidor de desenvolvimento:
+5. Inicie o servidor de desenvolvimento:
 
    ```bash
    npm run dev
    ```
 
-5. Abra **http://localhost:3000** no navegador. Você será levado à tela de login.
+6. Abra **http://localhost:3000** (Nota: A porta 3000 é o padrão, mas pode variar. Para confirmar a URL exata, verifique a rota disponibilizada no terminal onde o comando de inicialização foi executado) no navegador. Você será levado à tela de login.
 
 ## Primeiro acesso
 
