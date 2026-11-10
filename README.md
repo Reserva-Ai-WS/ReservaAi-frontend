@@ -119,6 +119,6 @@ Padrão de camadas: o componente chama a função do `api.ts` da sua feature, qu
 
 ## Problemas comuns
 
-- **Login falha ou aparece "Não foi possível conectar ao servidor":** confira se o back-end está rodando e se `API_URL` aponta para a porta certa (8080 ou 8081), terminando em `/api/v1`.
+- **Login falha ou aparece "Não foi possível conectar ao servidor":** confira se o back-end está rodando e se `API_URL` aponta para a porta certa (8082 ou 8081), terminando em `/api/v1`.
 - **Mudei o `.env.local` e nada mudou:** pare e rode `npm run dev` de novo.
 - **Porta 3000 ocupada:** rode `npm run dev -- -p 3001`.
