@@ -4,6 +4,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
 import type { TipoReserva } from "@/features/reservas/types";
+import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } from "@/features/reservas/ModalAprovarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
@@ -94,18 +95,35 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
     const router = useRouter();
     const [filtro, setFiltro] = useState<Filtro>("TODAS");
     const [alvo, setAlvo] = useState<AlvoAcao | null>(null);
+    const [reservaParaAprovar, setReservaParaAprovar] = useState<ReservaModalAprovacao | null>(null);
 
     const pend = useMemo(() => filtrar(pendentes, filtro), [pendentes, filtro]);
     const aprov = useMemo(() => filtrar(aprovadas, filtro), [aprovadas, filtro]);
 
     const abrir = (reserva: ReservaAprovacao, acao: AcaoReserva) => setAlvo({ reserva, acao });
 
+    const abrirAprovar = (r: ReservaAprovacao) => {
+        if (r.tipo === "SALA") {
+            setReservaParaAprovar({
+                id: r.id,
+                roomName: r.recurso,
+                startAt: r.inicio,
+                endAt: r.fim,
+                requesterName: r.solicitanteNome,
+                requesterRole: r.solicitanteCargo ?? "Solicitante",
+                purpose: r.finalidade ?? "Não informada",
+            });
+        } else {
+            abrir(r, "APROVAR");
+        }
+    };
+
     const ehWeg = role === "WEG";
 
     const acoesPendente = (r: ReservaAprovacao) => (
         <>
             <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "RECUSAR")}>Recusar</button>
-            <button type="button" className={PRIMARIO} onClick={() => abrir(r, "APROVAR")}>Aprovar</button>
+            <button type="button" className={PRIMARIO} onClick={() => abrirAprovar(r)}>Aprovar</button>
         </>
     );
 
@@ -151,6 +169,12 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
                 alvo={alvo}
                 onClose={() => setAlvo(null)}
                 onConcluida={() => { setAlvo(null); router.refresh(); }}
+            />
+
+            <ModalAprovarReserva
+                reserva={reservaParaAprovar}
+                stage={role}
+                onClose={() => setReservaParaAprovar(null)}
             />
         </section>
     );

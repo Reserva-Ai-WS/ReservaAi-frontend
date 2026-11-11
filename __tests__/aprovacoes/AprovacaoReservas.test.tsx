@@ -36,6 +36,26 @@ jest.mock("@/features/aprovacoes/AcaoReservaDialog", () => ({
         ) : null,
 }));
 
+jest.mock("@/features/reservas/ModalAprovarReserva", () => ({
+    ModalAprovarReserva: ({
+        reserva,
+        stage,
+        onClose,
+    }: {
+        reserva: { id: string; roomName: string } | null;
+        stage: string;
+        onClose: () => void;
+    }) =>
+        reserva ? (
+            <div role="dialog">
+                <p>{`APROVAR:${reserva.id}`}</p>
+                <p>{`STAGE:${stage}`}</p>
+                <button type="button" onClick={onClose}>fechar-acao</button>
+                <button type="button" onClick={() => { mockRefresh(); onClose(); }}>concluir-acao</button>
+            </div>
+        ) : null,
+}));
+
 import { AprovacaoReservas } from "@/features/aprovacoes/AprovacaoReservas";
 
 function reserva(over: Partial<ReservaAprovacao> = {}): ReservaAprovacao {
@@ -183,11 +203,22 @@ describe("AprovacaoReservas — Ações", () => {
             within(cartaoDe("Sala de Reunião A")).getByRole("button", { name: "Aprovar" })
         );
         expect(screen.getByRole("dialog")).toHaveTextContent("APROVAR:sala-1");
+        expect(screen.getByRole("dialog")).toHaveTextContent("STAGE:WEG");
 
         await user.click(screen.getByRole("button", { name: "concluir-acao" }));
 
         expect(mockRefresh).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("abre a ação de aprovar para dispositivos a partir do cartão pendente", async () => {
+        const user = userEvent.setup();
+        renderizar();
+
+        await user.click(
+            within(cartaoDe("Notebook Dell")).getByRole("button", { name: "Aprovar" })
+        );
+        expect(screen.getByRole("dialog")).toHaveTextContent("APROVAR:note-1");
     });
 
     it("abre o cancelamento a partir do cartão aprovado", async () => {
