@@ -16,7 +16,7 @@ const FILTROS: { id: Filtro; label: string; Icone: LucideIcon }[] = [
     { id: "DISPOSITIVOS", label: "Dispositivos", Icone: Laptop },
 ];
 
-const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
+const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-sm font-semibold";
 const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
 const PRIMARIO = `${BOTAO} bg-[#0b3a78] text-white hover:bg-[#09305f]`;
 
@@ -24,7 +24,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
 }) {
     return (
-        <section className="rounded-3xl bg-[#f4f4fb] p-5 sm:p-6">
+        <section className={`rounded-3xl bg-[#f4f4fb] p-5 sm:p-6 ${total > 0 ? "min-h-[calc(100vh-12rem)]" : ""}`}>
             <h2 className="flex items-center gap-3 text-base font-bold text-[#0b0b5e]">
                 {titulo}
                 <span aria-label={`${total} reservas`} className="grid size-5 place-items-center rounded-full bg-[#0b0b5e] text-xs font-semibold text-white">
@@ -42,7 +42,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
             ) : (
                 <ul className={grade
                     ? "mt-4 grid gap-3 lg:grid-cols-2"
-                    : "mt-4 max-h-[34rem] space-y-3 overflow-y-auto pr-1"}>
+                    : "mt-4 space-y-3"}>
                     {children}
                 </ul>
             )}
@@ -59,19 +59,19 @@ function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
                     <Icone className="size-5" />
                 </span>
                 <div className="min-w-0">
-                    <h3 className="truncate font-bold text-[#0b0b5e]">{r.recurso}</h3>
-                    <p className="text-xs text-slate-600">
+                    <h3 className="truncate font-bold text-lg text-[#0b0b5e]">{r.recurso}</h3>
+                    <p className="text-sm text-slate-600">
                         {formatarPeriodo(r.inicio, r.fim)}
                         {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
                     </p>
                 </div>
             </div>
 
-            <p className="mt-3 text-xs text-slate-500">{descreverSolicitante(r)}</p>
+            <p className="mt-3 text-sm text-slate-500">{descreverSolicitante(r)}</p>
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex h-6 items-center rounded-md bg-blue-100 px-2 text-[11px] font-semibold text-blue-700">
+                    <span className="inline-flex h-6 items-center rounded-md bg-blue-100 px-6 py-4 text-sm font-semibold text-blue-700">
                         {ROTULO_TIPO[r.tipo]}
                     </span>
                     {r.preAprovadaSenai && (
