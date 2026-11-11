@@ -24,7 +24,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
 }) {
     return (
-        <section className={`rounded-3xl bg-[#f4f4fb] p-5 sm:p-6 ${total > 0 ? "min-h-[calc(100vh-12rem)]" : ""}`}>
+        <section className={`flex flex-col rounded-3xl bg-[#f4f4fb] p-5 sm:p-6 ${total > 0 ? "h-[calc(100vh-12rem)]" : ""}`}>
             <h2 className="flex items-center gap-3 text-base font-bold text-[#0b0b5e]">
                 {titulo}
                 <span aria-label={`${total} reservas`} className="grid size-5 place-items-center rounded-full bg-[#0b0b5e] text-xs font-semibold text-white">
@@ -40,9 +40,9 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
                     <p className="max-w-xs text-sm text-slate-600">{vazio}</p>
                 </div>
             ) : (
-                <ul className={grade
-                    ? "mt-4 grid gap-3 lg:grid-cols-2"
-                    : "mt-4 space-y-3"}>
+                <ul className={`mt-4 min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+                    grade ? "grid content-start gap-3 lg:grid-cols-2" : "space-y-3"
+                }`}>
                     {children}
                 </ul>
             )}
