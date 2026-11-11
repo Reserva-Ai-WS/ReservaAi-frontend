@@ -5,7 +5,7 @@
 /**
  * Testes para Route Handler:
  * PATCH /api/reservas/salas/[id]/aprovacao
- * - Repassa { stage, decision } para backend PATCH /reservas/room/{id}/approval
+ * - Repassa { stage, decision } para backend PATCH /reserves/room/{id}/approval
  * - Trata resposta 204 No Content
  * - Retorna 400 quando o corpo não for JSON válido
  * - Codifica corretamente o ID na URL do backend
@@ -71,7 +71,7 @@ describe("PATCH /api/reservas/salas/[id]/aprovacao", () => {
         const res = await PATCH(req, { params: Promise.resolve({ id: "sala-1" }) });
 
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/reservas/room/sala-1/approval",
+            "/reserves/room/sala-1/approval",
             {
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
@@ -112,7 +112,7 @@ describe("PATCH /api/reservas/salas/[id]/aprovacao", () => {
         await PATCH(req, { params: Promise.resolve({ id: "sala 1" }) });
 
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/reservas/room/sala%201/approval",
+            "/reserves/room/sala%201/approval",
             expect.anything()
         );
     });

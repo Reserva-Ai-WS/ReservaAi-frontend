@@ -4,7 +4,7 @@ import { apiFetch } from "@/lib/api";
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
 
-// PATCH /api/reservas/salas/{id}/aprovacao  ->  PATCH /reservas/room/{id}/approval (backend)
+// PATCH /api/reservas/salas/{id}/aprovacao  ->  PATCH /reserves/room/{id}/approval (backend)
 // Body: { stage, decision }. Who may approve is enforced by the backend.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -17,7 +17,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     }
 
     // @NotNull and enum validation (stage, decision) are done by the backend, which answers in RFC 7807
-    const res = await apiFetch(`/reservas/room/${encodeURIComponent(id)}/approval`, {
+    const res = await apiFetch(`/reserves/room/${encodeURIComponent(id)}/approval`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ stage: dados.stage, decision: dados.decision }),
