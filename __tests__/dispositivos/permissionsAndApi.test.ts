@@ -6,6 +6,7 @@
 import { getAllowedDeviceTypes } from "@/lib/auth/device.permission";
 import {
     createDevices,
+    listDevices,
     updateDevicesAvailability,
     removeDevices,
 } from "@/features/dispositivos/api";
@@ -52,6 +53,58 @@ describe("device.permission.ts — getAllowedDeviceTypes", () => {
 // 2. TESTES DAS FUNÇÕES CLIENTE HTTP (features/dispositivos/api.ts)
 // ===========================================================================
 describe("features/dispositivos/api.ts — Funções de API de Dispositivos", () => {
+    describe("listDevices()", () => {
+        it("faz GET para /api/dispositivos e devolve os dispositivos normalizados", async () => {
+            mockFetch.mockResolvedValue(
+                fakeResponse(
+                    JSON.stringify([
+                        { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01" },
+                        { id: "2", deviceCategory: "notebook", serialNumber: "NB-02" },
+                    ])
+                )
+            );
+
+            await expect(listDevices()).resolves.toEqual([
+                { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01" },
+                { id: "2", deviceCategory: "NOTEBOOK", serialNumber: "NB-02" },
+            ]);
+
+            expect(mockFetch).toHaveBeenCalledWith(
+                "/api/dispositivos",
+                expect.objectContaining({ cache: "no-store" })
+            );
+        });
+
+        it("aceita listas paginadas e descarta itens inválidos", async () => {
+            mockFetch.mockResolvedValue(
+                fakeResponse(
+                    JSON.stringify({
+                        content: [
+                            { id: "1", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
+                            { id: "2", deviceCategory: "PROJETOR", serialNumber: "PR-01" },
+                            { deviceCategory: "TABLET" },
+                        ],
+                    })
+                )
+            );
+
+            await expect(listDevices()).resolves.toEqual([
+                { id: "1", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
+            ]);
+        });
+
+        it("lança a mensagem do backend quando a listagem falha", async () => {
+            mockFetch.mockResolvedValue(
+                fakeResponse(JSON.stringify({ detail: "Catálogo indisponível." }), {
+                    status: 500,
+                    ok: false,
+                })
+            );
+
+            await expect(listDevices()).rejects.toThrow("Catálogo indisponível.");
+        });
+    });
+
     describe("createDevices()", () => {
         it("faz POST para /api/dispositivos com payload correto", async () => {
             mockFetch.mockResolvedValue(fakeResponse("", { status: 201 }));

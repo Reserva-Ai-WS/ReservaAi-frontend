@@ -4,6 +4,7 @@
 
 /**
  * Testes para Route Handler BFF de Dispositivos (src/app/api/dispositivos/route.ts):
+ * - GET /api/dispositivos (listagem filtrada por perfil)
  * - POST /api/dispositivos (criação de inventário)
  * - PATCH /api/dispositivos (alteração de disponibilidade)
  * - DELETE /api/dispositivos (remoção de inventário)
@@ -38,7 +39,7 @@ jest.mock("next/server", () => {
     return { NextResponse: FakeNextResponse };
 });
 
-import { POST, PATCH, DELETE } from "@/app/api/dispositivos/route";
+import { GET, POST, PATCH, DELETE } from "@/app/api/dispositivos/route";
 import { cookies } from "next/headers";
 import { apiFetch } from "@/lib/api";
 
@@ -114,7 +115,93 @@ describe("API /api/dispositivos — Controle de Permissões", () => {
 });
 
 // ===========================================================================
-// 2. OPERAÇÕES VÁLIDAS
+// 2. LISTAGEM (GET)
+// ===========================================================================
+describe("API /api/dispositivos — Listagem", () => {
+    const catalogo = [
+        { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01" },
+        { id: "2", deviceCategory: "NOTEBOOK", serialNumber: "NB-01" },
+        { id: "3", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
+    ];
+
+    it("retorna 403 se o usuário não possuir perfil permitido", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("SENAI"));
+
+        const res = await GET();
+
+        expect(res.status).toBe(403);
+        expect(mockApiFetch).not.toHaveBeenCalled();
+    });
+
+    it("MANAGEMENT recebe apenas tablets", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("MANAGEMENT"));
+        mockApiFetch.mockResolvedValue(
+            new Response(JSON.stringify(catalogo), {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        const res = await GET();
+        const body = await res.json();
+
+        expect(res.status).toBe(200);
+        expect(mockApiFetch).toHaveBeenCalledWith("/devices");
+        expect(body).toEqual([
+            { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01" },
+        ]);
+    });
+
+    it("WEG recebe apenas notebooks e fones", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
+        mockApiFetch.mockResolvedValue(
+            new Response(JSON.stringify(catalogo), {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        const res = await GET();
+        const body = await res.json();
+
+        expect(body).toEqual([
+            { id: "2", deviceCategory: "NOTEBOOK", serialNumber: "NB-01" },
+            { id: "3", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
+        ]);
+    });
+
+    it("aceita resposta paginada do backend", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
+        mockApiFetch.mockResolvedValue(
+            new Response(JSON.stringify({ content: catalogo }), {
+                status: 200,
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        const res = await GET();
+        const body = await res.json();
+
+        expect(body).toHaveLength(2);
+    });
+
+    it("repassa o erro do backend", async () => {
+        mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
+        mockApiFetch.mockResolvedValue(
+            new Response(JSON.stringify({ title: "Erro interno" }), {
+                status: 500,
+                headers: { "Content-Type": "application/json" },
+            })
+        );
+
+        const res = await GET();
+
+        expect(res.status).toBe(500);
+    });
+});
+
+// ===========================================================================
+// 3. OPERAÇÕES VÁLIDAS
 // ===========================================================================
 describe("API /api/dispositivos — Operações de Sucesso e Encaminhamento ao Backend", () => {
     it("POST: MANAGEMENT cadastra TABLET com sucesso e repassa para /devices", async () => {
