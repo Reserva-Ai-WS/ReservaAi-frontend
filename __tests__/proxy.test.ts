@@ -8,6 +8,7 @@
  * - Usuário logado em /login é redirecionado para a página inicial do seu perfil
  * - ADMIN só pode acessar /usuarios
  * - Demais perfis não podem acessar /usuarios
+ * - Token expirado (claim exp do JWT): redireciona para /login e apaga os cookies
  * - Configuração do matcher (ignora /api, /_next e arquivos estáticos)
  */
 jest.mock("next/server", () => ({
@@ -15,6 +16,11 @@ jest.mock("next/server", () => ({
         redirect: jest.fn((url: URL) => ({
             status: 307,
             location: url.toString(),
+            cookies: { delete: jest.fn() },
+        })),
+        next: jest.fn(() => ({
+            status: 200,
+            cookies: { delete: jest.fn() },
         })),
     },
 }));
@@ -23,6 +29,7 @@ import { proxy, config } from "@/proxy";
 import { NextResponse } from "next/server";
 
 const mockRedirect = NextResponse.redirect as jest.Mock;
+const mockNext = NextResponse.next as jest.Mock;
 
 type FakeRequestOptions = {
     path: string;
@@ -35,11 +42,25 @@ function fakeRequest({ path, token, role }: FakeRequestOptions) {
         url: `http://localhost${path}`,
         nextUrl: { pathname: path },
         cookies: {
-            has: (name: string) => name === "token" && token !== undefined,
-            get: (name: string) =>
-                name === "role" && role !== undefined ? { value: role } : undefined,
+            get: (name: string) => {
+                if (name === "token" && token !== undefined) return { value: token };
+                if (name === "role" && role !== undefined) return { value: role };
+                return undefined;
+            },
         },
     } as unknown as Parameters<typeof proxy>[0];
+}
+
+function jwtComExpiracao(expEmSegundos: number) {
+    const base64Url = (obj: object) =>
+        Buffer.from(JSON.stringify(obj)).toString("base64url");
+    return `${base64Url({ alg: "HS256" })}.${base64Url({ exp: expEmSegundos })}.assinatura`;
+}
+
+function cookiesApagados(res: unknown) {
+    return (res as { cookies: { delete: jest.Mock } }).cookies.delete.mock.calls.map(
+        ([nome]) => nome
+    );
 }
 
 function destinoDe(res: unknown) {
@@ -129,6 +150,46 @@ describe("proxy() — Bloqueio de /usuarios para não-admin", () => {
     });
 
     it("permite não-admin acessar a página inicial", () => {
+        const res = proxy(fakeRequest({ path: "/", token: "abc", role: "SENAI" }));
+
+        expect(res).toBeUndefined();
+        expect(mockRedirect).not.toHaveBeenCalled();
+    });
+});
+
+describe("proxy() — Token expirado", () => {
+    const expirado = () => jwtComExpiracao(Math.floor(Date.now() / 1000) - 60);
+    const valido = () => jwtComExpiracao(Math.floor(Date.now() / 1000) + 3600);
+
+    it("redireciona rotas protegidas para /login e apaga os cookies", () => {
+        const res = proxy(
+            fakeRequest({ path: "/", token: expirado(), role: "WEG" })
+        );
+
+        expect(destinoDe(res)).toBe("http://localhost/login");
+        expect(cookiesApagados(res)).toEqual(["token", "role"]);
+    });
+
+    it("permite ficar em /login e apaga os cookies vencidos", () => {
+        const res = proxy(
+            fakeRequest({ path: "/login", token: expirado(), role: "WEG" })
+        );
+
+        expect(mockRedirect).not.toHaveBeenCalled();
+        expect(mockNext).toHaveBeenCalledTimes(1);
+        expect(cookiesApagados(res)).toEqual(["token", "role"]);
+    });
+
+    it("não apaga cookies quando o token ainda é válido", () => {
+        const res = proxy(
+            fakeRequest({ path: "/login", token: valido(), role: "WEG" })
+        );
+
+        expect(destinoDe(res)).toBe("http://localhost/");
+        expect(cookiesApagados(res)).toEqual([]);
+    });
+
+    it("não trata como expirado um token sem exp legível", () => {
         const res = proxy(fakeRequest({ path: "/", token: "abc", role: "SENAI" }));
 
         expect(res).toBeUndefined();
