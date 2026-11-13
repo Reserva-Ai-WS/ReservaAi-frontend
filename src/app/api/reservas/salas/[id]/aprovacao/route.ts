@@ -4,8 +4,10 @@ import { apiFetch } from "@/lib/api";
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
 
-// PATCH /api/reservas/salas/{id}/aprovacao  ->  PATCH /reserves/room/{id}/approval (backend)
-// Body: { stage, decision }. Who may approve is enforced by the backend.
+// PATCH /api/reservas/salas/{id}/aprovacao  ->  PATCH /reservas/room/{id}/approval (backend)
+// Body from the modals: { stage, decision, reason? }. Used to approve and to refuse.
+// "reason" (modal) is sent to the backend as "rejectionReason" (ReservationDecisionRequest).
+// Who may decide is enforced by the backend.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
 
@@ -20,7 +22,13 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
     const res = await apiFetch(`/reserves/room/${encodeURIComponent(id)}/approval`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stage: dados.stage, decision: dados.decision }),
+        body: JSON.stringify({
+            stage: dados.stage,
+            decision: dados.decision,
+            // Only sent when present (optional in the backend record).
+            rejectionReason:
+                typeof dados.reason === "string" ? dados.reason.trim() || undefined : undefined,
+        }),
     });
 
     // 204 must not have a body

@@ -159,6 +159,18 @@ describe("POST /api/auth/logout", () => {
         expect(res.headers.get("location")).toBe("http://localhost/login");
     });
 
+    it("limpa os cookies e redireciona mesmo quando o backend está inacessível", async () => {
+        mockFetch.mockRejectedValue(new Error("backend fora do ar"));
+
+        const res = await logout(logoutRequest("token=abc"));
+
+        expect(res.status).toBe(303);
+        expect(res.headers.get("location")).toBe("http://localhost/login");
+        const cookies = res.headers.getSetCookie().join("\n");
+        expect(cookies).toContain("token=");
+        expect(cookies).toContain("role=");
+    });
+
     it("limpa os cookies token e role", async () => {
         mockFetch.mockResolvedValue(new Response(null, { status: 204 }));
 

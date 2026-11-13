@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { CalendarDays, CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
 import type { TipoReserva } from "@/features/reservas/types";
 import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } from "@/features/reservas/ModalAprovarReserva";
+import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
@@ -96,6 +97,7 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
     const [filtro, setFiltro] = useState<Filtro>("TODAS");
     const [alvo, setAlvo] = useState<AlvoAcao | null>(null);
     const [reservaParaAprovar, setReservaParaAprovar] = useState<ReservaModalAprovacao | null>(null);
+    const [reservaIdParaRecusar, setReservaIdParaRecusar] = useState<string | null>(null);
 
     const pend = useMemo(() => filtrar(pendentes, filtro), [pendentes, filtro]);
     const aprov = useMemo(() => filtrar(aprovadas, filtro), [aprovadas, filtro]);
@@ -118,11 +120,15 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
         }
     };
 
+    const abrirRecusar = (r: ReservaAprovacao) => {
+        abrir(r, "RECUSAR");
+    };
+
     const ehWeg = role === "WEG";
 
     const acoesPendente = (r: ReservaAprovacao) => (
         <>
-            <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "RECUSAR")}>Recusar</button>
+            <button type="button" className={SECUNDARIO} onClick={() => abrirRecusar(r)}>Recusar</button>
             <button type="button" className={PRIMARIO} onClick={() => abrirAprovar(r)}>Aprovar</button>
         </>
     );
@@ -175,6 +181,12 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
                 reserva={reservaParaAprovar}
                 stage={role}
                 onClose={() => setReservaParaAprovar(null)}
+            />
+
+            <ModalRecusarReserva
+                reservationId={reservaIdParaRecusar}
+                stage={role}
+                onClose={() => setReservaIdParaRecusar(null)}
             />
         </section>
     );

@@ -134,14 +134,6 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
                        type="email" placeholder="nome@weg.net" autoComplete="off" className={campo(erros.email)} />
             </Campo>
 
-            <Campo id="ativo" rotulo="Status da conta" erro={erros.ativo}>
-                <select {...props("ativo")} onChange={(e) => alterar("ativo", e.target.value === "true")}
-                        className={`${campo(erros.ativo)} cursor-pointer appearance-none pr-11`}>
-                    <option value="true">Ativo</option>
-                    <option value="false">Inativo</option>
-                </select>
-            </Campo>
-
             {erroGeral && (
                 <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{erroGeral}</p>
             )}
