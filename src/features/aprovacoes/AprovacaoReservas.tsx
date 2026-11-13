@@ -4,6 +4,8 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
 import type { TipoReserva } from "@/features/reservas/types";
+import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } from "@/features/reservas/ModalAprovarReserva";
+import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
@@ -16,7 +18,7 @@ const FILTROS: { id: Filtro; label: string; Icone: LucideIcon }[] = [
     { id: "DISPOSITIVOS", label: "Dispositivos", Icone: Laptop },
 ];
 
-const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-sm font-semibold";
+const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
 const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
 const PRIMARIO = `${BOTAO} bg-[#0b3a78] text-white hover:bg-[#09305f]`;
 
@@ -24,7 +26,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
 }) {
     return (
-        <section className={`flex flex-col rounded-3xl bg-[#f4f4fb] p-5 sm:p-6 ${total > 0 ? "h-[calc(100vh-12rem)]" : ""}`}>
+        <section className="rounded-3xl bg-[#f4f4fb] p-5 sm:p-6">
             <h2 className="flex items-center gap-3 text-base font-bold text-[#0b0b5e]">
                 {titulo}
                 <span aria-label={`${total} reservas`} className="grid size-5 place-items-center rounded-full bg-[#0b0b5e] text-xs font-semibold text-white">
@@ -40,9 +42,9 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
                     <p className="max-w-xs text-sm text-slate-600">{vazio}</p>
                 </div>
             ) : (
-                <ul className={`mt-4 min-h-0 flex-1 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
-                    grade ? "grid content-start gap-3 lg:grid-cols-2" : "space-y-3"
-                }`}>
+                <ul className={grade
+                    ? "mt-4 grid gap-3 lg:grid-cols-2"
+                    : "mt-4 max-h-[34rem] space-y-3 overflow-y-auto pr-1"}>
                     {children}
                 </ul>
             )}
@@ -59,19 +61,19 @@ function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
                     <Icone className="size-5" />
                 </span>
                 <div className="min-w-0">
-                    <h3 className="truncate font-bold text-lg text-[#0b0b5e]">{r.recurso}</h3>
-                    <p className="text-sm text-slate-600">
+                    <h3 className="truncate font-bold text-[#0b0b5e]">{r.recurso}</h3>
+                    <p className="text-xs text-slate-600">
                         {formatarPeriodo(r.inicio, r.fim)}
                         {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
                     </p>
                 </div>
             </div>
 
-            <p className="mt-3 text-sm text-slate-500">{descreverSolicitante(r)}</p>
+            <p className="mt-3 text-xs text-slate-500">{descreverSolicitante(r)}</p>
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex h-6 items-center rounded-md bg-blue-100 px-6 py-4 text-sm font-semibold text-blue-700">
+                    <span className="inline-flex h-6 items-center rounded-md bg-blue-100 px-2 text-[11px] font-semibold text-blue-700">
                         {ROTULO_TIPO[r.tipo]}
                     </span>
                     {r.preAprovadaSenai && (
@@ -94,18 +96,40 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
     const router = useRouter();
     const [filtro, setFiltro] = useState<Filtro>("TODAS");
     const [alvo, setAlvo] = useState<AlvoAcao | null>(null);
+    const [reservaParaAprovar, setReservaParaAprovar] = useState<ReservaModalAprovacao | null>(null);
+    const [reservaIdParaRecusar, setReservaIdParaRecusar] = useState<string | null>(null);
 
     const pend = useMemo(() => filtrar(pendentes, filtro), [pendentes, filtro]);
     const aprov = useMemo(() => filtrar(aprovadas, filtro), [aprovadas, filtro]);
 
     const abrir = (reserva: ReservaAprovacao, acao: AcaoReserva) => setAlvo({ reserva, acao });
 
+    const abrirAprovar = (r: ReservaAprovacao) => {
+        if (r.tipo === "SALA") {
+            setReservaParaAprovar({
+                id: r.id,
+                roomName: r.recurso,
+                startAt: r.inicio,
+                endAt: r.fim,
+                requesterName: r.solicitanteNome,
+                requesterRole: r.solicitanteCargo ?? "Solicitante",
+                purpose: r.finalidade ?? "Não informada",
+            });
+        } else {
+            abrir(r, "APROVAR");
+        }
+    };
+
+    const abrirRecusar = (r: ReservaAprovacao) => {
+        abrir(r, "RECUSAR");
+    };
+
     const ehWeg = role === "WEG";
 
     const acoesPendente = (r: ReservaAprovacao) => (
         <>
-            <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "RECUSAR")}>Recusar</button>
-            <button type="button" className={PRIMARIO} onClick={() => abrir(r, "APROVAR")}>Aprovar</button>
+            <button type="button" className={SECUNDARIO} onClick={() => abrirRecusar(r)}>Recusar</button>
+            <button type="button" className={PRIMARIO} onClick={() => abrirAprovar(r)}>Aprovar</button>
         </>
     );
 
@@ -151,6 +175,18 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
                 alvo={alvo}
                 onClose={() => setAlvo(null)}
                 onConcluida={() => { setAlvo(null); router.refresh(); }}
+            />
+
+            <ModalAprovarReserva
+                reserva={reservaParaAprovar}
+                stage={role}
+                onClose={() => setReservaParaAprovar(null)}
+            />
+
+            <ModalRecusarReserva
+                reservationId={reservaIdParaRecusar}
+                stage={role}
+                onClose={() => setReservaIdParaRecusar(null)}
             />
         </section>
     );
