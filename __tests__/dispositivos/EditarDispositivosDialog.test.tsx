@@ -1,10 +1,13 @@
 /**
  * Testes para src/features/dispositivos/EditarDispositivosDialog.tsx:
+ * - Busca os dispositivos via listDevices ao abrir o diálogo
  * - Tipos permitidos por perfil (MANAGEMENT só Tablet, WEG Notebook/Fone)
- * - Título/descrição e campos exibidos por perfil
- * - Validação de tipo, códigos e status
- * - Botão de salvar desabilitado até ter tipo e código
- * - Envio com sucesso: API, toast, fechamento e onUpdated
+ * - Códigos e tipos exibidos de acordo com o perfil
+ * - Estados de carregamento, catálogo vazio e erro de carregamento
+ * - Alternância entre seleção por caixa e digitação de códigos
+ * - Seleção de códigos, validação de dispositivos e status
+ * - Envio agrupado por categoria com sucesso: API, toast, fechamento e onUpdated
+ * - Envio de códigos digitados respeitando o tipo escolhido
  * - Erros da API (Error e valor genérico)
  * - Estado de salvamento desabilita os controles
  * - Cancelar/fechar limpa o formulário e fecha o diálogo
@@ -14,8 +17,10 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event";
 
 const mockUpdate = jest.fn();
+const mockList = jest.fn();
 
 jest.mock("@/features/dispositivos/api", () => ({
+    listDevices: (...args: unknown[]) => mockList(...args),
     updateDevicesAvailability: (...args: unknown[]) => mockUpdate(...args),
 }));
 
@@ -50,6 +55,12 @@ jest.mock("sonner", () => ({
 import { EditarDispositivosDialog } from "@/features/dispositivos/EditarDispositivosDialog";
 import { toast } from "sonner";
 
+const CATALOGO = [
+    { id: "t1", deviceCategory: "TABLET" as const, serialNumber: "10001" },
+    { id: "n1", deviceCategory: "NOTEBOOK" as const, serialNumber: "20001" },
+    { id: "h1", deviceCategory: "HEADPHONE" as const, serialNumber: "30001" },
+];
+
 function renderizar(
     role: "MANAGEMENT" | "WEG" = "WEG",
     over: Partial<{ open: boolean; onOpenChange: (open: boolean) => void; onUpdated: () => void }> = {}
@@ -67,64 +78,94 @@ function renderizar(
     return { ...resultado, onOpenChange, onUpdated };
 }
 
-async function adicionarCodigo(user: ReturnType<typeof userEvent.setup>, codigo = "12345") {
-    await user.type(screen.getByLabelText("Código"), codigo);
-    await user.click(screen.getByRole("button", { name: "Adicionar código" }));
+async function selecionarCodigo(
+    user: ReturnType<typeof userEvent.setup>,
+    nome: string
+) {
+    const checkbox = await screen.findByRole("checkbox", { name: nome });
+    await user.click(checkbox);
 }
 
 beforeEach(() => {
     jest.clearAllMocks();
+    mockList.mockResolvedValue(CATALOGO);
     mockUpdate.mockResolvedValue(undefined);
 });
 
 // ===========================================================================
-// 1. RENDERIZAÇÃO POR PERFIL
+// 1. CARREGAMENTO E RENDERIZAÇÃO POR PERFIL
 // ===========================================================================
 describe("EditarDispositivosDialog — Perfil MANAGEMENT", () => {
-    it("mostra o título e a descrição de tablets", () => {
+    it("mostra o título e a descrição de tablets", async () => {
         renderizar("MANAGEMENT");
 
         expect(screen.getByRole("heading", { name: "Alterar tablets" })).toBeInTheDocument();
         expect(screen.getByText("Senai - Dispositivos")).toBeInTheDocument();
+        await screen.findByRole("checkbox", { name: "10001 - Tablet" });
     });
 
-    it("não mostra o seletor de tipo (só altera Tablet)", () => {
+    it("busca os dispositivos e mostra apenas os tablets", async () => {
         renderizar("MANAGEMENT");
+
+        expect(await screen.findByText("10001")).toBeInTheDocument();
+        expect(screen.getByRole("checkbox", { name: "10001 - Tablet" })).toBeInTheDocument();
+        expect(screen.queryByText("20001")).not.toBeInTheDocument();
+        expect(screen.queryByText("30001")).not.toBeInTheDocument();
+        expect(mockList).toHaveBeenCalledTimes(1);
+    });
+
+    it("não mostra seletor de tipo, mas mostra status e o aviso", async () => {
+        renderizar("MANAGEMENT");
+
+        await screen.findByText("10001");
 
         expect(screen.queryByLabelText("Tipo de dispositivo")).not.toBeInTheDocument();
-    });
-
-    it("mostra o campo de código, os status e o aviso", () => {
-        renderizar("MANAGEMENT");
-
-        expect(screen.getByLabelText("Código")).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Disponível" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Indisponível" })).toBeInTheDocument();
-        expect(
-            screen.getByText(/A alteração só será aplicada/)
-        ).toBeInTheDocument();
+        expect(screen.getByText(/A alteração só será aplicada/)).toBeInTheDocument();
     });
 });
 
 describe("EditarDispositivosDialog — Perfil WEG", () => {
-    it("mostra o título e a descrição de dispositivos", () => {
+    it("mostra o título e a descrição de dispositivos", async () => {
         renderizar("WEG");
 
-        expect(
-            screen.getByRole("heading", { name: "Alterar dispositivos" })
-        ).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Alterar dispositivos" })).toBeInTheDocument();
         expect(screen.getByText("WEG - Dispositivos")).toBeInTheDocument();
+        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
     });
 
-    it("oferece apenas Notebook e Fone de ouvido", () => {
+    it("mostra apenas notebooks e fones, com seus tipos", async () => {
         renderizar("WEG");
 
-        const select = screen.getByLabelText("Tipo de dispositivo");
-        expect(select).toBeInTheDocument();
+        expect(await screen.findByText("20001")).toBeInTheDocument();
+        expect(screen.getByText("30001")).toBeInTheDocument();
+        expect(screen.queryByText("10001")).not.toBeInTheDocument();
 
-        const opcoes = screen.getAllByRole("option").map((o) => o.textContent);
-        expect(opcoes).toEqual(["Selecione", "Notebook", "Fone de ouvido"]);
-        expect(screen.queryByRole("option", { name: "Tablet" })).not.toBeInTheDocument();
+        expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).toBeInTheDocument();
+        expect(
+            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
+        ).toBeInTheDocument();
+    });
+
+    it("permite selecionar todos e limpar a seleção", async () => {
+        const user = userEvent.setup();
+        renderizar("WEG");
+
+        await screen.findByText("20001");
+        await user.click(screen.getByRole("button", { name: "Selecionar todos" }));
+
+        expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).toBeChecked();
+        expect(
+            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
+        ).toBeChecked();
+
+        await user.click(screen.getByRole("button", { name: "Limpar seleção" }));
+
+        expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).not.toBeChecked();
+        expect(
+            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
+        ).not.toBeChecked();
     });
 });
 
@@ -133,16 +174,103 @@ describe("EditarDispositivosDialog — Sem permissão", () => {
         renderizar("WEG", { open: false });
 
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(mockList).not.toHaveBeenCalled();
+    });
+});
+
+describe("EditarDispositivosDialog — Estados da listagem", () => {
+    it("mostra o carregamento enquanto busca os dispositivos", async () => {
+        mockList.mockReturnValue(new Promise(() => {}));
+        renderizar("WEG");
+
+        expect(await screen.findByRole("status")).toHaveTextContent(
+            "Carregando dispositivos..."
+        );
+    });
+
+    it("mostra a mensagem quando não há dispositivos cadastrados", async () => {
+        mockList.mockResolvedValue([]);
+        renderizar("WEG");
+
+        expect(
+            await screen.findByText("Nenhum dispositivo cadastrado para o seu perfil.")
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    });
+
+    it("mostra o erro e permite tentar novamente", async () => {
+        const user = userEvent.setup();
+        mockList.mockRejectedValueOnce(new Error("Catálogo indisponível."));
+        renderizar("WEG");
+
+        expect(await screen.findByRole("alert")).toHaveTextContent("Catálogo indisponível.");
+        expect(mockList).toHaveBeenCalledTimes(1);
+
+        await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
+
+        expect(await screen.findByText("20001")).toBeInTheDocument();
+        expect(mockList).toHaveBeenCalledTimes(2);
     });
 });
 
 // ===========================================================================
-// 2. VALIDAÇÃO
+// 2. MODO DE ENTRADA (SELECIONAR / DIGITAR)
 // ===========================================================================
-describe("EditarDispositivosDialog — Validação", () => {
-    it("exige tipo, código e status no perfil WEG", () => {
-        const { container } = renderizar("WEG");
+describe("EditarDispositivosDialog — Modo de entrada", () => {
+    it("alterna entre selecionar dispositivos e digitar códigos", async () => {
+        const user = userEvent.setup();
+        renderizar("WEG");
 
+        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
+
+        const selecionar = screen.getByRole("button", {
+            name: "Selecionar dispositivos",
+        });
+        const digitar = screen.getByRole("button", { name: "Digitar códigos" });
+
+        expect(selecionar).toHaveAttribute("aria-pressed", "true");
+        expect(digitar).toHaveAttribute("aria-pressed", "false");
+
+        await user.click(digitar);
+
+        expect(selecionar).toHaveAttribute("aria-pressed", "false");
+        expect(digitar).toHaveAttribute("aria-pressed", "true");
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(screen.getByLabelText("Tipo de dispositivo")).toBeInTheDocument();
+        expect(screen.getByLabelText("Código")).toBeInTheDocument();
+
+        await user.click(selecionar);
+
+        expect(
+            screen.getByRole("checkbox", { name: "20001 - Notebook" })
+        ).toBeInTheDocument();
+        expect(screen.queryByLabelText("Código")).not.toBeInTheDocument();
+    });
+
+    it("mantém o salvar desabilitado no modo digitar até preencher tipo e código", async () => {
+        const user = userEvent.setup();
+        renderizar("WEG");
+        await screen.findByText("20001");
+
+        await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
+
+        const salvar = screen.getByRole("button", { name: "Salvar alterações" });
+        expect(salvar).toBeDisabled();
+
+        await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "NOTEBOOK");
+        expect(salvar).toBeDisabled();
+
+        await user.type(screen.getByLabelText("Código"), "20001");
+        await user.click(screen.getByRole("button", { name: "Adicionar código" }));
+        expect(salvar).toBeEnabled();
+    });
+
+    it("valida tipo, código e status no envio pelo modo digitar", async () => {
+        const user = userEvent.setup();
+        const { container } = renderizar("WEG");
+        await screen.findByText("20001");
+
+        await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
         fireEvent.submit(container.querySelector("form")!);
 
         expect(screen.getByText("Selecione o tipo de dispositivo.")).toBeInTheDocument();
@@ -151,108 +279,153 @@ describe("EditarDispositivosDialog — Validação", () => {
         expect(mockUpdate).not.toHaveBeenCalled();
     });
 
-    it("não pede o tipo no perfil MANAGEMENT", () => {
-        const { container } = renderizar("MANAGEMENT");
+    it("envia os códigos digitados agrupados no tipo escolhido", async () => {
+        const user = userEvent.setup();
+        renderizar("WEG");
+        await screen.findByText("20001");
 
-        fireEvent.submit(container.querySelector("form")!);
+        await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
+        await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "NOTEBOOK");
 
-        expect(
-            screen.queryByText("Selecione o tipo de dispositivo.")
-        ).not.toBeInTheDocument();
-        expect(screen.getByText("Adicione pelo menos um código.")).toBeInTheDocument();
-        expect(screen.getByText("Selecione o status.")).toBeInTheDocument();
+        const input = screen.getByLabelText("Código");
+        const adicionar = screen.getByRole("button", { name: "Adicionar código" });
+
+        await user.type(input, "20001");
+        await user.click(adicionar);
+        await user.type(input, "20002");
+        await user.click(adicionar);
+
+        await user.click(screen.getByRole("button", { name: "Disponível" }));
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+        await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+        expect(mockUpdate).toHaveBeenCalledWith("NOTEBOOK", ["20001", "20002"], true);
     });
 
-    it("limpa cada erro ao corrigir o campo", async () => {
+    it("usa TABLET fixo no modo digitar do perfil MANAGEMENT", async () => {
         const user = userEvent.setup();
+        renderizar("MANAGEMENT");
+        await screen.findByText("10001");
+
+        await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
+
+        expect(screen.queryByLabelText("Tipo de dispositivo")).not.toBeInTheDocument();
+
+        await user.type(screen.getByLabelText("Código"), "10001");
+        await user.click(screen.getByRole("button", { name: "Adicionar código" }));
+        await user.click(screen.getByRole("button", { name: "Indisponível" }));
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+        await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+        expect(mockUpdate).toHaveBeenCalledWith("TABLET", ["10001"], false);
+    });
+});
+
+// ===========================================================================
+// 3. VALIDAÇÃO
+// ===========================================================================
+describe("EditarDispositivosDialog — Validação", () => {
+    it("exige ao menos um dispositivo e um status", async () => {
         const { container } = renderizar("WEG");
+        await screen.findByText("20001");
 
         fireEvent.submit(container.querySelector("form")!);
-        expect(screen.getByText("Selecione o tipo de dispositivo.")).toBeInTheDocument();
 
-        await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "NOTEBOOK");
+        expect(screen.getByText("Selecione pelo menos um dispositivo.")).toBeInTheDocument();
+        expect(screen.getByText("Selecione o status.")).toBeInTheDocument();
+        expect(mockUpdate).not.toHaveBeenCalled();
+    });
+
+    it("limpa cada erro ao selecionar o dispositivo e o status", async () => {
+        const user = userEvent.setup();
+        const { container } = renderizar("WEG");
+        await screen.findByText("20001");
+
+        fireEvent.submit(container.querySelector("form")!);
+        expect(screen.getByText("Selecione pelo menos um dispositivo.")).toBeInTheDocument();
+
+        await selecionarCodigo(user, "20001 - Notebook");
         expect(
-            screen.queryByText("Selecione o tipo de dispositivo.")
+            screen.queryByText("Selecione pelo menos um dispositivo.")
         ).not.toBeInTheDocument();
-
-        await adicionarCodigo(user);
-        expect(screen.queryByText("Adicione pelo menos um código.")).not.toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Disponível" }));
         expect(screen.queryByText("Selecione o status.")).not.toBeInTheDocument();
     });
 
-    it("mantém o salvar desabilitado sem tipo ou sem código", async () => {
+    it("mantém o salvar desabilitado sem seleção", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
+        await screen.findByText("20001");
 
         const salvar = screen.getByRole("button", { name: "Salvar alterações" });
         expect(salvar).toBeDisabled();
 
-        await adicionarCodigo(user);
-        expect(salvar).toBeDisabled();
-
-        await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "HEADPHONE");
+        await selecionarCodigo(user, "20001 - Notebook");
         expect(salvar).toBeEnabled();
     });
 });
 
 // ===========================================================================
-// 3. ENVIO
+// 4. ENVIO
 // ===========================================================================
 describe("EditarDispositivosDialog — Envio", () => {
-    it("envia os dados do perfil MANAGEMENT e conclui", async () => {
+    it("envia os tablets selecionados no perfil MANAGEMENT e conclui", async () => {
         const user = userEvent.setup();
         const { onOpenChange, onUpdated } = renderizar("MANAGEMENT");
+        await screen.findByText("10001");
 
-        await adicionarCodigo(user);
+        await selecionarCodigo(user, "10001 - Tablet");
         await user.click(screen.getByRole("button", { name: "Indisponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
         await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
-        expect(mockUpdate).toHaveBeenCalledWith("TABLET", ["12345"], false);
-        expect(toast.success).toHaveBeenCalledWith(
-            "Dispositivos atualizados com sucesso!"
-        );
+        expect(mockUpdate).toHaveBeenCalledWith("TABLET", ["10001"], false);
+        expect(toast.success).toHaveBeenCalledWith("Dispositivos atualizados com sucesso!");
         expect(onOpenChange).toHaveBeenCalledWith(false);
         expect(onUpdated).toHaveBeenCalledTimes(1);
     });
 
-    it("envia o tipo escolhido no perfil WEG", async () => {
+    it("agrupa a seleção por tipo no perfil WEG", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
+        await screen.findByText("20001");
 
-        await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "NOTEBOOK");
-        await adicionarCodigo(user);
+        await selecionarCodigo(user, "20001 - Notebook");
+        await selecionarCodigo(user, "30001 - Fone de ouvido");
         await user.click(screen.getByRole("button", { name: "Disponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
-        await waitFor(() =>
-            expect(mockUpdate).toHaveBeenCalledWith("NOTEBOOK", ["12345"], true)
-        );
+        await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(2));
+        expect(mockUpdate).toHaveBeenNthCalledWith(1, "NOTEBOOK", ["20001"], true);
+        expect(mockUpdate).toHaveBeenNthCalledWith(2, "HEADPHONE", ["30001"], true);
     });
 
-    it("normaliza a lista de códigos antes de enviar", async () => {
+    it("envia mais de um código da mesma categoria em uma única chamada", async () => {
         const user = userEvent.setup();
+        mockList.mockResolvedValue([
+            ...CATALOGO,
+            { id: "n2", deviceCategory: "NOTEBOOK", serialNumber: "20002" },
+        ]);
         renderizar("WEG");
+        await screen.findByText("20002");
 
-        await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "HEADPHONE");
-        await adicionarCodigo(user, "11111");
-        await adicionarCodigo(user, "22222");
+        await selecionarCodigo(user, "20001 - Notebook");
+        await selecionarCodigo(user, "20002 - Notebook");
         await user.click(screen.getByRole("button", { name: "Disponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
-        await waitFor(() =>
-            expect(mockUpdate).toHaveBeenCalledWith("HEADPHONE", ["11111", "22222"], true)
-        );
+        await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+        expect(mockUpdate).toHaveBeenCalledWith("NOTEBOOK", ["20001", "20002"], true);
     });
 
     it("mostra a mensagem quando a API responde erro", async () => {
         const user = userEvent.setup();
         mockUpdate.mockRejectedValue(new Error("Dispositivo em uso."));
         const { onOpenChange } = renderizar("MANAGEMENT");
+        await screen.findByText("10001");
 
-        await adicionarCodigo(user);
+        await selecionarCodigo(user, "10001 - Tablet");
         await user.click(screen.getByRole("button", { name: "Disponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
@@ -267,8 +440,9 @@ describe("EditarDispositivosDialog — Envio", () => {
         const user = userEvent.setup();
         mockUpdate.mockRejectedValue("falha");
         renderizar("MANAGEMENT");
+        await screen.findByText("10001");
 
-        await adicionarCodigo(user);
+        await selecionarCodigo(user, "10001 - Tablet");
         await user.click(screen.getByRole("button", { name: "Disponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
@@ -279,7 +453,7 @@ describe("EditarDispositivosDialog — Envio", () => {
 });
 
 // ===========================================================================
-// 4. ESTADO DE SALVAMENTO
+// 5. ESTADO DE SALVAMENTO
 // ===========================================================================
 describe("EditarDispositivosDialog — Salvando", () => {
     it("mostra 'Salvando...' e desabilita os controles", async () => {
@@ -287,16 +461,16 @@ describe("EditarDispositivosDialog — Salvando", () => {
         let resolver!: (valor: unknown) => void;
         mockUpdate.mockReturnValue(new Promise((resolve) => { resolver = resolve; }));
         const { onOpenChange } = renderizar("MANAGEMENT");
+        await screen.findByText("10001");
 
-        await adicionarCodigo(user);
+        await selecionarCodigo(user, "10001 - Tablet");
         await user.click(screen.getByRole("button", { name: "Disponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
         expect(screen.getByRole("button", { name: "Salvando..." })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Cancelar" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Fechar formulário" })).toBeDisabled();
-        expect(screen.getByLabelText("Código")).toBeDisabled();
-        expect(screen.getByRole("button", { name: "Adicionar código" })).toBeDisabled();
+        expect(screen.getByRole("checkbox", { name: "10001 - Tablet" })).toBeDisabled();
         expect(screen.getByRole("button", { name: "Indisponível" })).toBeDisabled();
 
         await act(async () => { resolver(undefined); });
@@ -306,21 +480,21 @@ describe("EditarDispositivosDialog — Salvando", () => {
 });
 
 // ===========================================================================
-// 5. FECHAMENTO
+// 6. FECHAMENTO
 // ===========================================================================
 describe("EditarDispositivosDialog — Fechamento", () => {
     it("fecha pelo botão Cancelar e limpa o formulário", async () => {
         const user = userEvent.setup();
         const { onOpenChange } = renderizar("MANAGEMENT");
+        await screen.findByText("10001");
 
-        await adicionarCodigo(user, "12345");
+        await selecionarCodigo(user, "10001 - Tablet");
         await user.click(screen.getByRole("button", { name: "Disponível" }));
-        expect(screen.getByText("12345")).toBeInTheDocument();
 
         await user.click(screen.getByRole("button", { name: "Cancelar" }));
 
         expect(onOpenChange).toHaveBeenCalledWith(false);
-        expect(screen.queryByText("12345")).not.toBeInTheDocument();
+        expect(screen.getByRole("checkbox", { name: "10001 - Tablet" })).not.toBeChecked();
         expect(screen.getByRole("button", { name: "Disponível" })).toHaveAttribute(
             "aria-pressed",
             "false"
@@ -331,6 +505,7 @@ describe("EditarDispositivosDialog — Fechamento", () => {
     it("fecha pelo botão do cabeçalho", async () => {
         const user = userEvent.setup();
         const { onOpenChange } = renderizar("WEG");
+        await screen.findByText("20001");
 
         await user.click(screen.getByRole("button", { name: "Fechar formulário" }));
 
@@ -340,6 +515,7 @@ describe("EditarDispositivosDialog — Fechamento", () => {
     it("fecha quando o diálogo pede para fechar", async () => {
         const user = userEvent.setup();
         const { onOpenChange } = renderizar("WEG");
+        await screen.findByText("20001");
 
         await user.click(screen.getByRole("button", { name: "fechar-dialog" }));
 
