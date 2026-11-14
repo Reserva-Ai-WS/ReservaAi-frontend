@@ -4,9 +4,9 @@ import { apiFetch } from "@/lib/api";
 const problema = (status: number, title: string, detail: string) =>
     NextResponse.json({ title, status, detail }, { status });
 
-// PATCH /api/reservas/salas/{id}/aprovacao  ->  PATCH /reservas/room/{id}/approval (backend)
-// Body from the modals: { stage, decision, reason? }. Used to approve and to refuse.
-// "reason" (modal) is sent to the backend as "rejectionReason" (ReservationDecisionRequest).
+// PATCH /api/reservas/salas/{id}/aprovacao  ->  PATCH /reserves/room/{id}/approval (backend)
+// Body from the modals: { stage, decision, rejectionReason? / reason? }. Used to approve and to refuse.
+// "rejectionReason" (ReservationDecisionRequest) is sent to the backend.
 // Who may decide is enforced by the backend.
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
     const { id } = await params;
@@ -18,6 +18,10 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         return problema(400, "Requisição inválida", "O corpo da requisição não é um JSON válido.");
     }
 
+    const rawReason = dados.rejectionReason ?? dados.reason;
+    const rejectionReason =
+        typeof rawReason === "string" ? rawReason.trim() || undefined : undefined;
+
     // @NotNull and enum validation (stage, decision) are done by the backend, which answers in RFC 7807
     const res = await apiFetch(`/reserves/room/${encodeURIComponent(id)}/approval`, {
         method: "PATCH",
@@ -25,9 +29,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         body: JSON.stringify({
             stage: dados.stage,
             decision: dados.decision,
-            // Only sent when present (optional in the backend record).
-            rejectionReason:
-                typeof dados.reason === "string" ? dados.reason.trim() || undefined : undefined,
+            rejectionReason,
         }),
     });
 

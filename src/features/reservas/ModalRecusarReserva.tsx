@@ -15,11 +15,16 @@ const DECISION_REJECTED = "REJECTED";
 /* Service — PATCH /api/reservas/salas/{id}/aprovacao                  */
 /* ------------------------------------------------------------------ */
 
-async function rejectReservation(id: string, stage: string, reason: string): Promise<void> {
+async function rejectReservation(id: string, stage: string, rejectionReason: string): Promise<void> {
     const res = await fetch(`/api/reservas/salas/${encodeURIComponent(id)}/aprovacao`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ stage, decision: DECISION_REJECTED, reason }),
+        body: JSON.stringify({
+            stage,
+            decision: DECISION_REJECTED,
+            rejectionReason,
+            reason: rejectionReason,
+        }),
     });
 
     if (res.ok) return;
@@ -64,14 +69,15 @@ export function ModalRecusarReserva({ reservationId, stage, onClose }: Props) {
         if (!reservationId || loading) return;
         setError(null);
 
-        if (!reason.trim()) {
+        const trimmed = reason.trim();
+        if (!trimmed) {
             setFieldError("Informe o motivo da recusa.");
             return;
         }
 
         setLoading(true);
         try {
-            await rejectReservation(reservationId, stage, reason.trim());
+            await rejectReservation(reservationId, stage, trimmed);
             toast.success("Reserva recusada. O usuário será notificado.");
             router.refresh(); // updates the list without a full reload
             reset();

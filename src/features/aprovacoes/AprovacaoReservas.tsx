@@ -121,7 +121,11 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
     };
 
     const abrirRecusar = (r: ReservaAprovacao) => {
-        abrir(r, "RECUSAR");
+        if (r.tipo === "SALA") {
+            setReservaIdParaRecusar(r.id);
+        } else {
+            abrir(r, "RECUSAR");
+        }
     };
 
     const ehWeg = role === "WEG";
