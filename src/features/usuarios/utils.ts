@@ -23,7 +23,6 @@ export function validar(v: NovoUsuario): ErrosUsuario {
     if (!v.role) erros.role = "Selecione um perfil.";
     if (!v.email.trim()) erros.email = "Informe o e-mail.";
     else if (!EMAIL.test(v.email.trim())) erros.email = "Informe um e-mail válido.";
-    if (!v.password) erros.password = "Informe a senha provisória.";
     return erros;
 }
 
@@ -32,7 +31,6 @@ const CAMPO_DO_BACK: Record<string, CampoUsuario> = {
     registration: "registration",
     email: "email",
     role: "role",
-    passwordHash: "password",
 };
 
 export function errosDoProblema(p: ProblemDetails): ErrosUsuario {

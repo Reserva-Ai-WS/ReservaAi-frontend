@@ -50,7 +50,6 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
         registration: usuario.registration,
         email: usuario.email,
         role: usuario.role,
-        ativo: usuario.ativo ?? true,
     });
     const [erros, setErros] = useState<Partial<Record<keyof AtualizarUsuario, string>>>({});
     const [erroGeral, setErroGeral] = useState<string | null>(null);

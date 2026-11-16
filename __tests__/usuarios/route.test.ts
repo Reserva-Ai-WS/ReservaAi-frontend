@@ -71,7 +71,6 @@ const dadosValidos = {
     registration: "12345",
     email: "maria@weg.net",
     role: "WEG",
-    password: "Senha@123",
 };
 
 beforeEach(() => {
@@ -132,7 +131,7 @@ describe("POST /api/usuarios — cadastro com sucesso (CA-02)", () => {
 
         // verifica que apiFetch foi chamado com o endpoint correto
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/usuarios/register",
+            "/users/register",
             expect.objectContaining({
                 method: "POST",
                 body: expect.stringContaining("maria@weg.net"),
@@ -140,17 +139,17 @@ describe("POST /api/usuarios — cadastro com sucesso (CA-02)", () => {
         );
     });
 
-    it("mapeia o campo 'password' do front para 'passwordHash' no backend", async () => {
+    it("não encaminha senha ao backend (a senha provisória é gerada por ele)", async () => {
         mockCookies.mockResolvedValue(fakeCookieStore("ADMIN"));
         mockApiFetch.mockResolvedValue(
             new Response("{}", { status: 201, headers: { "Content-Type": "application/json" } })
         );
 
-        await POST(makeRequest(dadosValidos));
+        await POST(makeRequest({ ...dadosValidos, password: "Senha@123", passwordHash: "Senha@123" }));
 
         const bodyEnviado = JSON.parse((mockApiFetch.mock.calls[0][1] as RequestInit).body as string);
-        expect(bodyEnviado.passwordHash).toBe(dadosValidos.password);
         expect(bodyEnviado.password).toBeUndefined();
+        expect(bodyEnviado.passwordHash).toBeUndefined();
     });
 
     it("encaminha todos os campos esperados ao backend", async () => {
@@ -167,7 +166,6 @@ describe("POST /api/usuarios — cadastro com sucesso (CA-02)", () => {
             name: "Maria da Silva",
             email: "maria@weg.net",
             role: "WEG",
-            passwordHash: "Senha@123",
         });
     });
 });
@@ -324,7 +322,7 @@ describe("DELETE /api/usuarios — remoção com sucesso", () => {
         expect(res.status).toBe(204);
 
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/usuarios/maria%40weg.net",
+            "/users/maria%40weg.net",
             expect.objectContaining({
                 method: "DELETE",
                 headers: { "Content-Type": "application/json" },

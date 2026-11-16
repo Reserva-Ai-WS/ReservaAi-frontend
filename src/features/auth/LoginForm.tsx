@@ -7,23 +7,53 @@ import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import {useState} from "react";
-import { login } from "./api";
+import { autenticar } from "./api";
+import { ResetPasswordForm } from "./ResetPasswordForm";
+import { RecuperarSenhaForm } from "./RecuperarSenhaForm";
 
 export function LoginForm() {
     const router = useRouter();
     const [mostrar, setMostrar] = useState(false);
+    const [recuperando, setRecuperando] = useState(false);
+    const [troca, setTroca] = useState<{ username: string; temporaryPassword: string } | null>(null);
+
+    function entrouNoSistema() {
+        router.push("/");
+        router.refresh();
+    }
 
     async function entrar(e: React.FormEvent<HTMLFormElement>) {
         e.preventDefault();
         const dados = Object.fromEntries((new FormData(e.currentTarget)));
 
-        if (!(await login(dados))) {
+        const resultado = await autenticar(dados);
+
+        if (resultado === "troca-senha") {
+            setTroca({ username: String(dados.username), temporaryPassword: String(dados.password) });
+            return;
+        }
+
+        if (resultado !== "ok") {
             toast.error("Não foi possível entrar! Email ou senha inválidos.");
             return;
         }
 
-        router.push("/");
-        router.refresh();
+        entrouNoSistema();
+    }
+
+    if (recuperando) {
+        return <RecuperarSenhaForm onConcluido={() => setRecuperando(false)} onVoltar={() => setRecuperando(false)} />;
+    }
+
+    if (troca) {
+        return (
+            <ResetPasswordForm
+                username={troca.username}
+                temporaryPassword={troca.temporaryPassword}
+                onSucesso={entrouNoSistema}
+                onVoltar={() => setTroca(null)}
+            />
+        );
     }
 
     return (
@@ -46,7 +76,7 @@ export function LoginForm() {
 
             <Button className="mt-2 h-11 w-full rounded-lg bg-[#003078] text-base text-white hover:bg-[#0a2757] cursor-pointer">Acessar</Button>
 
-            <Link href="" className="mt-1 inline-block text-base font-medium text-[#0000A5] underline">Esqueceu sua senha?</Link>
+            <Link href="" onClick={(e) => { e.preventDefault(); setRecuperando(true); }} className="mt-1 inline-block text-base font-medium text-[#0000A5] underline">Esqueceu sua senha?</Link>
         </form>
     );
 }

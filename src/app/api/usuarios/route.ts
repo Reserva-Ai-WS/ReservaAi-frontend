@@ -1,7 +1,7 @@
 import { apiFetch } from "@/lib/api";
 import { corpoInvalido, exigirPerfil, lerJson, problema, repassar } from "@/server/http";
 
-const ENDPOINT_BACK = "/usuarios";
+const ENDPOINT_BACK = "/users";
 
 export async function POST(request: Request) {
     const negado = await exigirPerfil(["ADMIN"], "Somente administradores podem cadastrar usuários.");
@@ -18,7 +18,6 @@ export async function POST(request: Request) {
             name: dados.name,
             email: dados.email,
             role: dados.role,
-            passwordHash: dados.password,
         }),
     });
 

@@ -33,7 +33,6 @@ export async function atualizarUsuario(id: Usuario["id"], valores: AtualizarUsua
             registration: valores.registration.trim(),
             email: valores.email.trim(),
             role: valores.role,
-            ativo: valores.ativo,
         }),
     });
     await exigirOk(res, "Não foi possível atualizar o usuário.");

@@ -76,14 +76,13 @@ function renderModal(aberto = true) {
 }
 
 async function preencherFormulario(user: ReturnType<typeof userEvent.setup>, overrides: Partial<{
-    name: string; registration: string; email: string; role: string; password: string;
+    name: string; registration: string; email: string; role: string;
 }> = {}) {
     const dados = {
         name: "Maria da Silva",
         registration: "12345",
         email: "maria@weg.net",
         role: "WEG",
-        password: "Senha@123",
         ...overrides,
     };
 
@@ -99,9 +98,6 @@ async function preencherFormulario(user: ReturnType<typeof userEvent.setup>, ove
     if (dados.role) {
         await user.selectOptions(screen.getByLabelText(/perfil/i), dados.role);
     }
-
-    await user.clear(screen.getByLabelText(/senha provisória/i));
-    if (dados.password) await user.type(screen.getByLabelText(/senha provisória/i), dados.password);
 }
 
 beforeEach(() => {
@@ -133,7 +129,6 @@ describe("CA-01 — Abertura do modal", () => {
         expect(screen.getByLabelText(/nome completo/i)).toHaveValue("");
         expect(screen.getByLabelText(/número de cadastro/i)).toHaveValue("");
         expect(screen.getByLabelText(/e-mail/i)).toHaveValue("");
-        expect(screen.getByLabelText(/senha provisória/i)).toHaveValue("");
     });
 
     it("exibe as opções de perfil: WEG, SENAI, MANAGEMENT, ADMIN", () => {
@@ -188,7 +183,6 @@ describe("CA-03 — Validações client-side", () => {
         expect(await screen.findByText(/informe o nome completo/i)).toBeInTheDocument();
         expect(screen.getByText(/informe o número de cadastro/i)).toBeInTheDocument();
         expect(screen.getByText(/informe o e-mail/i)).toBeInTheDocument();
-        expect(screen.getByText(/informe a senha provisória/i)).toBeInTheDocument();
         expect(mockFetch).not.toHaveBeenCalled();
     });
 
