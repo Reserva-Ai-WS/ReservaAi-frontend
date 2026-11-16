@@ -2,7 +2,7 @@
  * Testes para src/app/(app)/usuarios/page.tsx:
  * - Redireciona para a home quando o cookie de perfil não é ADMIN
  * - Lê a sessão do JWT (e-mail) para montar o usuário logado
- * - Busca os usuários em /usuarios e entrega à UsuariosLista
+ * - Busca os usuários em /users e entrega à UsuariosLista
  * - Em erro HTTP ou falha de conexão, entrega a lista vazia com a mensagem
  * - Token ausente ou inválido resulta em e-mail vazio na sessão
  */
@@ -99,7 +99,7 @@ describe("UsuariosPage — Acesso", () => {
 // 2. CARREGAMENTO
 // ===========================================================================
 describe("UsuariosPage — Carregamento", () => {
-    it("busca /usuarios e entrega a lista com a sessão", async () => {
+    it("busca /users e entrega a lista com a sessão", async () => {
         comCookies({
             role: "ADMIN",
             token: token({ sub: "admin@weg.com", role: "ADMIN" }),
@@ -107,7 +107,7 @@ describe("UsuariosPage — Carregamento", () => {
 
         render(await UsuariosPage());
 
-        expect(mockApiFetch).toHaveBeenCalledWith("/usuarios");
+        expect(mockApiFetch).toHaveBeenCalledWith("/users");
         expect(screen.getByTestId("lista")).toBeInTheDocument();
         expect(propsDaLista()).toEqual({
             usuarios,

@@ -12,6 +12,7 @@ export async function DELETE(
 
     if (!SEGMENTOS.has(tipo)) return problema(400, "Tipo de reserva inválido.");
 
+    // The backend cancels with PATCH (the reservation is kept with status CANCELLED)
     const recurso = tipo === "salas" ? "rooms" : "devices";
-    return repassarOuVazio(await apiFetch(`/reserves/${recurso}/${encodeURIComponent(id)}`, { method: "DELETE" }));
+    return repassarOuVazio(await apiFetch(`/reserves/${recurso}/${encodeURIComponent(id)}`, { method: "PATCH" }));
 }
