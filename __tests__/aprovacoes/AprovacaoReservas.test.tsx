@@ -56,6 +56,26 @@ jest.mock("@/features/reservas/ModalAprovarReserva", () => ({
         ) : null,
 }));
 
+jest.mock("@/features/reservas/ModalRecusarReserva", () => ({
+    ModalRecusarReserva: ({
+        reservationId,
+        stage,
+        onClose,
+    }: {
+        reservationId: string | null;
+        stage: string;
+        onClose: () => void;
+    }) =>
+        reservationId ? (
+            <div role="dialog">
+                <p>{`RECUSAR:${reservationId}`}</p>
+                <p>{`STAGE:${stage}`}</p>
+                <button type="button" onClick={onClose}>fechar-acao</button>
+                <button type="button" onClick={() => { mockRefresh(); onClose(); }}>concluir-acao</button>
+            </div>
+        ) : null,
+}));
+
 import { AprovacaoReservas } from "@/features/aprovacoes/AprovacaoReservas";
 
 function reserva(over: Partial<ReservaAprovacao> = {}): ReservaAprovacao {
@@ -190,6 +210,7 @@ describe("AprovacaoReservas — Ações", () => {
         );
 
         expect(screen.getByRole("dialog")).toHaveTextContent("RECUSAR:sala-1");
+        expect(screen.getByRole("dialog")).toHaveTextContent("STAGE:WEG");
 
         await user.click(screen.getByRole("button", { name: "fechar-acao" }));
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();

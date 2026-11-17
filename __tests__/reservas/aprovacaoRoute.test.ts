@@ -6,6 +6,7 @@
  * Testes para Route Handler:
  * PATCH /api/reservas/salas/[id]/aprovacao
  * - Repassa { stage, decision } para backend PATCH /reserves/room/{id}/approval
+ * - Repassa rejectionReason para o backend ao recusar
  * - Trata resposta 204 No Content
  * - Retorna 400 quando o corpo não for JSON válido
  * - Codifica corretamente o ID na URL do backend
@@ -80,6 +81,58 @@ describe("PATCH /api/reservas/salas/[id]/aprovacao", () => {
         );
         expect(res.status).toBe(204);
         expect(await res.text()).toBe("");
+    });
+
+    it("repassa rejectionReason para o backend ao recusar com rejectionReason", async () => {
+        mockApiFetch.mockResolvedValueOnce(fakeBackendResponse("", 204));
+
+        const req = makePatchRequest("http://localhost/api/reservas/salas/sala-1/aprovacao", {
+            stage: "WEG",
+            decision: "REJECTED",
+            rejectionReason: "Sala em reforma",
+        });
+
+        const res = await PATCH(req, { params: Promise.resolve({ id: "sala-1" }) });
+
+        expect(mockApiFetch).toHaveBeenCalledWith(
+            "/reserves/room/sala-1/approval",
+            {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    stage: "WEG",
+                    decision: "REJECTED",
+                    rejectionReason: "Sala em reforma",
+                }),
+            }
+        );
+        expect(res.status).toBe(204);
+    });
+
+    it("repassa rejectionReason quando enviado como reason", async () => {
+        mockApiFetch.mockResolvedValueOnce(fakeBackendResponse("", 204));
+
+        const req = makePatchRequest("http://localhost/api/reservas/salas/sala-1/aprovacao", {
+            stage: "WEG",
+            decision: "REJECTED",
+            reason: "Motivo alternativo",
+        });
+
+        const res = await PATCH(req, { params: Promise.resolve({ id: "sala-1" }) });
+
+        expect(mockApiFetch).toHaveBeenCalledWith(
+            "/reserves/room/sala-1/approval",
+            {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    stage: "WEG",
+                    decision: "REJECTED",
+                    rejectionReason: "Motivo alternativo",
+                }),
+            }
+        );
+        expect(res.status).toBe(204);
     });
 
     it("retorna 400 quando o corpo da requisição for JSON inválido", async () => {
