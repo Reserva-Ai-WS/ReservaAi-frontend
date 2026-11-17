@@ -68,7 +68,7 @@ export function RemoverDispositivosDialog({
     const [devices, setDevices] = useState<Device[]>([]);
     const [mode, setMode] = useState<ModoSelecao>(MODO_PADRAO);
     const [selectedCodes, setSelectedCodes] = useState<string[]>([]);
-    const [typedType, setTypedType] = useState<DeviceType | "">(
+    const [deviceType, setDeviceType] = useState<DeviceType | "">(
         isManager ? "TABLET" : ""
     );
     const [typedCodes, setTypedCodes] = useState<string[]>([]);
@@ -87,21 +87,21 @@ export function RemoverDispositivosDialog({
                 a.serialNumber.localeCompare(b.serialNumber)
         );
 
-    const deviceGroups = visibleDeviceTypes
-        .map((type) => ({
-            ...type,
-            devices: visibleDevices.filter((device) => device.deviceCategory === type.value),
-        }))
-        .filter((group) => group.devices.length > 0);
+    // Only the devices of the chosen type are listed; until a type is chosen, nothing is.
+    const devicesOfType = deviceType
+        ? visibleDevices.filter((device) => device.deviceCategory === deviceType)
+        : [];
+    const typeLabel =
+        DEVICE_TYPES.find((type) => type.value === deviceType)?.label ?? "";
 
     const allSelected =
-        visibleDevices.length > 0 &&
-        visibleDevices.every((device) => selectedCodes.includes(device.serialNumber));
+        devicesOfType.length > 0 &&
+        devicesOfType.every((device) => selectedCodes.includes(device.serialNumber));
 
-    const hasTypedType = isManager || typedType !== "";
+    const hasType = deviceType !== "";
     const canSubmit =
         mode === "digitar"
-            ? hasTypedType && typedCodes.length > 0
+            ? hasType && typedCodes.length > 0
             : selectedCodes.length > 0;
 
     useEffect(() => {
@@ -142,7 +142,7 @@ export function RemoverDispositivosDialog({
     function resetForm() {
         setMode(MODO_PADRAO);
         setSelectedCodes([]);
-        setTypedType(isManager ? "TABLET" : "");
+        setDeviceType(isManager ? "TABLET" : "");
         setTypedCodes([]);
         setErrors({});
     }
@@ -172,9 +172,15 @@ export function RemoverDispositivosDialog({
         setErrors((prev) => ({ ...prev, codes: undefined }));
     }
 
+    function changeType(next: DeviceType | "") {
+        setDeviceType(next);
+        setSelectedCodes([]);
+        setErrors((prev) => ({ ...prev, type: undefined, codes: undefined }));
+    }
+
     function toggleAll() {
         setSelectedCodes(
-            allSelected ? [] : visibleDevices.map((device) => device.serialNumber)
+            allSelected ? [] : devicesOfType.map((device) => device.serialNumber)
         );
         setErrors((prev) => ({ ...prev, codes: undefined }));
     }
@@ -220,25 +226,25 @@ export function RemoverDispositivosDialog({
         }
 
         if (mode === "digitar") {
-            const deviceType = isManager ? "TABLET" : typedType;
+            const chosenType = isManager ? "TABLET" : deviceType;
             const validCodes = [
                 ...new Set(typedCodes.map((code) => code.trim()).filter(Boolean)),
             ];
 
             const newErrors: FormErrors = {};
-            if (!deviceType) {
+            if (!chosenType) {
                 newErrors.type = "Selecione o tipo de dispositivo.";
             }
             if (validCodes.length === 0) {
                 newErrors.codes = "Adicione pelo menos um código.";
             }
 
-            if (!deviceType || validCodes.length === 0) {
+            if (!chosenType || validCodes.length === 0) {
                 setErrors(newErrors);
                 return;
             }
 
-            if (!allowedDeviceTypes.includes(deviceType)) {
+            if (!allowedDeviceTypes.includes(chosenType)) {
                 toast.error(
                     "Você não tem permissão para remover esse dispositivo."
                 );
@@ -246,14 +252,19 @@ export function RemoverDispositivosDialog({
             }
 
             await remover([
-                { deviceCategory: deviceType, serialNumbers: validCodes },
+                { deviceCategory: chosenType, serialNumbers: validCodes },
             ]);
             return;
         }
 
-        const selectedDevices = visibleDevices.filter((device) =>
+        const selectedDevices = devicesOfType.filter((device) =>
             selectedCodes.includes(device.serialNumber)
         );
+
+        if (!hasType) {
+            setErrors({ type: "Selecione o tipo de dispositivo." });
+            return;
+        }
 
         if (selectedDevices.length === 0) {
             setErrors({ codes: "Selecione pelo menos um dispositivo." });
@@ -376,67 +387,59 @@ export function RemoverDispositivosDialog({
                     </div>
 
                     <div className="space-y-[18px]">
+                        {!isManager && (
+                            <div className="space-y-[7px]">
+                                <label
+                                    htmlFor="device-type"
+                                    className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
+                                >
+                                    Tipo de dispositivo
+                                </label>
+
+                                <select
+                                    id="device-type"
+                                    value={deviceType}
+                                    disabled={saving}
+                                    aria-invalid={!!errors.type}
+                                    onChange={(event) => changeType(event.target.value as DeviceType | "")}
+                                    className={cn(
+                                        "h-[55px] w-full appearance-none rounded-[13px] cursor-pointer disabled:cursor-not-allowed border bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60",
+                                        errors.type
+                                            ? "border-red-600 bg-red-50"
+                                            : "border-[#272477]"
+                                    )}
+                                    style={{
+                                        backgroundImage:
+                                            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b0b0b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
+                                        backgroundPosition: "right 22px center",
+                                        backgroundRepeat: "no-repeat",
+                                    }}
+                                >
+                                    <option value="" disabled>Selecione</option>
+
+                                    {visibleDeviceTypes.map((device) => (
+                                        <option
+                                            key={device.value}
+                                            value={device.value}
+                                        >
+                                            {device.label}
+                                        </option>
+                                    ))}
+                                </select>
+
+                                {errors.type && (
+                                    <p
+                                        role="alert"
+                                        className="text-sm text-red-600"
+                                    >
+                                        {errors.type}
+                                    </p>
+                                )}
+                            </div>
+                        )}
+
                         {mode === "digitar" ? (
                             <div className="space-y-[18px]">
-                                {!isManager && (
-                                    <div className="space-y-[7px]">
-                                        <label
-                                            htmlFor="device-type"
-                                            className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
-                                        >
-                                            Tipo de dispositivo
-                                        </label>
-
-                                        <select
-                                            id="device-type"
-                                            value={typedType}
-                                            disabled={saving}
-                                            aria-invalid={!!errors.type}
-                                            onChange={(event) => {
-                                                setTypedType(
-                                                    event.target.value as DeviceType | ""
-                                                );
-                                                setErrors((prev) => ({
-                                                    ...prev,
-                                                    type: undefined,
-                                                }));
-                                            }}
-                                            className={cn(
-                                                "h-[55px] w-full appearance-none rounded-[13px] cursor-pointer disabled:cursor-not-allowed border bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60",
-                                                errors.type
-                                                    ? "border-red-600 bg-red-50"
-                                                    : "border-[#272477]"
-                                            )}
-                                            style={{
-                                                backgroundImage:
-                                                    "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b0b0b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-                                                backgroundPosition: "right 22px center",
-                                                backgroundRepeat: "no-repeat",
-                                            }}
-                                        >
-                                            <option value="" disabled>Selecione</option>
-
-                                            {visibleDeviceTypes.map((device) => (
-                                                <option
-                                                    key={device.value}
-                                                    value={device.value}
-                                                >
-                                                    {device.label}
-                                                </option>
-                                            ))}
-                                        </select>
-
-                                        {errors.type && (
-                                            <p
-                                                role="alert"
-                                                className="text-sm text-red-600"
-                                            >
-                                                {errors.type}
-                                            </p>
-                                        )}
-                                    </div>
-                                )}
-
                                 <div>
                                     <RemoveDeviceCodeInput
                                         codes={typedCodes}
@@ -469,7 +472,7 @@ export function RemoverDispositivosDialog({
                                         Códigos dos dispositivos
                                     </legend>
 
-                                    {!loading && !loadError && visibleDevices.length > 0 && (
+                                    {!loading && !loadError && devicesOfType.length > 0 && (
                                         <button
                                             type="button"
                                             onClick={toggleAll}
@@ -515,58 +518,61 @@ export function RemoverDispositivosDialog({
                                     </p>
                                 )}
 
-                                {!loading &&
-                                    !loadError &&
-                                    deviceGroups.map((group) => (
-                                        <div key={group.value} className="space-y-2">
-                                            <p className="pt-1 font-[family-name:var(--font-poppins)] text-[14px] font-semibold text-[#5a5a6b]">
-                                                {group.label}
-                                            </p>
+                                {!loading && !loadError && visibleDevices.length > 0 && !hasType && (
+                                    <p className="rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[23px] py-5 text-[14px] text-[#5a5a6b]">
+                                        Selecione o tipo de dispositivo para ver os códigos.
+                                    </p>
+                                )}
 
-                                            <div className="overflow-hidden rounded-[13px] border border-[#272477] bg-[#f7f7fb]">
-                                                {group.devices.map((device, index) => {
-                                                    const checked =
-                                                        selectedCodes.includes(
-                                                            device.serialNumber
-                                                        );
+                                {!loading && !loadError && visibleDevices.length > 0 && hasType && devicesOfType.length === 0 && (
+                                    <p className="rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[23px] py-5 text-[14px] text-[#5a5a6b]">
+                                        Nenhum dispositivo cadastrado nesse tipo.
+                                    </p>
+                                )}
 
-                                                    return (
-                                                        <label
-                                                            key={device.id}
-                                                            className={cn(
-                                                                "flex min-h-[54px] cursor-pointer items-center gap-3 px-[18px] transition hover:bg-[#eef1f8]",
-                                                                index > 0 &&
-                                                                    "border-t border-[#7775a8]",
-                                                                saving &&
-                                                                    "cursor-not-allowed opacity-60"
-                                                            )}
-                                                        >
-                                                            <input
-                                                                type="checkbox"
-                                                                checked={checked}
-                                                                disabled={saving}
-                                                                onChange={() =>
-                                                                    toggleCode(
-                                                                        device.serialNumber
-                                                                    )
-                                                                }
-                                                                aria-label={`${device.serialNumber} - ${group.label}`}
-                                                                className="h-5 w-5 shrink-0 cursor-pointer accent-[#003078] disabled:cursor-not-allowed"
-                                                            />
+                                {!loading && !loadError && devicesOfType.length > 0 && (
+                                    <div className="overflow-hidden rounded-[13px] border border-[#272477] bg-[#f7f7fb]">
+                                        {devicesOfType.map((device, index) => {
+                                            const checked = selectedCodes.includes(device.serialNumber);
 
-                                                            <span className="min-w-0 flex-1 break-all text-[16px] font-semibold text-[#151520]">
-                                                                {device.serialNumber}
-                                                            </span>
+                                            return (
+                                                <label
+                                                    key={device.id}
+                                                    className={cn(
+                                                        "flex min-h-[54px] cursor-pointer items-center gap-3 px-[18px] transition hover:bg-[#eef1f8]",
+                                                        index > 0 && "border-t border-[#7775a8]",
+                                                        saving && "cursor-not-allowed opacity-60"
+                                                    )}
+                                                >
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={checked}
+                                                        disabled={saving}
+                                                        onChange={() => toggleCode(device.serialNumber)}
+                                                        aria-label={`${device.serialNumber} - ${typeLabel}`}
+                                                        className="h-5 w-5 shrink-0 cursor-pointer accent-[#003078] disabled:cursor-not-allowed"
+                                                    />
 
-                                                            <span className="shrink-0 rounded-full bg-[#e8eef9] px-3 py-1 font-[family-name:var(--font-poppins)] text-[12px] font-semibold text-[#18314b]">
-                                                                {group.label}
-                                                            </span>
-                                                        </label>
-                                                    );
-                                                })}
-                                            </div>
-                                        </div>
-                                    ))}
+                                                    <span className="min-w-0 flex-1 break-all text-[16px] font-semibold text-[#151520]">
+                                                        {device.serialNumber}
+                                                    </span>
+
+                                                    <span
+                                                        data-testid={`status-${device.serialNumber}`}
+                                                        className={cn(
+                                                            "shrink-0 rounded-full px-3 py-1 font-[family-name:var(--font-poppins)] text-[12px] font-semibold",
+                                                            device.available
+                                                                ? "bg-[#d6f5e3] text-[#0b5b2e]"
+                                                                : "bg-[#fde0dd] text-[#9b1c12]"
+                                                        )}
+                                                    >
+                                                        {device.available ? "Disponível" : "Indisponível"}
+                                                    </span>
+                                                </label>
+                                            );
+                                        })}
+                                    </div>
+                                )}
 
                                 {errors.codes && (
                                     <p

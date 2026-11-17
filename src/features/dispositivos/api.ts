@@ -20,6 +20,7 @@ function paraDispositivo(item: Bruto): Device | null {
         id: String(id),
         deviceCategory: categoria as DeviceType,
         serialNumber,
+        available: item.available !== false,
     };
 }
 

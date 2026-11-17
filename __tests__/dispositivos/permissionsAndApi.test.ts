@@ -58,15 +58,17 @@ describe("features/dispositivos/api.ts — Funções de API de Dispositivos", ()
             mockFetch.mockResolvedValue(
                 fakeResponse(
                     JSON.stringify([
-                        { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01" },
-                        { id: "2", deviceCategory: "notebook", serialNumber: "NB-02" },
+                        { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01", available: true },
+                        { id: "2", deviceCategory: "notebook", serialNumber: "NB-02", available: false },
+                        { id: "3", deviceCategory: "NOTEBOOK", serialNumber: "NB-03" },
                     ])
                 )
             );
 
             await expect(listDevices()).resolves.toEqual([
-                { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01" },
-                { id: "2", deviceCategory: "NOTEBOOK", serialNumber: "NB-02" },
+                { id: "1", deviceCategory: "TABLET", serialNumber: "TB-01", available: true },
+                { id: "2", deviceCategory: "NOTEBOOK", serialNumber: "NB-02", available: false },
+                { id: "3", deviceCategory: "NOTEBOOK", serialNumber: "NB-03", available: true },
             ]);
 
             expect(mockFetch).toHaveBeenCalledWith(
@@ -89,7 +91,7 @@ describe("features/dispositivos/api.ts — Funções de API de Dispositivos", ()
             );
 
             await expect(listDevices()).resolves.toEqual([
-                { id: "1", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
+                { id: "1", deviceCategory: "HEADPHONE", serialNumber: "HP-01", available: true },
             ]);
         });
 

@@ -2,6 +2,7 @@
  * Testes para o componente RemoverDispositivoDialog:
  * - Renderização por perfil (MANAGEMENT -> "Remover tablets"; WEG -> "Remover dispositivos")
  * - Visibilidade de categorias permitidas no modo digitar
+ * - Campo de tipo primeiro e status atual de cada dispositivo listado
  * - Alternância entre seleção por caixa e digitação de códigos
  * - Desabilitação do botão Salvar enquanto não houver dispositivos/códigos
  * - Chamada de removeDevices() com códigos higienizados e agrupados por categoria
@@ -9,7 +10,7 @@
  * - Tratamento de feedback com sonner toast (sucesso e erro)
  */
 import React from "react";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { RemoverDispositivosDialog } from "@/features/dispositivos/RemoverDispositivoDialog";
 import { removeDevices } from "@/features/dispositivos/api";
@@ -41,10 +42,17 @@ jest.mock("@/components/ui/dialog", () => ({
 const mockRemoveDevices = removeDevices as jest.Mock;
 
 const CATALOGO = [
-    { id: "t1", deviceCategory: "TABLET" as const, serialNumber: "10001" },
-    { id: "n1", deviceCategory: "NOTEBOOK" as const, serialNumber: "20001" },
-    { id: "h1", deviceCategory: "HEADPHONE" as const, serialNumber: "30001" },
+    { id: "t1", deviceCategory: "TABLET" as const, serialNumber: "10001", available: true },
+    { id: "n1", deviceCategory: "NOTEBOOK" as const, serialNumber: "20001", available: true },
+    { id: "h1", deviceCategory: "HEADPHONE" as const, serialNumber: "30001", available: false },
 ];
+
+async function escolherTipo(
+    user: ReturnType<typeof userEvent.setup>,
+    tipo: "NOTEBOOK" | "HEADPHONE" | "TABLET"
+) {
+    await user.selectOptions(await screen.findByLabelText(/tipo de dispositivo/i), tipo);
+}
 
 beforeEach(() => {
     jest.clearAllMocks();
@@ -100,7 +108,7 @@ describe("RemoverDispositivoDialog — Renderização por Perfil", () => {
         expect(screen.getByRole("heading", { name: "Remover dispositivos" })).toBeInTheDocument();
         expect(screen.getByText("WEG - Dispositivos")).toBeInTheDocument();
 
-        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
+        await screen.findByLabelText(/tipo de dispositivo/i);
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
 
         expect(screen.getByRole("option", { name: "Notebook" })).toBeInTheDocument();
@@ -126,6 +134,88 @@ describe("RemoverDispositivoDialog — Renderização por Perfil", () => {
 });
 
 // ===========================================================================
+// 1b. TIPO PRIMEIRO E STATUS DE CADA DISPOSITIVO
+// ===========================================================================
+describe("RemoverDispositivoDialog — Tipo primeiro e status", () => {
+    it("oferece só notebook e fone e não lista nada antes de escolher o tipo", async () => {
+        render(
+            <RemoverDispositivosDialog open={true} onOpenChange={jest.fn()} role="WEG" />
+        );
+
+        const seletor = await screen.findByLabelText(/tipo de dispositivo/i);
+        expect(
+            within(seletor).getAllByRole("option").map((option) => option.textContent)
+        ).toEqual(["Selecione", "Notebook", "Fone de ouvido"]);
+
+        expect(
+            await screen.findByText("Selecione o tipo de dispositivo para ver os códigos.")
+        ).toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Selecionar todos" })).not.toBeInTheDocument();
+    });
+
+    it("lista só os dispositivos do tipo escolhido, cada um com o status atual", async () => {
+        const user = userEvent.setup();
+        mockListDevices.mockResolvedValue([
+            ...CATALOGO,
+            { id: "n2", deviceCategory: "NOTEBOOK", serialNumber: "20002", available: false },
+        ]);
+        render(
+            <RemoverDispositivosDialog open={true} onOpenChange={jest.fn()} role="WEG" />
+        );
+
+        await escolherTipo(user, "NOTEBOOK");
+        await screen.findByText("20002");
+
+        expect(screen.queryByText("30001")).not.toBeInTheDocument();
+        expect(screen.getByTestId("status-20001")).toHaveTextContent("Disponível");
+        expect(screen.getByTestId("status-20002")).toHaveTextContent("Indisponível");
+
+        await escolherTipo(user, "HEADPHONE");
+        expect(await screen.findByTestId("status-30001")).toHaveTextContent("Indisponível");
+        expect(screen.queryByText("20001")).not.toBeInTheDocument();
+    });
+
+    it("seleciona todos do tipo escolhido e limpa a seleção ao trocar de tipo", async () => {
+        const user = userEvent.setup();
+        render(
+            <RemoverDispositivosDialog open={true} onOpenChange={jest.fn()} role="WEG" />
+        );
+
+        await escolherTipo(user, "NOTEBOOK");
+        await user.click(await screen.findByRole("button", { name: "Selecionar todos" }));
+        expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).toBeChecked();
+
+        const salvar = screen.getByRole("button", { name: "Salvar alterações" });
+        expect(salvar).toBeEnabled();
+
+        await escolherTipo(user, "HEADPHONE");
+        await screen.findByText("30001");
+        expect(salvar).toBeDisabled();
+    });
+
+    it("exige o tipo ao enviar sem escolher", async () => {
+        const { container } = render(
+            <RemoverDispositivosDialog open={true} onOpenChange={jest.fn()} role="WEG" />
+        );
+        await screen.findByLabelText(/tipo de dispositivo/i);
+
+        fireEvent.submit(container.querySelector("form")!);
+
+        expect(screen.getByText("Selecione o tipo de dispositivo.")).toBeInTheDocument();
+        expect(mockRemoveDevices).not.toHaveBeenCalled();
+    });
+
+    it("MANAGEMENT vê os tablets com status sem escolher tipo", async () => {
+        render(
+            <RemoverDispositivosDialog open={true} onOpenChange={jest.fn()} role="MANAGEMENT" />
+        );
+
+        expect(await screen.findByTestId("status-10001")).toHaveTextContent("Disponível");
+    });
+});
+
+// ===========================================================================
 // 2. MODO DE ENTRADA (SELECIONAR / DIGITAR)
 // ===========================================================================
 describe("RemoverDispositivoDialog — Modo de entrada", () => {
@@ -140,6 +230,7 @@ describe("RemoverDispositivoDialog — Modo de entrada", () => {
             />
         );
 
+        await escolherTipo(user, "NOTEBOOK");
         await screen.findByRole("checkbox", { name: "20001 - Notebook" });
 
         const selecionar = screen.getByRole("button", {
@@ -177,7 +268,7 @@ describe("RemoverDispositivoDialog — Modo de entrada", () => {
             />
         );
 
-        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
+        await screen.findByLabelText(/tipo de dispositivo/i);
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
 
         const salvar = screen.getByRole("button", { name: "Salvar alterações" });
@@ -242,7 +333,7 @@ describe("RemoverDispositivoDialog — Validações e Submissão", () => {
         });
     });
 
-    it("agrupa a seleção do perfil WEG por categoria", async () => {
+    it("remove na categoria do tipo escolhido no perfil WEG", async () => {
         const user = userEvent.setup();
 
         render(
@@ -253,17 +344,14 @@ describe("RemoverDispositivoDialog — Validações e Submissão", () => {
             />
         );
 
+        await escolherTipo(user, "HEADPHONE");
         await user.click(
-            await screen.findByRole("checkbox", { name: "20001 - Notebook" })
-        );
-        await user.click(
-            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
+            await screen.findByRole("checkbox", { name: "30001 - Fone de ouvido" })
         );
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
-        await waitFor(() => expect(mockRemoveDevices).toHaveBeenCalledTimes(2));
-        expect(mockRemoveDevices).toHaveBeenNthCalledWith(1, "NOTEBOOK", ["20001"]);
-        expect(mockRemoveDevices).toHaveBeenNthCalledWith(2, "HEADPHONE", ["30001"]);
+        await waitFor(() => expect(mockRemoveDevices).toHaveBeenCalledTimes(1));
+        expect(mockRemoveDevices).toHaveBeenCalledWith("HEADPHONE", ["30001"]);
     });
 
     it("remove fones de ouvido digitando os códigos no perfil WEG", async () => {
@@ -278,7 +366,7 @@ describe("RemoverDispositivoDialog — Validações e Submissão", () => {
             />
         );
 
-        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
+        await screen.findByLabelText(/tipo de dispositivo/i);
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
         await user.selectOptions(screen.getByLabelText(/tipo de dispositivo/i), "HEADPHONE");
 
@@ -305,7 +393,7 @@ describe("RemoverDispositivoDialog — Validações e Submissão", () => {
             />
         );
 
-        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
+        await screen.findByLabelText(/tipo de dispositivo/i);
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
         fireEvent.submit(container.querySelector("form")!);
 
@@ -399,6 +487,7 @@ describe("RemoverDispositivoDialog — Estados da listagem", () => {
 
         await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
 
+        await escolherTipo(user, "NOTEBOOK");
         expect(await screen.findByText("20001")).toBeInTheDocument();
         expect(mockListDevices).toHaveBeenCalledTimes(2);
     });

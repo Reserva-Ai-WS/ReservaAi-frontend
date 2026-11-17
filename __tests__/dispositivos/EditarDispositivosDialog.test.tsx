@@ -4,6 +4,8 @@
  * - Tipos permitidos por perfil (MANAGEMENT só Tablet, WEG Notebook/Fone)
  * - Códigos e tipos exibidos de acordo com o perfil
  * - Estados de carregamento, catálogo vazio e erro de carregamento
+ * - Campo de tipo primeiro: sem tipo escolhido nenhuma opção é listada
+ * - Só os dispositivos do tipo escolhido aparecem, cada um com seu status atual
  * - Alternância entre seleção por caixa e digitação de códigos
  * - Seleção de códigos, validação de dispositivos e status
  * - Envio agrupado por categoria com sucesso: API, toast, fechamento e onUpdated
@@ -13,7 +15,7 @@
  * - Cancelar/fechar limpa o formulário e fecha o diálogo
  */
 import React from "react";
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
 const mockUpdate = jest.fn();
@@ -56,9 +58,9 @@ import { EditarDispositivosDialog } from "@/features/dispositivos/EditarDisposit
 import { toast } from "sonner";
 
 const CATALOGO = [
-    { id: "t1", deviceCategory: "TABLET" as const, serialNumber: "10001" },
-    { id: "n1", deviceCategory: "NOTEBOOK" as const, serialNumber: "20001" },
-    { id: "h1", deviceCategory: "HEADPHONE" as const, serialNumber: "30001" },
+    { id: "t1", deviceCategory: "TABLET" as const, serialNumber: "10001", available: true },
+    { id: "n1", deviceCategory: "NOTEBOOK" as const, serialNumber: "20001", available: true },
+    { id: "h1", deviceCategory: "HEADPHONE" as const, serialNumber: "30001", available: false },
 ];
 
 function renderizar(
@@ -84,6 +86,13 @@ async function selecionarCodigo(
 ) {
     const checkbox = await screen.findByRole("checkbox", { name: nome });
     await user.click(checkbox);
+}
+
+async function escolherTipo(
+    user: ReturnType<typeof userEvent.setup>,
+    tipo: "NOTEBOOK" | "HEADPHONE" | "TABLET"
+) {
+    await user.selectOptions(await screen.findByLabelText("Tipo de dispositivo"), tipo);
 }
 
 beforeEach(() => {
@@ -132,40 +141,104 @@ describe("EditarDispositivosDialog — Perfil WEG", () => {
 
         expect(screen.getByRole("heading", { name: "Alterar dispositivos" })).toBeInTheDocument();
         expect(screen.getByText("WEG - Dispositivos")).toBeInTheDocument();
-        await screen.findByRole("checkbox", { name: "20001 - Notebook" });
+        await screen.findByLabelText("Tipo de dispositivo");
     });
 
-    it("mostra apenas notebooks e fones, com seus tipos", async () => {
+    it("oferece só notebook e fone de ouvido e não lista nada antes de escolher o tipo", async () => {
         renderizar("WEG");
 
-        expect(await screen.findByText("20001")).toBeInTheDocument();
-        expect(screen.getByText("30001")).toBeInTheDocument();
-        expect(screen.queryByText("10001")).not.toBeInTheDocument();
-
-        expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).toBeInTheDocument();
+        const seletor = await screen.findByLabelText("Tipo de dispositivo");
         expect(
-            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
+            within(seletor).getAllByRole("option").map((option) => option.textContent)
+        ).toEqual(["Selecione", "Notebook", "Fone de ouvido"]);
+
+        expect(
+            await screen.findByText("Selecione o tipo de dispositivo para ver os códigos.")
         ).toBeInTheDocument();
+        expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Selecionar todos" })).not.toBeInTheDocument();
+        expect(screen.queryByText("20001")).not.toBeInTheDocument();
     });
 
-    it("permite selecionar todos e limpar a seleção", async () => {
+    it("lista apenas os dispositivos do tipo escolhido", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
 
-        await screen.findByText("20001");
+        await escolherTipo(user, "NOTEBOOK");
+
+        expect(await screen.findByText("20001")).toBeInTheDocument();
+        expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).toBeInTheDocument();
+        expect(screen.queryByText("30001")).not.toBeInTheDocument();
+        expect(screen.queryByText("10001")).not.toBeInTheDocument();
+
+        await escolherTipo(user, "HEADPHONE");
+
+        expect(await screen.findByText("30001")).toBeInTheDocument();
+        expect(screen.queryByText("20001")).not.toBeInTheDocument();
+    });
+
+    it("mostra o status atual de cada dispositivo", async () => {
+        const user = userEvent.setup();
+        mockList.mockResolvedValue([
+            ...CATALOGO,
+            { id: "n2", deviceCategory: "NOTEBOOK", serialNumber: "20002", available: false },
+        ]);
+        renderizar("WEG");
+
+        await escolherTipo(user, "NOTEBOOK");
+        await screen.findByText("20002");
+
+        expect(screen.getByTestId("status-20001")).toHaveTextContent("Disponível");
+        expect(screen.getByTestId("status-20002")).toHaveTextContent("Indisponível");
+
+        await escolherTipo(user, "HEADPHONE");
+        expect(await screen.findByTestId("status-30001")).toHaveTextContent("Indisponível");
+    });
+
+    it("permite selecionar todos e limpar a seleção do tipo escolhido", async () => {
+        const user = userEvent.setup();
+        mockList.mockResolvedValue([
+            ...CATALOGO,
+            { id: "n2", deviceCategory: "NOTEBOOK", serialNumber: "20002", available: false },
+        ]);
+        renderizar("WEG");
+
+        await escolherTipo(user, "NOTEBOOK");
+        await screen.findByText("20002");
         await user.click(screen.getByRole("button", { name: "Selecionar todos" }));
 
         expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).toBeChecked();
-        expect(
-            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
-        ).toBeChecked();
+        expect(screen.getByRole("checkbox", { name: "20002 - Notebook" })).toBeChecked();
 
         await user.click(screen.getByRole("button", { name: "Limpar seleção" }));
 
         expect(screen.getByRole("checkbox", { name: "20001 - Notebook" })).not.toBeChecked();
-        expect(
-            screen.getByRole("checkbox", { name: "30001 - Fone de ouvido" })
-        ).not.toBeChecked();
+        expect(screen.getByRole("checkbox", { name: "20002 - Notebook" })).not.toBeChecked();
+    });
+
+    it("limpa a seleção ao trocar o tipo", async () => {
+        const user = userEvent.setup();
+        renderizar("WEG");
+
+        await escolherTipo(user, "NOTEBOOK");
+        await selecionarCodigo(user, "20001 - Notebook");
+        expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeEnabled();
+
+        await escolherTipo(user, "HEADPHONE");
+        await screen.findByText("30001");
+
+        expect(screen.getByRole("button", { name: "Salvar alterações" })).toBeDisabled();
+    });
+
+    it("avisa quando o tipo escolhido não tem dispositivos", async () => {
+        const user = userEvent.setup();
+        mockList.mockResolvedValue([CATALOGO[1]]);
+        renderizar("WEG");
+
+        await escolherTipo(user, "HEADPHONE");
+
+        expect(await screen.findByText("Nenhum dispositivo cadastrado nesse tipo.")).toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: "Selecionar todos" })).not.toBeInTheDocument();
     });
 });
 
@@ -208,6 +281,7 @@ describe("EditarDispositivosDialog — Estados da listagem", () => {
 
         await user.click(screen.getByRole("button", { name: "Tentar novamente" }));
 
+        await escolherTipo(user, "NOTEBOOK");
         expect(await screen.findByText("20001")).toBeInTheDocument();
         expect(mockList).toHaveBeenCalledTimes(2);
     });
@@ -221,6 +295,7 @@ describe("EditarDispositivosDialog — Modo de entrada", () => {
         const user = userEvent.setup();
         renderizar("WEG");
 
+        await escolherTipo(user, "NOTEBOOK");
         await screen.findByRole("checkbox", { name: "20001 - Notebook" });
 
         const selecionar = screen.getByRole("button", {
@@ -250,7 +325,7 @@ describe("EditarDispositivosDialog — Modo de entrada", () => {
     it("mantém o salvar desabilitado no modo digitar até preencher tipo e código", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
-        await screen.findByText("20001");
+        await screen.findByLabelText("Tipo de dispositivo");
 
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
 
@@ -268,7 +343,7 @@ describe("EditarDispositivosDialog — Modo de entrada", () => {
     it("valida tipo, código e status no envio pelo modo digitar", async () => {
         const user = userEvent.setup();
         const { container } = renderizar("WEG");
-        await screen.findByText("20001");
+        await screen.findByLabelText("Tipo de dispositivo");
 
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
         fireEvent.submit(container.querySelector("form")!);
@@ -282,7 +357,7 @@ describe("EditarDispositivosDialog — Modo de entrada", () => {
     it("envia os códigos digitados agrupados no tipo escolhido", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
-        await screen.findByText("20001");
+        await screen.findByLabelText("Tipo de dispositivo");
 
         await user.click(screen.getByRole("button", { name: "Digitar códigos" }));
         await user.selectOptions(screen.getByLabelText("Tipo de dispositivo"), "NOTEBOOK");
@@ -325,8 +400,20 @@ describe("EditarDispositivosDialog — Modo de entrada", () => {
 // 3. VALIDAÇÃO
 // ===========================================================================
 describe("EditarDispositivosDialog — Validação", () => {
-    it("exige ao menos um dispositivo e um status", async () => {
+    it("exige o tipo antes de escolher dispositivos", async () => {
         const { container } = renderizar("WEG");
+        await screen.findByLabelText("Tipo de dispositivo");
+
+        fireEvent.submit(container.querySelector("form")!);
+
+        expect(screen.getByText("Selecione o tipo de dispositivo.")).toBeInTheDocument();
+        expect(mockUpdate).not.toHaveBeenCalled();
+    });
+
+    it("exige ao menos um dispositivo e um status", async () => {
+        const user = userEvent.setup();
+        const { container } = renderizar("WEG");
+        await escolherTipo(user, "NOTEBOOK");
         await screen.findByText("20001");
 
         fireEvent.submit(container.querySelector("form")!);
@@ -339,6 +426,7 @@ describe("EditarDispositivosDialog — Validação", () => {
     it("limpa cada erro ao selecionar o dispositivo e o status", async () => {
         const user = userEvent.setup();
         const { container } = renderizar("WEG");
+        await escolherTipo(user, "NOTEBOOK");
         await screen.findByText("20001");
 
         fireEvent.submit(container.querySelector("form")!);
@@ -356,6 +444,7 @@ describe("EditarDispositivosDialog — Validação", () => {
     it("mantém o salvar desabilitado sem seleção", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
+        await escolherTipo(user, "NOTEBOOK");
         await screen.findByText("20001");
 
         const salvar = screen.getByRole("button", { name: "Salvar alterações" });
@@ -386,28 +475,28 @@ describe("EditarDispositivosDialog — Envio", () => {
         expect(onUpdated).toHaveBeenCalledTimes(1);
     });
 
-    it("agrupa a seleção por tipo no perfil WEG", async () => {
+    it("envia a seleção na categoria do tipo escolhido no perfil WEG", async () => {
         const user = userEvent.setup();
         renderizar("WEG");
-        await screen.findByText("20001");
+        await escolherTipo(user, "HEADPHONE");
+        await screen.findByText("30001");
 
-        await selecionarCodigo(user, "20001 - Notebook");
         await selecionarCodigo(user, "30001 - Fone de ouvido");
-        await user.click(screen.getByRole("button", { name: "Disponível" }));
+        await user.click(screen.getByRole("button", { name: "Indisponível" }));
         await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
-        await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(2));
-        expect(mockUpdate).toHaveBeenNthCalledWith(1, "NOTEBOOK", ["20001"], true);
-        expect(mockUpdate).toHaveBeenNthCalledWith(2, "HEADPHONE", ["30001"], true);
+        await waitFor(() => expect(mockUpdate).toHaveBeenCalledTimes(1));
+        expect(mockUpdate).toHaveBeenCalledWith("HEADPHONE", ["30001"], false);
     });
 
     it("envia mais de um código da mesma categoria em uma única chamada", async () => {
         const user = userEvent.setup();
         mockList.mockResolvedValue([
             ...CATALOGO,
-            { id: "n2", deviceCategory: "NOTEBOOK", serialNumber: "20002" },
+            { id: "n2", deviceCategory: "NOTEBOOK", serialNumber: "20002", available: true },
         ]);
         renderizar("WEG");
+        await escolherTipo(user, "NOTEBOOK");
         await screen.findByText("20002");
 
         await selecionarCodigo(user, "20001 - Notebook");
@@ -505,7 +594,7 @@ describe("EditarDispositivosDialog — Fechamento", () => {
     it("fecha pelo botão do cabeçalho", async () => {
         const user = userEvent.setup();
         const { onOpenChange } = renderizar("WEG");
-        await screen.findByText("20001");
+        await screen.findByLabelText("Tipo de dispositivo");
 
         await user.click(screen.getByRole("button", { name: "Fechar formulário" }));
 
@@ -515,7 +604,7 @@ describe("EditarDispositivosDialog — Fechamento", () => {
     it("fecha quando o diálogo pede para fechar", async () => {
         const user = userEvent.setup();
         const { onOpenChange } = renderizar("WEG");
-        await screen.findByText("20001");
+        await screen.findByLabelText("Tipo de dispositivo");
 
         await user.click(screen.getByRole("button", { name: "fechar-dialog" }));
 
