@@ -80,12 +80,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
     const dispositivo = DISPOSITIVOS.find((d) => d.id === valores.tipo);
 
     const atual = Number.isInteger(Number(valores.quantidade)) && Number(valores.quantidade) >= 1 ? Number(valores.quantidade) : 1;
-
-    useEffect(() => {
-        if (disponivel !== null && disponivel >= 1 && Number(valores.quantidade) > disponivel) {
-            setValores((v) => ({ ...v, quantidade: String(disponivel) }));
-        }
-    }, [disponivel, valores.quantidade]);
+    const quantidadeFinal = disponivel !== null && disponivel >= 1 && atual > disponivel ? disponivel : atual;
 
     function alterar(nome: CampoDispositivo, valor: string) {
         setValores((v) => ({ ...v, [nome]: valor }));
@@ -107,7 +102,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
         e.preventDefault();
         setErroGeral(null);
 
-        const dados = { ...valores, horaFim };
+        const dados = { ...valores, quantidade: String(quantidadeFinal), horaFim };
         const invalidos = validar(dados, disponivel);
         if (Object.keys(invalidos).length) {
             setErros(invalidos);
@@ -166,7 +161,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
                         <Minus className="size-4" />
                     </button>
                     <input
-                        id="quantidade" inputMode="numeric" value={valores.quantidade} disabled={enviando}
+                        id="quantidade" inputMode="numeric" value={String(quantidadeFinal)} disabled={enviando}
                         onChange={(e) => {
                             const digitado = e.target.value.replace(/\D/g, "").slice(0, 4);
                             const limitado = disponivel !== null && disponivel >= 1 && Number(digitado) > disponivel

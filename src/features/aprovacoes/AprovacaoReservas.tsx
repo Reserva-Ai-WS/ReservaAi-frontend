@@ -2,7 +2,7 @@
 
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CalendarDays, CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
+import { CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
 import type { TipoReserva } from "@/features/reservas/types";
 import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } from "@/features/reservas/ModalAprovarReserva";
 import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
@@ -11,12 +11,6 @@ import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
 
 const ICONE: Record<TipoReserva, LucideIcon> = { SALA: DoorOpen, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
-
-const FILTROS: { id: Filtro; label: string; Icone: LucideIcon }[] = [
-    { id: "TODAS", label: "Todas", Icone: CalendarDays },
-    { id: "SALAS", label: "Salas", Icone: DoorOpen },
-    { id: "DISPOSITIVOS", label: "Dispositivos", Icone: Laptop },
-];
 
 const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
 const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
@@ -94,7 +88,7 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
     erroPendentes: string | null; erroAprovadas: string | null;
 }) {
     const router = useRouter();
-    const [filtro, setFiltro] = useState<Filtro>("TODAS");
+    const filtro: Filtro = "TODAS";
     const [alvo, setAlvo] = useState<AlvoAcao | null>(null);
     const [reservaParaAprovar, setReservaParaAprovar] = useState<ReservaModalAprovacao | null>(null);
     const [reservaIdParaRecusar, setReservaIdParaRecusar] = useState<string | null>(null);
