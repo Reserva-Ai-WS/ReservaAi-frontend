@@ -25,8 +25,8 @@ export async function cadastrarUsuario(valores: NovoUsuario): Promise<void> {
 }
 
 export async function atualizarUsuario(id: Usuario["id"], valores: AtualizarUsuario): Promise<void> {
-    const res = await fetch(`${ROTA}/${id}`, {
-        method: "PUT",
+    const res = await fetch(`${ROTA}/${encodeURIComponent(id)}`, {
+        method: "PATCH",
         headers: JSON_HEADERS,
         body: JSON.stringify({
             name: valores.name.trim(),
