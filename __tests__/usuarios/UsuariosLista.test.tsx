@@ -2,10 +2,10 @@
  * Testes para src/features/usuarios/UsuariosLista.tsx:
  * - Cabeçalho, contagem na paginação e colunas da tabela
  * - Linhas com nome, matrícula, e-mail e rótulo do perfil
- * - Botão Remover apenas para ADMIN e desabilitado na própria conta
+ * - Botões Editar/Remover apenas para ADMIN e desabilitados na própria conta
  * - Perfis não-admin não veem a coluna de ações
  * - Estados de erro, lista vazia e aviso de remoção
- * - Abertura/fechamento dos modais de cadastro e remoção
+ * - Abertura/fechamento dos modais de cadastro, edição e remoção
  */
 import React from "react";
 import { act, render, screen, within } from "@testing-library/react";
@@ -74,6 +74,29 @@ jest.mock("@/features/usuarios/ModalRemoverUsuario", () => ({
                 </button>
                 <button type="button" onClick={() => { onRemoved(user); onClose(); }}>
                     concluir-remover
+                </button>
+            </div>
+        ) : null,
+}));
+
+jest.mock("@/features/usuarios/ModalEditarUsuario", () => ({
+    ModalEditarUsuario: ({
+        usuario,
+        onClose,
+        onAtualizado,
+    }: {
+        usuario: { id: string; name: string } | null;
+        onClose: () => void;
+        onAtualizado: () => void;
+    }) =>
+        usuario ? (
+            <div role="dialog">
+                <p>{`editar:${usuario.name}`}</p>
+                <button type="button" onClick={onClose}>
+                    fechar-editar
+                </button>
+                <button type="button" onClick={onAtualizado}>
+                    concluir-editar
                 </button>
             </div>
         ) : null,
@@ -191,6 +214,30 @@ describe("UsuariosLista — Estrutura", () => {
 // 2. AÇÕES POR PERFIL
 // ===========================================================================
 describe("UsuariosLista — Ações", () => {
+    it("oferece Editar para os outros usuários quando é ADMIN", () => {
+        renderizar();
+
+        expect(
+            within(linhaDe("Maria")).getByRole("button", { name: "Editar" })
+        ).toBeEnabled();
+        expect(
+            within(linhaDe("João")).getByRole("button", { name: "Editar" })
+        ).toBeEnabled();
+    });
+
+    it("desabilita Editar na própria conta", () => {
+        renderizar();
+
+        const editar = within(linhaDe("Admin")).getByRole("button", {
+            name: "Editar",
+        });
+        expect(editar).toBeDisabled();
+        expect(editar).toHaveAttribute(
+            "title",
+            "Você não pode editar a sua própria conta"
+        );
+    });
+
     it("oferece Remover para os outros usuários quando é ADMIN", () => {
         renderizar();
 
@@ -221,6 +268,9 @@ describe("UsuariosLista — Ações", () => {
             renderizar({ logado: { email: maria.email, role } });
 
             expect(screen.queryByText("Ações")).not.toBeInTheDocument();
+            expect(
+                screen.queryByRole("button", { name: "Editar" })
+            ).not.toBeInTheDocument();
             expect(
                 screen.queryByRole("button", { name: "Remover" })
             ).not.toBeInTheDocument();
@@ -283,6 +333,35 @@ describe("UsuariosLista — Modais", () => {
 
         expect(mockRefresh).toHaveBeenCalledTimes(1);
         expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("abre a edição com o usuário selecionado e atualiza a lista ao concluir", async () => {
+        const user = userEvent.setup();
+        renderizar();
+
+        await user.click(
+            within(linhaDe("Maria")).getByRole("button", { name: "Editar" })
+        );
+
+        expect(screen.getByRole("dialog")).toHaveTextContent("editar:Maria");
+
+        await user.click(screen.getByRole("button", { name: "concluir-editar" }));
+
+        expect(mockRefresh).toHaveBeenCalledTimes(1);
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    it("fecha a edição sem atualizar a lista", async () => {
+        const user = userEvent.setup();
+        renderizar();
+
+        await user.click(
+            within(linhaDe("João")).getByRole("button", { name: "Editar" })
+        );
+        await user.click(screen.getByRole("button", { name: "fechar-editar" }));
+
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+        expect(mockRefresh).not.toHaveBeenCalled();
     });
 
     it("abre a remoção com o usuário e a sessão corretos", async () => {

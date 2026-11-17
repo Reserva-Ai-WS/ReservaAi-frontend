@@ -13,9 +13,7 @@ import {
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { atualizarUsuario } from "./api";
 import type { AtualizarUsuario, Role, Usuario } from "./types";
-import { ROLES, ROTULO_ROLE, errosDoProblema } from "./utils";
-
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+import { ROLES, ROTULO_ROLE, errosDoProblema, validar } from "./utils";
 
 const campo = (erro?: string) =>
     `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
@@ -72,13 +70,7 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
         e.preventDefault();
         setErroGeral(null);
 
-        const invalidos: Partial<Record<keyof AtualizarUsuario, string>> = {};
-        if (!valores.name.trim()) invalidos.name = "Informe o nome completo.";
-        if (!valores.registration.trim()) invalidos.registration = "Informe a matrícula.";
-        if (!valores.role) invalidos.role = "Selecione um perfil de acesso.";
-        if (!valores.email.trim()) invalidos.email = "Informe o e-mail.";
-        else if (!EMAIL.test(valores.email.trim())) invalidos.email = "Informe um e-mail válido.";
-
+        const invalidos = validar(valores);
         if (Object.keys(invalidos).length) {
             setErros(invalidos);
             return;
@@ -111,7 +103,9 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
 
             <div className="grid gap-5 sm:grid-cols-2">
                 <Campo id="registration" rotulo="Matrícula" erro={erros.registration}>
-                    <input {...props("registration")} onChange={(e) => alterar("registration", e.target.value)}
+                    <input {...props("registration")}
+                           onChange={(e) => alterar("registration", e.target.value.replace(/\D/g, "").slice(0, 5))}
+                           inputMode="numeric" maxLength={5} pattern="\d{5}"
                            placeholder="00000" autoComplete="off" className={campo(erros.registration)} />
                 </Campo>
 

@@ -35,6 +35,12 @@ export function usePaginacao<T>(lista: T[], ativo: boolean, { minimo = 1, inicia
         [lista, pagina, porPagina],
     );
 
+    const irParaPagina = useCallback(
+        (p: number) => setInicio((p - 1) * porPagina),
+        [porPagina],
+    );
+    const voltarAoInicio = useCallback(() => setInicio(0), []);
+
     return {
         listaRef,
         itens,
@@ -42,8 +48,8 @@ export function usePaginacao<T>(lista: T[], ativo: boolean, { minimo = 1, inicia
             pagina,
             porPagina,
             total: lista.length,
-            onChange: (p: number) => setInicio((p - 1) * porPagina),
+            onChange: irParaPagina,
         },
-        voltarAoInicio: () => setInicio(0),
+        voltarAoInicio,
     };
 }
