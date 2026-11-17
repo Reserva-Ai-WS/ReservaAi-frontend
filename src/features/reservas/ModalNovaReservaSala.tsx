@@ -158,8 +158,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
             <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
                 <Info className="mt-0.5 size-5 shrink-0 text-[#0d1f33]" />
                 <p>
-                    Sua solicitação ficará como <b>Pendente</b> até ser aprovada.<br />
-                    Após isso, você será notificado se a reserva foi confirmada
+                    Notificaremos você por e-mail assim que a confirmação da sua reserva for concluída
                 </p>
             </div>
 

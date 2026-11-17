@@ -11,7 +11,6 @@ const dadosValidos: NovoUsuario = {
     registration: "12345",
     email: "maria@weg.net",
     role: "WEG",
-    password: "Senha@123",
 };
 
 // ---------------------------------------------------------------------------
@@ -62,13 +61,8 @@ describe("validar()", () => {
         expect(validar({ ...dadosValidos, email: "teste@empresa.com" }).email).toBeUndefined();
     });
 
-    it("exige senha provisória", () => {
-        const erros = validar({ ...dadosValidos, password: "" });
-        expect(erros.password).toBeDefined();
-    });
-
     it("pode retornar múltiplos erros ao mesmo tempo", () => {
-        const erros = validar({ name: "", registration: "", email: "", role: "", password: "" });
+        const erros = validar({ name: "", registration: "", email: "", role: ""});
         expect(Object.keys(erros).length).toBeGreaterThan(1);
     });
 });
@@ -96,14 +90,6 @@ describe("errosDoProblema()", () => {
             errors: [{ field: "email", message: "E-mail já cadastrado" }],
         };
         expect(errosDoProblema(problema).email).toBe("E-mail já cadastrado");
-    });
-
-    // CA-03 — campo 'passwordHash' do backend vira 'password' no frontend
-    it("mapeia 'passwordHash' do backend para o campo 'password'", () => {
-        const problema: ProblemDetails = {
-            errors: [{ field: "passwordHash", message: "Senha inválida" }],
-        };
-        expect(errosDoProblema(problema).password).toBe("Senha inválida");
     });
 
     it("ignora campos desconhecidos do backend", () => {

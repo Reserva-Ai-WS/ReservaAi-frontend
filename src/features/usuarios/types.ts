@@ -7,7 +7,6 @@ export interface Usuario {
     email: string;
     role: Role;
     createdAt: string;
-    ativo: boolean;
 }
 
 export interface NovoUsuario {
@@ -15,7 +14,6 @@ export interface NovoUsuario {
     registration: string;
     email: string;
     role: Role | "";
-    password: string;
 }
 
 export interface AtualizarUsuario {
@@ -23,5 +21,4 @@ export interface AtualizarUsuario {
     registration: string;
     email: string;
     role: Role;
-    ativo: boolean;
 }

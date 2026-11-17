@@ -195,7 +195,7 @@ describe("DELETE /api/reservas/[tipo]/[id]", () => {
         expect(mockApiFetch).not.toHaveBeenCalled();
     });
 
-    it("encaminha DELETE para /reserves/rooms/:id e retorna 204 quando bem sucedido", async () => {
+    it("encaminha PATCH para /reserves/rooms/:id e retorna 204 quando bem sucedido", async () => {
         mockApiFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
         const req = new Request("http://localhost/api/reservas/salas/res-sala-1", { method: "DELETE" });
@@ -206,11 +206,11 @@ describe("DELETE /api/reservas/[tipo]/[id]", () => {
         expect(res.status).toBe(204);
         expect(mockApiFetch).toHaveBeenCalledWith(
             "/reserves/rooms/res-sala-1",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
     });
 
-    it("encaminha DELETE para /reserves/devices/:id e retorna 204", async () => {
+    it("encaminha PATCH para /reserves/devices/:id e retorna 204", async () => {
         mockApiFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
         const req = new Request("http://localhost/api/reservas/notebooks/res-dev-2", { method: "DELETE" });
@@ -221,7 +221,7 @@ describe("DELETE /api/reservas/[tipo]/[id]", () => {
         expect(res.status).toBe(204);
         expect(mockApiFetch).toHaveBeenCalledWith(
             "/reserves/devices/res-dev-2",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
     });
 

@@ -8,7 +8,7 @@ import { cadastrarUsuario } from "./api";
 import type { NovoUsuario, Role } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar, type CampoUsuario, type ErrosUsuario } from "./utils";
 
-const VAZIO: NovoUsuario = { name: "", registration: "", email: "", role: "", password: "" };
+const VAZIO: NovoUsuario = { name: "", registration: "", email: "", role: ""};
 
 const campo = (erro?: string) =>
     `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
@@ -113,12 +113,6 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
             <Campo id="email" rotulo="E-mail" erro={erros.email} dica="Será usado para o login e para redefinição de senha">
                 <input {...props("email")} onChange={(e) => alterar("email", e.target.value)}
                        type="email" placeholder="nome@weg.net" autoComplete="off" className={campo(erros.email)} />
-            </Campo>
-
-            <Campo id="password" rotulo="Senha provisória" erro={erros.password}>
-                <input {...props("password")} onChange={(e) => alterar("password", e.target.value)}
-                       type="password" placeholder="Defina uma senha inicial" autoComplete="new-password"
-                       className={campo(erros.password)} />
             </Campo>
 
             <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">

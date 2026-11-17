@@ -9,6 +9,9 @@ export async function POST(request: Request) {
         body: await request.text()
     });
 
+    // 428: the password is the provisional one, the user must choose a new one (first access)
+    if (res.status === 428) return NextResponse.json({error: "Troca de senha obrigatória", trocaSenha: true}, {status: 428});
+
     if (!res.ok) return NextResponse.json({error: "Falha na autenticação"}, {status: res.status});
 
     const resposta = NextResponse.json({ ok: res.ok });
