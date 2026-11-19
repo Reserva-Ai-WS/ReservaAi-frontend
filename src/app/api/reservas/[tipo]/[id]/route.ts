@@ -4,7 +4,7 @@ import { problema, repassarOuVazio } from "@/server/http";
 
 const SEGMENTOS = new Set(Object.values(SEGMENTO_API));
 
-export async function DELETE(
+export async function PATCH(
     _request: Request,
     { params }: { params: Promise<{ tipo: string; id: string }> },
 ) {
@@ -12,7 +12,6 @@ export async function DELETE(
 
     if (!SEGMENTOS.has(tipo)) return problema(400, "Tipo de reserva inválido.");
 
-    // The backend cancels with PATCH (the reservation is kept with status CANCELLED)
     const recurso = tipo === "salas" ? "rooms" : "devices";
     return repassarOuVazio(await apiFetch(`/reserves/${recurso}/${encodeURIComponent(id)}`, { method: "PATCH" }));
 }

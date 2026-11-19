@@ -35,7 +35,7 @@ export async function solicitarReservaDispositivo(dados: NovaReservaDispositivoF
 
 export async function cancelarReserva({ id, tipo }: Pick<Reserva, "id" | "tipo">): Promise<void> {
     const res = await fetch(`/api/reservas/${SEGMENTO_API[tipo]}/${encodeURIComponent(id)}`, {
-        method: "DELETE",
+        method: "PATCH",
     });
     if (res.ok) return;
 

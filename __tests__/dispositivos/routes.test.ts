@@ -95,8 +95,8 @@ describe("API /api/dispositivos — Controle de Permissões", () => {
     it("retorna 403 se WEG tentar gerenciar TABLET", async () => {
         mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
 
-        const res = await DELETE(
-            makeRequest("DELETE", { deviceCategory: "TABLET", serialNumbers: ["TB-01"] })
+        const res = await PATCH(
+            makeRequest("PATCH", { deviceCategory: "TABLET", serialNumbers: ["TB-01"] })
         );
 
         expect(res.status).toBe(403);

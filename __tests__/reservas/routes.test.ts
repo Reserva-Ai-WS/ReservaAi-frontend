@@ -38,7 +38,7 @@ jest.mock("next/server", () => {
 
 import { POST as postSalas } from "@/app/api/reservas/salas/route";
 import { POST as postDispositivos } from "@/app/api/reservas/dispositivos/route";
-import { DELETE as deleteReserva } from "@/app/api/reservas/[tipo]/[id]/route";
+import { PATCH as deleteReserva } from "@/app/api/reservas/[tipo]/[id]/route";
 import { apiFetch } from "@/lib/api";
 
 const mockApiFetch = apiFetch as jest.Mock;

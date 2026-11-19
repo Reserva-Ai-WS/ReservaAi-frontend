@@ -22,6 +22,12 @@ interface ReservaDoBack {
     preApprovedBySenai?: boolean;
 }
 
+const ROTULO_CARGO: Record<string, string> = {
+    WEG: "WEG",
+    SENAI: "SENAI",
+    MANAGEMENT: "Gestão",
+};
+
 const ROTULO_DISPOSITIVO: Record<string, string> = {
     TABLET: "Tablet",
     NOTEBOOK: "Notebook",
@@ -38,7 +44,7 @@ function paraAprovacao(r: ReservaDoBack): ReservaAprovacao {
         inicio: r.startAt,
         fim: r.endAt,
         solicitanteNome: r.requesterName ?? "—",
-        solicitanteCargo: r.requesterRole ?? null,
+        solicitanteCargo: r.requesterRole ? (ROTULO_CARGO[r.requesterRole] ?? r.requesterRole) : null,
         finalidade: r.purpose,
         preAprovadaSenai: r.preApprovedBySenai ?? false,
     };

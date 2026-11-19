@@ -143,12 +143,8 @@ describe("AcaoReservaDialog — Renderização", () => {
     it("mostra a descrição da ação de cancelar sem campo de motivo", () => {
         renderDialog("CANCELAR");
 
-        expect(
-            screen.getByRole("heading", { name: "Cancelar reserva aprovada?" })
-        ).toBeInTheDocument();
-        expect(
-            screen.getByText("A reserva será cancelada e o período volta a ficar disponível.")
-        ).toBeInTheDocument();
+        expect(screen.getByRole("heading", { name: "Cancelar reserva" })).toBeInTheDocument();
+        expect(screen.getByText("O usuário não poderá usar a sala na data escolhida")).toBeInTheDocument();
         expect(screen.queryByLabelText(/motivo da recusa/i)).not.toBeInTheDocument();
     });
 });
@@ -241,7 +237,7 @@ describe("AcaoReservaDialog — Cancelar", () => {
         const user = userEvent.setup();
         const { onConcluida } = renderDialog("CANCELAR");
 
-        await user.click(screen.getByRole("button", { name: "Cancelar reserva" }));
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
 
         await waitFor(() => expect(onConcluida).toHaveBeenCalledTimes(1));
         expect(mockFetch).toHaveBeenCalledWith(

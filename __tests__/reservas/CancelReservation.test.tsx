@@ -98,43 +98,43 @@ beforeEach(() => {
 // 1. TESTES DA FUNÇÃO cancelarReserva()
 // ===========================================================================
 describe("cancelarReserva() — Chamada de API", () => {
-    it("chama DELETE /api/reservas/salas/:id para reservas de sala", async () => {
+    it("chama PATCH /api/reservas/salas/:id para reservas de sala", async () => {
         mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
 
         await expect(cancelarReserva({ id: "res-123", tipo: "SALA" })).resolves.toBeUndefined();
         expect(mockFetch).toHaveBeenCalledWith(
             "/api/reservas/salas/res-123",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
     });
 
-    it("chama DELETE /api/reservas/notebooks/:id para reservas de notebook", async () => {
+    it("chama PATCH /api/reservas/notebooks/:id para reservas de notebook", async () => {
         mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
 
         await cancelarReserva({ id: "res-456", tipo: "NOTEBOOK" });
         expect(mockFetch).toHaveBeenCalledWith(
             "/api/reservas/notebooks/res-456",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
     });
 
-    it("chama DELETE /api/reservas/tablets/:id para reservas de tablet", async () => {
+    it("chama PATCH /api/reservas/tablets/:id para reservas de tablet", async () => {
         mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
 
         await cancelarReserva({ id: "res-789", tipo: "TABLET" });
         expect(mockFetch).toHaveBeenCalledWith(
             "/api/reservas/tablets/res-789",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
     });
 
-    it("chama DELETE /api/reservas/headphones/:id para fones de ouvido", async () => {
+    it("chama PATCH /api/reservas/headphones/:id para fones de ouvido", async () => {
         mockFetch.mockResolvedValue(fakeResponse("", { status: 204 }));
 
         await cancelarReserva({ id: "res-999", tipo: "HEADPHONE" });
         expect(mockFetch).toHaveBeenCalledWith(
             "/api/reservas/headphones/res-999",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
     });
 
@@ -297,7 +297,7 @@ describe("CancelarReservaDialog — Renderização e Interações", () => {
 
         expect(mockFetch).toHaveBeenCalledWith(
             "/api/reservas/salas/sala-res-1",
-            expect.objectContaining({ method: "DELETE" })
+            expect.objectContaining({ method: "PATCH" })
         );
         expect(toast.success).toHaveBeenCalledWith("Reserva cancelada.");
         expect(onCancelada).toHaveBeenCalledTimes(1);
