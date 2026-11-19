@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Paginacao } from "@/components/Paginacao";
@@ -146,7 +147,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                         Nenhuma reserva encontrada com esses filtros.
                     </p>
                 ) : (
-                    <ul ref={listaRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+                    <ul ref={listaRef} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ${SCROLL}`}>
                         {itens.map((r) => {
                             const Icone = ICONE[r.tipo];
                             const sala = ehSala(r);

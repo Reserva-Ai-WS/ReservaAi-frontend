@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import { useEffect, useState, type FormEvent } from "react";
 import { CircleX, Info, Keyboard, ListChecks } from "lucide-react";
 import { toast } from "sonner";
@@ -308,7 +309,7 @@ export function RemoverDispositivosDialog({
         >
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[92vh] w-[calc(100%-24px)] max-w-[646px] gap-0 overflow-y-auto rounded-[34px] border-0 bg-white p-0 font-[family-name:var(--font-poppins)] text-[#151520] shadow-none outline-none ring-0 sm:max-w-[646px]"
+                className={`max-h-[92vh] w-[calc(100%-24px)] max-w-[646px] gap-0 overflow-y-auto rounded-[34px] border-0 bg-white p-0 font-[family-name:var(--font-poppins)] text-[#151520] shadow-none outline-none ring-0 sm:max-w-[646px] ${SCROLL}`}
                 onInteractOutside={(event) => {
                     if (saving) event.preventDefault();
                 }}

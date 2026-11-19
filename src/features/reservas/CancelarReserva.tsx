@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { toast } from "sonner";
 import { CircleX, DoorOpen, Headphones, Info, Laptop, Loader2, Tablet } from "lucide-react";
@@ -73,7 +74,7 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
 
     return (
         <Dialog open={!!reserva} onOpenChange={(aberto) => !aberto && closeDialog()}>
-            <DialogContent showCloseButton={false} className="bg-[#FFF] max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl sm:p-10">
+            <DialogContent showCloseButton={false} className={`bg-[#FFF] max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl sm:p-10 ${SCROLL}`}>
                 {reserva && Icon && (
                     <>
                         <button

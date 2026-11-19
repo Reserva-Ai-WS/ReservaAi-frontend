@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import {useEffect, useMemo, useState} from "react";
 import { useRouter } from "next/navigation";
 import { Search, UserPlus } from "lucide-react";
@@ -96,7 +97,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                 ) : filtrados.length === 0 ? (
                     <p className="px-4 py-12 text-center text-sm text-slate-600">Nenhum usuário encontrado para a busca.</p>
                 ) : (
-                    <ul ref={listaRef} className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4">
+                    <ul ref={listaRef} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ${SCROLL}`}>
                         {itens.map((u) => {
                             const user = u.email === logado.email;
                             return (

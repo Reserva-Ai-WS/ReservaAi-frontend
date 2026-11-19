@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
@@ -38,7 +39,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
             ) : (
                 <ul className={grade
                     ? "mt-4 grid gap-3 lg:grid-cols-2"
-                    : "mt-4 max-h-[34rem] space-y-3 overflow-y-auto pr-1"}>
+                    : `mt-4 max-h-[max(20rem,calc(100dvh-19rem))] space-y-3 overflow-y-auto pr-1 ${SCROLL}`}>
                     {children}
                 </ul>
             )}

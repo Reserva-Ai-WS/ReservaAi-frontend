@@ -33,6 +33,11 @@ export function LoginForm() {
             return;
         }
 
+        if (resultado === "bloqueado") {
+            toast.error("Muitas tentativas de acesso. Aguarde alguns minutos e tente novamente.");
+            return;
+        }
+
         if (resultado !== "ok") {
             toast.error("Não foi possível entrar! Email ou senha inválidos.");
             return;

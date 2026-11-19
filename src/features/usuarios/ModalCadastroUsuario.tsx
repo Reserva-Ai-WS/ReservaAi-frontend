@@ -1,4 +1,5 @@
 "use client";
+import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { ChevronDown, CircleX, Info } from "lucide-react";
@@ -148,7 +149,7 @@ export function ModalCadastroUsuario({ aberto, onFechar, onCadastrado }: {
         <Dialog open={aberto} onOpenChange={(a) => !a && onFechar()}>
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10"
+                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"
