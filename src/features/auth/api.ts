@@ -1,4 +1,4 @@
-export type ResultadoLogin = "ok" | "invalido" | "troca-senha";
+export type ResultadoLogin = "ok" | "invalido" | "troca-senha" | "bloqueado";
 
 export async function autenticar(credenciais: Record<string, FormDataEntryValue>): Promise<ResultadoLogin> {
     const res = await fetch("/api/auth/login", {
@@ -6,7 +6,8 @@ export async function autenticar(credenciais: Record<string, FormDataEntryValue>
         body: JSON.stringify(credenciais),
     });
     if (res.ok) return "ok";
-    return res.status === 428 ? "troca-senha" : "invalido";
+    if (res.status === 428) return "troca-senha";
+    return res.status === 429 ? "bloqueado" : "invalido";
 }
 
 export async function login(credenciais: Record<string, FormDataEntryValue>): Promise<boolean> {

@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import type { ReactNode } from "react";
 import { CircleX, Info } from "lucide-react";
 
@@ -32,7 +33,7 @@ export function DetalhesDialog({ reserva, onClose }: { reserva: Reserva | null; 
         <Dialog open={!!reserva} onOpenChange={(aberto) => !aberto && onClose()}>
             <DialogContent
                 showCloseButton={false}
-                className={`max-h-[90dvh] w-[calc(100%-24px)] max-w-[646px] gap-0 overflow-y-auto rounded-[34px] border-0 bg-white p-0 ${FONTE} text-[#171721] shadow-none outline-none ring-0 sm:max-w-[646px]`}
+                className={`max-h-[90dvh] w-[calc(100%-24px)] max-w-[646px] gap-0 overflow-y-auto ${SCROLL} rounded-[34px] border-0 bg-white p-0 ${FONTE} text-[#171721] shadow-none outline-none ring-0 sm:max-w-[646px]`}
             >
                 {reserva && Icon && (
                     <div className="relative px-6 pb-7 pt-9 sm:px-[50px] sm:pb-[50px] sm:pt-[38px]">

@@ -2,6 +2,13 @@ import { NextResponse } from "next/server";
 import * as process from "node:process";
 import { corpoInvalido, lerJson } from "@/server/http";
 
+// Address of the browser, forwarded to the backend so it can limit wrong attempts per address.
+export function cabecalhosDoCliente(request: Request): Record<string, string> {
+    const ip =
+        request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || request.headers.get("x-real-ip") || "";
+    return ip ? { "X-Forwarded-For": ip } : {};
+}
+
 // Forwards a public auth call to the backend and answers `{ error }` with the backend status on failure.
 export async function encaminharAuth(request: Request, caminho: string, campos: readonly string[]) {
     const dados = await lerJson<Record<string, unknown>>(request);
@@ -9,7 +16,7 @@ export async function encaminharAuth(request: Request, caminho: string, campos: 
 
     const res = await fetch(`${process.env.API_URL}${caminho}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...cabecalhosDoCliente(request) },
         body: JSON.stringify(Object.fromEntries(campos.map((c) => [c, dados[c]]))),
     });
 

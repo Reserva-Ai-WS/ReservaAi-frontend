@@ -1,3 +1,4 @@
+import { SCROLL } from "@/lib/scrollbar";
 import { ItemCard } from "./ItemCard";
 import { cn } from "@/lib/utils";
 import {BotaoPainelReserva} from "@/components/BotaoPainelReserva";
@@ -24,7 +25,7 @@ export function PainelReserva({ titulo, tipo, itens, gerenciarCatalogo = false, 
         <section className={cn("flex flex-col rounded-2xl border border-[#00004D]/50 p-5", className)}>
             <h2 className="shrink-0 border-b border-[#00004D]/50 pb-3 text-2xl font-bold text-[#00004D]">{titulo}</h2>
 
-            <div className="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg">
+            <div className={`mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto rounded-lg ${SCROLL}`}>
                 {itens.map((item) => (
                     <ItemCard
                         key={item.id}

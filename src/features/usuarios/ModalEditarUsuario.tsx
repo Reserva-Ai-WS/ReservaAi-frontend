@@ -1,5 +1,6 @@
 "use client";
 
+import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
 import { CircleX } from "lucide-react";
@@ -156,7 +157,7 @@ export function ModalEditarUsuario({ usuario, onClose, onAtualizado }: {
         <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
             <DialogContent
                 showCloseButton={false}
-                className="max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10"
+                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
             >
                 <DialogClose asChild>
                     <button type="button" aria-label="Fechar"
