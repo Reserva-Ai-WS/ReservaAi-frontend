@@ -2,11 +2,14 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
+import { CircleX, Info, Loader2 } from "lucide-react";
+import { SCROLL } from "@/lib/scrollbar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { ICON_BY_TYPE } from "@/features/reservas/CancelarReserva";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { executarAcaoReserva } from "./acao";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
-import { ROTULO_TIPO, formatarPeriodo } from "./utils";
+import { ROTULO_TIPO, descreverSolicitante, formatarPeriodo } from "./utils";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -62,6 +65,89 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
         } finally {
             setEnviando(false);
         }
+    }
+
+    if (acao === "CANCELAR") {
+        const Icone = ICON_BY_TYPE[r.tipo];
+        const recurso = r.tipo === "SALA" ? "a sala" : "o dispositivo";
+
+        return (
+            <>
+                <button
+                    type="button"
+                    onClick={onClose}
+                    disabled={enviando}
+                    aria-label="Fechar formulário"
+                    className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
+                >
+                    <CircleX className="h-[30px] w-[30px]" strokeWidth={2.4} />
+                </button>
+
+                <DialogHeader className="pr-8 text-left">
+                    <DialogTitle className="text-3xl leading-tight font-bold text-[#00064F] sm:text-4xl">
+                        Cancelar reserva
+                    </DialogTitle>
+                    <DialogDescription className="text-base text-[#1A1A1A]">
+                        Reserva de {r.solicitanteNome}
+                    </DialogDescription>
+                </DialogHeader>
+
+                <div className="rounded-2xl bg-[#F4F5F8] p-4 sm:px-9 sm:py-5">
+                    <div className="flex items-center gap-4">
+                        <span
+                            aria-hidden
+                            className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#00064F] text-white"
+                        >
+                            <Icone className="size-7" />
+                        </span>
+
+                        <div className="min-w-0">
+                            <p className="truncate text-lg font-semibold text-[#00064F] sm:text-xl">{r.recurso}</p>
+                            <p className="text-sm font-medium text-[#9A9CA6]">
+                                {formatarPeriodo(r.inicio, r.fim)}
+                                {r.quantidade !== null && ` . ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
+                            </p>
+                        </div>
+                    </div>
+
+                    <p className="mt-3 text-sm font-medium text-[#9A9CA6]">
+                        {descreverSolicitante(r)}
+                    </p>
+                </div>
+
+                <div className="flex items-center gap-3 rounded-2xl bg-[#E8ECF7] px-5 py-4 text-sm text-[#0B1F33]">
+                    <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
+                    <p>O usuário não poderá usar {recurso} na data escolhida</p>
+                </div>
+
+                {erro && (
+                    <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
+                        {erro}
+                    </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-3 sm:gap-5">
+                    <button
+                        type="button"
+                        onClick={onClose}
+                        disabled={enviando}
+                        className="h-12 cursor-pointer rounded-xl border border-[#00064F] bg-white text-base font-semibold text-[#00064F] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        Cancelar
+                    </button>
+                    <button
+                        type="button"
+                        onClick={confirmar}
+                        disabled={enviando}
+                        aria-busy={enviando}
+                        className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#003078] text-base font-semibold text-white hover:bg-[#00307A]/90 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {enviando && <Loader2 aria-hidden className="size-4 animate-spin" />}
+                        {enviando ? "Salvando..." : "Salvar alterações"}
+                    </button>
+                </div>
+            </>
+        );
     }
 
     return (
@@ -120,7 +206,12 @@ export function AcaoReservaDialog({ alvo, onClose, onConcluida }: {
 }) {
     return (
         <Dialog open={!!alvo} onOpenChange={(aberto) => !aberto && onClose()}>
-            <DialogContent className="space-y-1 bg-white text-[#151520] ring-1 ring-black/10 sm:max-w-md">
+            <DialogContent
+                showCloseButton={alvo?.acao !== "CANCELAR"}
+                className={alvo?.acao === "CANCELAR"
+                    ? `max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl bg-[#FFF] p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`
+                    : "space-y-1 bg-white text-[#151520] ring-1 ring-black/10 sm:max-w-md"}
+            >
                 {alvo && (
                     <Conteudo key={`${alvo.reserva.id}-${alvo.acao}`} alvo={alvo} onClose={onClose} onConcluida={onConcluida} />
                 )}

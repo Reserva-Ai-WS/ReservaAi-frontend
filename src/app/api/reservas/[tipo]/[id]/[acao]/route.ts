@@ -18,6 +18,13 @@ export async function PATCH(
         return problema(400, "Requisição inválida", "Tipo de reserva ou ação inválidos.");
     }
 
+    if (acao === CAMINHO_ACAO.CANCELAR) {
+        if (tipo !== SEGMENTO_API.SALA) {
+            return problema(501, "Não disponível", "O cancelamento de reservas de dispositivos ainda não está disponível.");
+        }
+        return repassarOuVazio(await apiFetch(`/reserves/rooms/${encodeURIComponent(id)}/approved`, { method: "PATCH" }));
+    }
+
     const corpo = (await lerJson<unknown>(request)) ?? {};
 
     const res = await apiFetch(`/reservas/${tipo}/${encodeURIComponent(id)}/${acao}`, {
