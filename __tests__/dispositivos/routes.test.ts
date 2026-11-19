@@ -233,8 +233,8 @@ describe("API /api/dispositivos — Operações de Sucesso e Encaminhamento ao B
         mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
         mockApiFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
-        const res = await PATCH(
-            makeRequest("PATCH", {
+        const res = await DELETE(
+            makeRequest("DELETE", {
                 deviceCategory: "NOTEBOOK",
                 serialNumbers: ["NB-500"],
             })

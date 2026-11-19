@@ -158,7 +158,6 @@ describe("PATCH /api/reservas/[tipo]/[id]/[acao] — Validação", () => {
         ["salas", "cancelar"],
         ["tablets", "aprovar"],
         ["notebooks", "recusar"],
-        ["headphones", "cancelar"],
     ])("aceita o segmento %p com a ação %p", async (tipo, acao) => {
         mockApiFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
@@ -219,12 +218,30 @@ describe("PATCH /api/reservas/[tipo]/[id]/[acao] — Encaminhamento", () => {
     it("envia {} quando não há corpo", async () => {
         mockApiFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
+        await PATCH(makeRequest(), params("salas", "res-1", "aprovar"));
+
+        expect(mockApiFetch).toHaveBeenCalledWith(
+            "/reservas/salas/res-1/aprovar",
+            expect.objectContaining({ body: "{}" })
+        );
+    });
+
+    it("cancela a reserva de sala aprovada em /reserves/rooms/:id/approved", async () => {
+        mockApiFetch.mockResolvedValue(new Response(null, { status: 200 }));
+
         await PATCH(makeRequest(), params("salas", "res-1", "cancelar"));
 
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/reservas/salas/res-1/cancelar",
-            expect.objectContaining({ body: "{}" })
+            "/reserves/rooms/res-1/approved",
+            expect.objectContaining({ method: "PATCH" })
         );
+    });
+
+    it("retorna 501 ao cancelar reserva de dispositivo, que o backend ainda não suporta", async () => {
+        const res = await PATCH(makeRequest(), params("headphones", "res-1", "cancelar"));
+
+        expect(res.status).toBe(501);
+        expect(mockApiFetch).not.toHaveBeenCalled();
     });
 
     it("repassa status, corpo e Content-Type de erro do backend", async () => {
