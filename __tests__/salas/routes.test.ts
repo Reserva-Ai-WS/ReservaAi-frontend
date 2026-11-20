@@ -301,7 +301,7 @@ describe("PATCH /api/salas/[id]", () => {
         }
     );
 
-    it("encaminha available para /rooms/:id e retorna 204", async () => {
+    it("encaminha availability para /rooms/:id/availability e retorna 204", async () => {
         mockApiFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
         const res = await patchSala(
@@ -311,11 +311,11 @@ describe("PATCH /api/salas/[id]", () => {
 
         expect(res.status).toBe(204);
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/rooms/101",
+            "/rooms/101/availability",
             expect.objectContaining({
                 method: "PATCH",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ available: false }),
+                body: JSON.stringify({ availability: "UNAVAILABLE" }),
             })
         );
     });
@@ -329,7 +329,7 @@ describe("PATCH /api/salas/[id]", () => {
         );
 
         expect(mockApiFetch).toHaveBeenCalledWith(
-            "/rooms/sala%201",
+            "/rooms/sala%201/availability",
             expect.objectContaining({ method: "PATCH" })
         );
     });
