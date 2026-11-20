@@ -16,10 +16,10 @@ export async function PATCH(request: Request, { params }: Contexto) {
     }
 
     const { id } = await params;
-    const res = await apiFetch(rotaDaSala(id), {
+    const res = await apiFetch(`${rotaDaSala(id)}/availability`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ available: dados.disponivel }),
+        body: JSON.stringify({ availability: dados.disponivel ? "AVAILABLE" : "UNAVAILABLE" }),
     });
 
     return repassarOuVazio(res);
