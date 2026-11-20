@@ -4,6 +4,8 @@ Interface web do **Reserva Aí**, sistema de reserva de **salas** e **dispositiv
 
 O back-end está em outro repositório: **ReservaAi-core**. O front-end **precisa dele rodando** para funcionar.
 
+O jeito mais fácil de rodar tudo (banco, back-end e front-end) é com Docker, como mostra a seção abaixo. O passo a passo com Node só é necessário para quem vai desenvolver o front.
+
 ## Tecnologias
 
 - Next.js 16 (App Router) e React 19
@@ -19,16 +21,37 @@ O navegador nunca fala direto com o back-end. As chamadas passam por rotas do pr
 Navegador → /api/* (rotas do Next.js) → API Spring Boot
 ```
 
-## Pré-requisitos
+## Rodando com Docker (recomendado)
+
+Sobe o PostgreSQL, o back-end e o front-end de uma vez. Só precisa do **Docker Desktop** aberto, com o aviso "Engine running".
+
+```bash
+mkdir reservaai
+cd reservaai
+curl.exe -O https://raw.githubusercontent.com/Reserva-Ai-WS/ReservaAi-core/develop/compose.yaml
+docker compose up -d
+```
+
+No Linux ou macOS, troque `curl.exe` por `curl`. Aguarde uns 30 segundos e abra **http://localhost:3000**.
+
+A imagem deste front-end é publicada automaticamente no Docker Hub (`viniciuszick08/reservaai-frontend`) a cada push na `develop`. O `compose.yaml` e os comandos úteis estão no README do **ReservaAi-core**.
+
+## Rodando para desenvolvimento (Node)
+
+### Pré-requisitos
 
 - **Node.js 20.9 ou superior** (recomendado a versão LTS atual). Confira com `node -v`.
 - **npm** (já vem com o Node)
 - **Git**
-- O **back-end rodando** (veja o README do ReservaAi-core)
+- O **back-end rodando**. O mais simples é subir só o banco e a API com o `compose.yaml` do ReservaAi-core:
 
-## Passo a passo
+  ```bash
+  docker compose up -d db backend
+  ```
 
-1. Clone o repositório e entre na pasta:
+### Passo a passo
+
+1. Clone o repositório:
 
    ```bash
    git clone https://github.com/Reserva-Ai-WS/ReservaAi-frontend.git
@@ -49,12 +72,10 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
 4. Crie o arquivo `.env.local` na raiz do projeto com o endereço do back-end:
 
    ```
-   API_URL=http://localhost:8082/api/v1
+   API_URL=http://localhost:8081/api/v1
    ```
 
-   - Use a porta **8082** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
-   - Use a porta **8081** se estiver rodando o perfil padrão (produção).
-   - O endereço deve terminar em `/api/v1`, sem barra no final.
+   O endereço deve terminar em `/api/v1`, sem barra no final.
 
 5. Inicie o servidor de desenvolvimento:
 
@@ -62,11 +83,11 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
    npm run dev
    ```
 
-6. Abra **http://localhost:3000** (Nota: A porta 3000 é o padrão, mas pode variar. Para confirmar a URL exata, verifique a rota disponibilizada no terminal onde o comando de inicialização foi executado) no navegador. Você será levado à tela de login.
+6. Abra **http://localhost:3000** no navegador. Se a porta 3000 estiver ocupada, o terminal mostra a URL certa. Você será levado à tela de login.
 
 ## Primeiro acesso
 
-Se o back-end foi iniciado com o perfil `local` (README do back-end), entre com um destes usuários, todos com a senha `Senha@123`:
+Com o Docker (perfil `local` do back-end), estes usuários já são criados automaticamente, todos com a senha `Senha@123`:
 
 | Perfil | E-mail |
 |---|---|
@@ -96,12 +117,13 @@ Sugestão para ver tudo funcionando: entre como **WEG**, cadastre uma sala, soli
 | `npm test` | Roda os testes |
 | `npm run test:watch` | Testes em modo observação |
 | `npm run lint` | Verifica o código com o ESLint |
+| `docker build -t reservaai-frontend .` | Gera a imagem Docker localmente |
 
 ## Variáveis de ambiente
 
 | Variável | Obrigatória | Descrição |
 |---|---|---|
-| `API_URL` | Sim | URL base da API do back-end, incluindo `/api/v1` |
+| `API_URL` | Sim | URL base da API do back-end, incluindo `/api/v1`. No Docker é `http://backend:8081/api/v1` (já definida no `compose.yaml`) |
 
 O arquivo `.env.local` não vai para o Git. Depois de alterá-lo, reinicie o `npm run dev`.
 
@@ -124,6 +146,8 @@ Padrão de camadas: o componente chama a função do `api.ts` da sua feature, qu
 
 ## Problemas comuns
 
-- **Login falha ou aparece "Não foi possível conectar ao servidor":** confira se o back-end está rodando e se `API_URL` aponta para a porta certa (8082 ou 8081), terminando em `/api/v1`.
+- **`error during connect` / `docker_engine` ao rodar o Docker:** o Docker Desktop não está aberto. Abra e espere o "Engine running".
+- **Login falha logo depois do `docker compose up`:** a API leva uns 30 segundos para subir. Acompanhe com `docker compose logs -f backend`.
+- **Login falha ou aparece "Não foi possível conectar ao servidor" (modo Node):** confira se o back-end está rodando e se `API_URL` aponta para `http://localhost:8081/api/v1`.
 - **Mudei o `.env.local` e nada mudou:** pare e rode `npm run dev` de novo.
 - **Porta 3000 ocupada:** rode `npm run dev -- -p 3001`.
