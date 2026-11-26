@@ -2,9 +2,7 @@
 
 import { SCROLL } from "@/lib/scrollbar";
 import type { ReactNode } from "react";
-import { Info } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { ICON_BY_TYPE } from "./CancelarReserva";
@@ -12,6 +10,8 @@ import { StatusBadge } from "./StatusBadge";
 import type { Reserva } from "./types";
 import { ehSala, formatarDataHora, rotuloTipo } from "./utils";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Aviso } from "@/components/base/Aviso";
+import { Botao } from "@/components/base/Botao";
 
 const FONTE = "font-[family-name:var(--font-poppins)]";
 
@@ -81,21 +81,12 @@ export function DetalhesDialog({ reserva, onClose }: { reserva: Reserva | null; 
                         </dl>
 
                         {reserva.status === "RECUSADA" && (
-                            <div className="mt-[18px] flex min-h-[59px] items-center gap-3 rounded-[15px] bg-red-50 px-[17px] py-[12px] text-red-800">
-                                <Info className="mt-[1px] h-[20px] w-[20px] shrink-0" />
-                                <p className={`${FONTE} text-[14px] leading-[18px]`}>
-                                    <b>Motivo da recusa:</b> {reserva.motivoRecusa ?? "Não informado"}
-                                </p>
-                            </div>
+                            <Aviso variante="erro" className="mt-[18px]">
+                                <p><b>Motivo da recusa:</b> {reserva.motivoRecusa ?? "Não informado"}</p>
+                            </Aviso>
                         )}
 
-                        <Button
-                            type="button"
-                            onClick={onClose}
-                            className={`mt-6 h-[55px] w-full rounded-[13px] bg-[#073780] ${FONTE} text-[17px] font-semibold cursor-pointer text-white shadow-none hover:bg-[#052b66]`}
-                        >
-                            Fechar
-                        </Button>
+                        <Botao tamanho="grande" onClick={onClose} className="mt-6 w-full">Fechar</Botao>
                     </div>
                 )}
             </DialogContent>

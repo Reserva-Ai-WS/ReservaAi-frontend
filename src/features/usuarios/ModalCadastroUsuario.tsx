@@ -2,13 +2,16 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ChevronDown, Info } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cadastrarUsuario } from "./api";
 import type { NovoUsuario, Role } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar, type CampoUsuario, type ErrosUsuario } from "./utils";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 const VAZIO: NovoUsuario = { name: "", registration: "", email: "", role: ""};
 
@@ -117,27 +120,25 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                        type="email" placeholder="nome@weg.net" autoComplete="off" className={campo(erros.email)} />
             </Campo>
 
-            <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
-                <Info className="mt-0.5 size-5 shrink-0 text-[#0d1f33]" />
-                <p>
-                    O usuário terá acesso ao sistema conforme o <b>perfil</b> escolhido.<br />
-                    Todos os campos são obrigatórios
-                </p>
-            </div>
+            <Aviso>
+                O usuário terá acesso ao sistema conforme o <b>perfil</b> escolhido.<br />
+                Todos os campos são obrigatórios
+            </Aviso>
 
             {erroGeral && (
-                <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{erroGeral}</p>
+                <MensagemErro>{erroGeral}</MensagemErro>
             )}
 
             <div className="grid grid-cols-2 gap-4">
-                <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
-                    Cancelar
-                </button>
-                <button type="submit" disabled={enviando || !valores.role}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
-                    {enviando ? "Salvando..." : "Salvar alterações"}
-                </button>
+                <Botao variante="secundario" disabled={enviando} onClick={onCancelar}>Cancelar</Botao>
+                <Botao
+                    type="submit"
+                    disabled={!valores.role}
+                    carregando={enviando}
+                    textoCarregando="Salvando..."
+                >
+                    Salvar alterações
+                </Botao>
             </div>
         </form>
     );

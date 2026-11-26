@@ -7,8 +7,9 @@ import {
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { Headphones, Info, Laptop, Tablet, Users, type LucideIcon } from "lucide-react";
+import { Headphones, Laptop, Tablet, Users, type LucideIcon } from "lucide-react";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Aviso } from "@/components/base/Aviso";
 
 export type TipoReserva = "SALA" | "TABLET" | "NOTEBOOK" | "HEADPHONE";
 
@@ -65,10 +66,11 @@ export function ModalReservasDia({ aberto, onFechar, dia, reservas }: {
                     </ul>
                 )}
 
-                <div className="mt-6 flex items-center gap-3 rounded-xl bg-[#e8edfb] px-4 py-3 text-sm text-[#151520]">
-                    <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
-                    <p>Não será possível fazer novas reservas neste dia para itens desta lista que já atingiram a quantidade máxima.</p>
-                </div>
+                <Aviso
+                    className="mt-6"
+                >
+                    Não será possível fazer novas reservas neste dia para itens desta lista que já atingiram a quantidade máxima.
+                </Aviso>
             </DialogContent>
         </Dialog>
     );

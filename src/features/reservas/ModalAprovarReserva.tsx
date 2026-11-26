@@ -4,10 +4,13 @@ import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { DoorOpen, Info } from "lucide-react";
+import { DoorOpen } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 /* ------------------------------------------------------------------ */
 /* Types — map your own reservation type into this shape               */
@@ -126,36 +129,22 @@ export function ModalAprovarReserva({ reserva, stage, onClose }: Props) {
                         </div>
 
                         {/* Notice */}
-                        <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
-                            <Info className="mt-0.5 size-5 shrink-0 fill-[#102e45] text-[#e8eef9]" />
-                            <p>O usuário poderá usar a sala na data escolhida</p>
-                        </div>
+                        <Aviso>O usuário poderá usar a sala na data escolhida</Aviso>
 
                         {error && (
-                            <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">
-                                {error}
-                            </p>
+                            <MensagemErro>{error}</MensagemErro>
                         )}
 
                         {/* Actions */}
                         <div className="grid grid-cols-2 gap-4">
-                            <button
-                                type="button"
-                                onClick={() => handleOpenChange(false)}
+                            <Botao
+                                variante="secundario"
                                 disabled={loading}
-                                className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60"
+                                onClick={() => handleOpenChange(false)}
                             >
                                 Cancelar
-                            </button>
-                            <button
-                                type="button"
-                                onClick={confirm}
-                                disabled={loading}
-                                aria-busy={loading}
-                                className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60"
-                            >
-                                {loading ? "Aprovando..." : "Aprovar"}
-                            </button>
+                            </Botao>
+                            <Botao onClick={confirm} carregando={loading} textoCarregando="Aprovando...">Aprovar</Botao>
                         </div>
                     </div>
                 )}

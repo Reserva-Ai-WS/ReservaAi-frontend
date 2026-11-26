@@ -5,8 +5,10 @@ import { removeUser } from "./api";
 import type { Role, Usuario } from "./types";
 import { ROTULO_ROLE } from "./utils";
 
-import { Info } from "lucide-react";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 export { removeUser };
 
@@ -76,9 +78,6 @@ export default function ModalRemoverUsuario({
         }
     };
 
-    const focusRing =
-        "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1a5fd0]";
-
     return (
         <dialog
             ref={dialogRef}
@@ -114,47 +113,25 @@ export default function ModalRemoverUsuario({
                         </div>
                     </div>
 
-                    <div id="mru-notice" className="flex items-start gap-3 rounded-xl bg-[#e8ecf8] px-[1.1rem] py-4 text-sm">
-                        <Info className="mt-[1px] h-[17px] w-[17px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
+                    <Aviso id="mru-notice">
                         <div className="flex flex-col gap-1">
                             <p>O usuário perde o acesso ao sistema.</p>
                             <p>Todas as reservas deste usuário também serão removidas.</p>
                         </div>
-                    </div>
+                    </Aviso>
 
-                    {isSelf && <ErrorMessage>Você não pode remover a sua própria conta.</ErrorMessage>}
-                    {!isAdmin && <ErrorMessage>Somente administradores podem remover usuários.</ErrorMessage>}
-                    {error && <ErrorMessage>{error}</ErrorMessage>}
+                    {isSelf && <MensagemErro>Você não pode remover a sua própria conta.</MensagemErro>}
+                    {!isAdmin && <MensagemErro>Somente administradores podem remover usuários.</MensagemErro>}
+                    {error && <MensagemErro>{error}</MensagemErro>}
 
                     <footer className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            disabled={loading}
-                            className={`min-h-[3.2rem] cursor-pointer rounded-[10px] border border-[#00307a] bg-white px-4 text-[1.1rem] font-semibold text-[#0a0a5c] hover:bg-[#f5f6f8] disabled:cursor-not-allowed disabled:opacity-55 ${focusRing}`}
-                        >
-                            Cancelar
-                        </button>
-                        <button
-                            type="button"
-                            onClick={confirm}
-                            disabled={blocked || loading}
-                            aria-busy={loading}
-                            className={`order-first min-h-[3.2rem] cursor-pointer rounded-[10px] border border-[#00307a] bg-[#00307a] px-4 text-[1.1rem] font-semibold text-white hover:bg-[#00255e] disabled:cursor-not-allowed disabled:opacity-55 sm:order-none ${focusRing}`}
-                        >
-                            {loading ? "Removendo…" : "Remover"}
-                        </button>
+                        <Botao variante="secundario" disabled={loading} onClick={onClose}>Cancelar</Botao>
+                        <Botao onClick={confirm} disabled={blocked} carregando={loading} textoCarregando="Removendo…" className="order-first sm:order-none">
+                            Remover
+                        </Botao>
                     </footer>
                 </div>
             )}
         </dialog>
-    );
-}
-
-function ErrorMessage({ children }: { children: React.ReactNode }) {
-    return (
-        <p role="alert" className="rounded-xl bg-[#fdecea] px-4 py-3 text-sm leading-snug text-[#b3261e]">
-            {children}
-        </p>
     );
 }

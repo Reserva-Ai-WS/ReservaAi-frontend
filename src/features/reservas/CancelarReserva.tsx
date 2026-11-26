@@ -3,9 +3,8 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { toast } from "sonner";
-import { DoorOpen, Headphones, Info, Laptop, Loader2, Tablet } from "lucide-react";
+import { DoorOpen, Headphones, Laptop, Tablet } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
 import {
     Dialog,
     DialogContent,
@@ -20,6 +19,9 @@ import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cancelarReserva } from "./api";
 import { formatarDataHora } from "./utils";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 export { cancelarReserva };
 
@@ -111,41 +113,30 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
                             )}
                         </div>
 
-                        <div className="flex items-center gap-3 rounded-2xl bg-[#E8ECF7] px-5 py-4 text-sm text-[#0B1F33]">
-                            <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
-                            <p>{reserva.tipo === "SALA" ? AVISO_SALA : AVISO_DISPOSITIVO}</p>
-                        </div>
+                        <Aviso>{reserva.tipo === "SALA" ? AVISO_SALA : AVISO_DISPOSITIVO}</Aviso>
 
                         {errorMessage && (
-                            <div
-                                role="alert"
-                                className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800"
-                            >
-                                {errorMessage}
-                            </div>
+                            <MensagemErro>{errorMessage}</MensagemErro>
                         )}
 
                         <DialogFooter className="gap-3 sm:gap-5">
-                            <Button
-                                type="button"
-                                variant="outline"
-                                className="h-12 flex-1 rounded-xl border-[#00064F] cursor-pointer  text-base font-semibold text-[#00064F]"
-                                onClick={closeDialog}
+                            <Botao
+                                variante="secundario"
                                 disabled={saving}
+                                onClick={closeDialog}
+                                className="flex-1"
                             >
                                 Voltar
-                            </Button>
+                            </Botao>
 
-                            <Button
-                                type="button"
-                                className="h-12 flex-1 rounded-xl bg-[#003078] cursor-pointer  text-base font-semibold text-white hover:bg-[#00307A]/90"
+                            <Botao
                                 onClick={confirmar}
-                                disabled={saving}
-                                aria-busy={saving}
+                                carregando={saving}
+                                textoCarregando="Cancelando..."
+                                className="flex-1"
                             >
-                                {saving && <Loader2 aria-hidden className="animate-spin" />}
-                                {saving ? "Cancelando..." : "Cancelar reserva"}
-                            </Button>
+                                Cancelar reserva
+                            </Botao>
                         </DialogFooter>
                     </>
                 )}

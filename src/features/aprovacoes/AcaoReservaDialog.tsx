@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { Info, Loader2 } from "lucide-react";
 import { SCROLL } from "@/lib/scrollbar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ICON_BY_TYPE } from "@/features/reservas/CancelarReserva";
@@ -11,6 +10,9 @@ import { executarAcaoReserva } from "./acao";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, formatarPeriodo } from "./utils";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao, type VarianteBotao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -19,25 +21,25 @@ export interface AlvoAcao {
 
 const CONFIG: Record<AcaoReserva, {
     titulo: string; descricao: (r: ReservaAprovacao) => string;
-    confirmar: string; enviando: string; sucesso: string; classe: string;
+    confirmar: string; enviando: string; sucesso: string; variante: VarianteBotao;
 }> = {
     APROVAR: {
         titulo: "Aprovar reserva?",
         descricao: (r) => `A reserva será confirmada para ${r.solicitanteNome} e o período ficará bloqueado para novos agendamentos.`,
         confirmar: "Aprovar", enviando: "Aprovando...", sucesso: "Reserva aprovada.",
-        classe: "bg-[#0b3a78] hover:bg-[#09305f]",
+        variante: "primario",
     },
     RECUSAR: {
         titulo: "Recusar reserva?",
         descricao: (r) => `${r.solicitanteNome} será informado(a) da recusa e o período continuará livre.`,
         confirmar: "Recusar", enviando: "Recusando...", sucesso: "Reserva recusada.",
-        classe: "bg-red-600 hover:bg-red-700",
+        variante: "perigo",
     },
     CANCELAR: {
         titulo: "Cancelar reserva aprovada?",
         descricao: () => "A reserva será cancelada e o período volta a ficar disponível.",
         confirmar: "Cancelar reserva", enviando: "Cancelando...", sucesso: "Reserva cancelada.",
-        classe: "bg-red-600 hover:bg-red-700",
+        variante: "perigo",
     },
 };
 
@@ -108,36 +110,21 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
                     </p>
                 </div>
 
-                <div className="flex items-center gap-3 rounded-2xl bg-[#E8ECF7] px-5 py-4 text-sm text-[#0B1F33]">
-                    <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
-                    <p>O usuário não poderá usar {recurso} na data escolhida</p>
-                </div>
+                <Aviso>O usuário não poderá usar {recurso} na data escolhida</Aviso>
 
                 {erro && (
-                    <div role="alert" className="rounded-2xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-800">
-                        {erro}
-                    </div>
+                    <MensagemErro>{erro}</MensagemErro>
                 )}
 
                 <div className="grid grid-cols-2 gap-3 sm:gap-5">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        disabled={enviando}
-                        className="h-12 cursor-pointer rounded-xl border border-[#00064F] bg-white text-base font-semibold text-[#00064F] hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
-                    >
-                        Cancelar
-                    </button>
-                    <button
-                        type="button"
+                    <Botao variante="secundario" disabled={enviando} onClick={onClose}>Cancelar</Botao>
+                    <Botao
                         onClick={confirmar}
-                        disabled={enviando}
-                        aria-busy={enviando}
-                        className="flex h-12 cursor-pointer items-center justify-center gap-2 rounded-xl bg-[#003078] text-base font-semibold text-white hover:bg-[#00307A]/90 disabled:cursor-not-allowed disabled:opacity-60"
+                        carregando={enviando}
+                        textoCarregando="Salvando..."
                     >
-                        {enviando && <Loader2 aria-hidden className="size-4 animate-spin" />}
-                        {enviando ? "Salvando..." : "Salvar alterações"}
-                    </button>
+                        Salvar alterações
+                    </Botao>
                 </div>
             </>
         );
@@ -180,17 +167,13 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
                 </div>
             )}
 
-            {erro && <p role="alert" className="rounded-xl bg-red-50 p-3 text-sm text-red-800">{erro}</p>}
+            {erro && <MensagemErro>{erro}</MensagemErro>}
 
             <div className="grid grid-cols-2 gap-3">
-                <button type="button" onClick={onClose} disabled={enviando}
-                        className="h-11 cursor-pointer disabled:cursor-not-allowed rounded-xl border border-[#2a2275] bg-white text-sm font-semibold text-[#00004D] hover:bg-slate-50 disabled:opacity-60">
-                    Voltar
-                </button>
-                <button type="button" onClick={confirmar} disabled={enviando}
-                        className={`h-11 cursor-pointer disabled:cursor-not-allowed rounded-xl text-sm font-semibold text-white disabled:opacity-60 ${cfg.classe}`}>
-                    {enviando ? cfg.enviando : cfg.confirmar}
-                </button>
+                <Botao variante="secundario" disabled={enviando} onClick={onClose} className="h-11">Voltar</Botao>
+                <Botao variante={cfg.variante} onClick={confirmar} carregando={enviando} textoCarregando={cfg.enviando} className="h-11">
+                    {cfg.confirmar}
+                </Botao>
             </div>
         </>
     );

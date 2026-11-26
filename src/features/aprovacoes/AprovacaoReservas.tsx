@@ -10,12 +10,11 @@ import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
+import { Botao } from "@/components/base/Botao";
+import { Selo } from "@/components/base/Selo";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 const ICONE: Record<TipoReserva, LucideIcon> = { SALA: DoorOpen, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
-
-const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
-const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
-const PRIMARIO = `${BOTAO} bg-[#0b3a78] text-white hover:bg-[#09305f]`;
 
 function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
@@ -30,7 +29,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
             </h2>
 
             {erro ? (
-                <p role="alert" className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{erro}</p>
+                <MensagemErro className="mt-4">{erro}</MensagemErro>
             ) : total === 0 ? (
                 <div className="mt-4 flex flex-col items-center gap-2 py-12 text-center">
                     <CircleCheck className="size-10 text-slate-400" />
@@ -68,13 +67,9 @@ function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex h-6 items-center rounded-md bg-blue-100 px-2 text-[11px] font-semibold text-blue-700">
-                        {ROTULO_TIPO[r.tipo]}
-                    </span>
+                    <Selo cor="azul" formato="etiquetaPequena">{ROTULO_TIPO[r.tipo]}</Selo>
                     {r.preAprovadaSenai && (
-                        <span className="inline-flex h-6 items-center rounded-md bg-[#e1e7f5] px-2 text-[11px] font-semibold text-[#0b0b5e]">
-                            Pré-Aprovado pelo SENAI
-                        </span>
+                        <Selo cor="marinho" formato="etiquetaPequena">Pré-Aprovado pelo SENAI</Selo>
                     )}
                 </div>
                 <div className="flex gap-2">{acoes}</div>
@@ -127,8 +122,8 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
 
     const acoesPendente = (r: ReservaAprovacao) => (
         <>
-            <button type="button" className={SECUNDARIO} onClick={() => abrirRecusar(r)}>Recusar</button>
-            <button type="button" className={PRIMARIO} onClick={() => abrirAprovar(r)}>Aprovar</button>
+            <Botao variante="secundario" tamanho="pequeno" onClick={() => abrirRecusar(r)}>Recusar</Botao>
+            <Botao tamanho="pequeno" onClick={() => abrirAprovar(r)}>Aprovar</Botao>
         </>
     );
 
@@ -154,7 +149,13 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
                     >
                         {aprov.map((r) => (
                             <Cartao key={r.id} r={r} acoes={
-                                <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "CANCELAR")}>Cancelar Reserva</button>
+                                <Botao
+                                    variante="secundario"
+                                    tamanho="pequeno"
+                                    onClick={() => abrir(r, "CANCELAR")}
+                                >
+                                    Cancelar Reserva
+                                </Botao>
                             } />
                         ))}
                     </Coluna>

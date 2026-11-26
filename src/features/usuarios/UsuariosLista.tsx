@@ -12,6 +12,10 @@ import { ModalEditarUsuario } from "./ModalEditarUsuario";
 import { Paginacao } from "@/components/Paginacao";
 import { Input } from "@/components/ui/input";
 import { usePaginacao } from "@/hooks/usePaginacao";
+import { Botao } from "@/components/base/Botao";
+import { BotaoLink } from "@/components/base/BotaoLink";
+import { Selo } from "@/components/base/Selo";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 const GRID = "md:grid md:grid-cols-[2fr_1fr_2fr_1.3fr_6rem] md:items-center md:gap-4";
 
@@ -74,10 +78,12 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                             className="h-10 w-72 pl-9"
                         />
                     </div>
-                    <button type="button" onClick={() => setCadastrando(true)}
-                            className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[#0b3a78] px-4 text-sm font-semibold text-white hover:bg-[#09305f]">
+                    <Botao
+                        tamanho="compacto"
+                        onClick={() => setCadastrando(true)}
+                    >
                         <UserPlus className="size-4" /> Cadastrar usuário
-                    </button>
+                    </Botao>
                 </div>
             </div>
 
@@ -91,7 +97,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                 </div>
 
                 {erro ? (
-                    <p role="alert" className="m-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{erro}</p>
+                    <MensagemErro className="m-4">{erro}</MensagemErro>
                 ) : usuarios.length === 0 ? (
                     <p className="px-4 py-12 text-center text-sm text-slate-600">Nenhum usuário cadastrado.</p>
                 ) : filtrados.length === 0 ? (
@@ -105,26 +111,29 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                                     <span className="block font-semibold">{u.name}</span>
                                     <span className="block text-slate-700">{u.registration}</span>
                                     <span className="block break-all text-slate-700">{u.email}</span>
-                                    <span className="mt-2 inline-flex h-7 w-fit items-center rounded-lg bg-blue-100 px-2.5 text-xs font-semibold text-blue-700 md:mt-0">
+                                    <Selo cor="azul" className="mt-2 md:mt-0">
                                         {ROTULO_ROLE[u.role] ?? u.role}
-                                    </span>
+                                    </Selo>
                                     <span className="mt-3 flex md:mt-0 gap-2 justify-end w-full">
                                         {isAdmin && (
                                             <>
-                                                <button type="button"
-                                                        onClick={() => { setEditando(u); }}
-                                                        disabled={user}
-                                                        title={user ? "Você não pode editar a sua própria conta" : undefined}
-                                                        className="text-sm font-semibold cursor-pointer text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline mr-2">
+                                                <BotaoLink
+                                                    variante="discreto"
+                                                    onClick={() => setEditando(u)}
+                                                    disabled={user}
+                                                    title={user ? "Você não pode editar a sua própria conta" : undefined}
+                                                    className="mr-2"
+                                                >
                                                     Editar
-                                                </button>
-                                                <button type="button"
-                                                        onClick={() => setRemoving(u)}
-                                                        disabled={user}
-                                                        title={user ? "Você não pode remover a sua própria conta" : undefined}
-                                                        className="text-sm font-semibold cursor-pointer text-[#0b3a78] hover:underline disabled:cursor-not-allowed disabled:opacity-40 disabled:no-underline">
+                                                </BotaoLink>
+                                                <BotaoLink
+                                                    variante="discreto"
+                                                    onClick={() => setRemoving(u)}
+                                                    disabled={user}
+                                                    title={user ? "Você não pode remover a sua própria conta" : undefined}
+                                                >
                                                     Remover
-                                                </button>
+                                                </BotaoLink>
                                             </>
                                         )}
                                     </span>

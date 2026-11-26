@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { Eye, EyeOff } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { definirPrimeiraSenha, type ResultadoPrimeiroAcesso } from "./api";
+import { Botao } from "@/components/base/Botao";
+import { BotaoLink } from "@/components/base/BotaoLink";
 
 export const SENHA_MIN = 6;
 export const SENHA_MAX = 72;
@@ -128,13 +129,18 @@ export function ResetPasswordForm({ username = "", temporaryPassword = "", envia
                 {erros.repita && <p id="repita-senha-erro" role="alert" className="text-sm text-red-600">{erros.repita}</p>}
             </div>
 
-            <Button disabled={enviando} className="mt-2 h-11 w-full rounded-lg bg-[#003078] text-base text-white hover:bg-[#0a2757] cursor-pointer">
-                {enviando ? "Salvando..." : "Redefinir Senha"}
-            </Button>
+            <Botao
+                type="submit"
+                carregando={enviando}
+                textoCarregando="Salvando..."
+                className="mt-2 w-full h-11"
+            >
+                Redefinir Senha
+            </Botao>
 
-            <button type="button" onClick={onVoltar} disabled={enviando} className="mt-1 inline-block cursor-pointer text-base font-medium text-[#0000A5] underline">
+            <BotaoLink onClick={onVoltar} disabled={enviando} className="mt-1 inline-block text-base font-medium text-[#0000A5]">
                 Voltar para o login
-            </button>
+            </BotaoLink>
         </form>
     );
 }

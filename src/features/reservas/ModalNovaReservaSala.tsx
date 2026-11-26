@@ -3,7 +3,7 @@
 import {useEffect,useState, type FormEvent } from "react";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
-import {ChevronDown, Info} from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import {Dialog , DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
 import {Campo , classeCampo} from "@/components/form/Campo";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
@@ -15,6 +15,9 @@ import {
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
 } from "./novaReserva";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 interface Props {
     open: boolean;
@@ -156,24 +159,20 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
                        placeholder="Ex.: Aula prática, reunião de equipe" className={classeCampo(erros.justificativa)} />
             </Campo>
 
-            <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
-                <Info className="mt-0.5 size-5 shrink-0 text-[#0d1f33]" />
-                <p>
-                    Notificaremos você por e-mail assim que a confirmação da sua reserva for concluída
-                </p>
-            </div>
+            <Aviso>Notificaremos você por e-mail assim que a confirmação da sua reserva for concluída</Aviso>
 
-            {erroGeral && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{erroGeral}</p>}
+            {erroGeral && <MensagemErro>{erroGeral}</MensagemErro>}
 
             <div className="grid grid-cols-2 gap-4">
-                <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
-                    Cancelar
-                </button>
-                <button type="submit" disabled={enviando || !salaId}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
-                    {enviando ? "Enviando..." : "Solicitar Reserva"}
-                </button>
+                <Botao variante="secundario" disabled={enviando} onClick={onCancelar}>Cancelar</Botao>
+                <Botao
+                    type="submit"
+                    disabled={!salaId}
+                    carregando={enviando}
+                    textoCarregando="Enviando..."
+                >
+                    Solicitar Reserva
+                </Botao>
             </div>
         </form>
     );

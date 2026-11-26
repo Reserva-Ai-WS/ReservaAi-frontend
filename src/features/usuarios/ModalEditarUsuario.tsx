@@ -14,6 +14,8 @@ import { atualizarUsuario } from "./api";
 import type { AtualizarUsuario, Role, Usuario } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar } from "./utils";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 const campo = (erro?: string) =>
     `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
@@ -128,18 +130,12 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
             </Campo>
 
             {erroGeral && (
-                <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{erroGeral}</p>
+                <MensagemErro>{erroGeral}</MensagemErro>
             )}
 
             <div className="grid grid-cols-2 gap-4">
-                <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
-                    Cancelar
-                </button>
-                <button type="submit" disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
-                    {enviando ? "Atualizando..." : "Atualizar usuário"}
-                </button>
+                <Botao variante="secundario" disabled={enviando} onClick={onCancelar}>Cancelar</Botao>
+                <Botao type="submit" carregando={enviando} textoCarregando="Atualizando...">Atualizar usuário</Botao>
             </div>
         </form>
     );

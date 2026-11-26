@@ -1,7 +1,6 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { Info } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -12,7 +11,6 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
-import { Button } from "@/components/ui/button";
 import { CodesInput } from "./CadastroCodigoInput";
 
 import { createDevices } from "./api";
@@ -23,6 +21,8 @@ import {
     type DeviceRole,
 } from "@/lib/auth/device.permission";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { Aviso } from "@/components/base/Aviso";
 
 interface DispositivoFormDialogProps {
     open: boolean;
@@ -229,35 +229,34 @@ export function CadastroDispositivoDialog({
                             disabled={saving}
                         />
 
-                        <div className="flex min-h-[59px] items-center gap-3 rounded-[15px] bg-[#e8eef9] px-[17px] py-[12px] text-[#18314b]">
-                            <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
-
-                            <p className="font-[family-name:var(--font-poppins)] text-[12px] leading-[18px]">
-                                Qualquer usuário poderá reservar esses dipositivos
-                                caso esteja disponível e
-                                se estiver dentro da quantidade máxima
-                            </p>
-                        </div>
+                        <Aviso>
+                            Qualquer usuário poderá reservar esses dipositivos
+                            caso esteja disponível e
+                            se estiver dentro da quantidade máxima
+                        </Aviso>
                     </div>
 
                     <div className="mt-5 flex flex-col-reverse gap-3 sm:mt-[19px] sm:flex-row sm:gap-[23px]">
-                        <Button
-                            type="button"
-                            variant="outline"
+                        <Botao
+                            variante="secundario"
+                            tamanho="grande"
                             disabled={saving}
                             onClick={closeDialog}
-                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
+                            className="flex-1"
                         >
                             Cancelar
-                        </Button>
+                        </Botao>
 
-                        <Button
+                        <Botao
                             type="submit"
-                            disabled={saving || !type || codes.length === 0}
-                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#073780] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
+                            tamanho="grande"
+                            disabled={!type || codes.length === 0}
+                            carregando={saving}
+                            textoCarregando="Cadastrando..."
+                            className="flex-1"
                         >
-                            {saving ? "Cadastrando..." : "Salvar alterações"}
-                        </Button>
+                            Salvar alterações
+                        </Botao>
                     </div>
                 </form>
             </DialogContent>

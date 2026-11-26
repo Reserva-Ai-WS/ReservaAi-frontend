@@ -3,13 +3,13 @@
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import {useState} from "react";
 import { autenticar } from "./api";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { RecuperarSenhaForm } from "./RecuperarSenhaForm";
+import { Botao } from "@/components/base/Botao";
 
 export function LoginForm() {
     const router = useRouter();
@@ -79,7 +79,7 @@ export function LoginForm() {
                 </div>
             </div>
 
-            <Button className="mt-2 h-11 w-full rounded-lg bg-[#003078] text-base text-white hover:bg-[#0a2757] cursor-pointer">Acessar</Button>
+            <Botao type="submit" className="mt-2 w-full h-11">Acessar</Botao>
 
             <Link href="" onClick={(e) => { e.preventDefault(); setRecuperando(true); }} className="mt-1 inline-block text-base font-medium text-[#0000A5] underline">Esqueceu sua senha?</Link>
         </form>

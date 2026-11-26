@@ -2,7 +2,7 @@
 
 import { SCROLL } from "@/lib/scrollbar";
 import { useEffect, useState, type FormEvent } from "react";
-import { Check, Info, Keyboard, ListChecks } from "lucide-react";
+import { Check, Keyboard, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -13,7 +13,6 @@ import {
     DialogTitle,
 } from "@/components/ui/dialog";
 
-import { Button } from "@/components/ui/button";
 
 import { RemoveDeviceCodeInput } from "./RemoverCodigoInput";
 import { listDevices, updateDevicesAvailability } from "./api";
@@ -26,6 +25,10 @@ import {
 
 import { cn } from "@/lib/utils";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
+import { Botao } from "@/components/base/Botao";
+import { BotaoLink } from "@/components/base/BotaoLink";
+import { Aviso } from "@/components/base/Aviso";
+import { Selo } from "@/components/base/Selo";
 
 interface EditarDispositivosDialogProps {
     open: boolean;
@@ -453,14 +456,9 @@ export function EditarDispositivosDialog({
                                 </legend>
 
                                 {!loading && !loadError && devicesOfType.length > 0 && (
-                                    <button
-                                        type="button"
-                                        onClick={toggleAll}
-                                        disabled={saving}
-                                        className="cursor-pointer font-[family-name:var(--font-poppins)] text-[14px] font-semibold text-[#073780] underline underline-offset-2 transition hover:opacity-70 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
+                                    <BotaoLink onClick={toggleAll} disabled={saving}>
                                         {allSelected ? "Limpar seleção" : "Selecionar todos"}
-                                    </button>
+                                    </BotaoLink>
                                 )}
                             </div>
 
@@ -479,14 +477,9 @@ export function EditarDispositivosDialog({
                                         {loadError}
                                     </p>
 
-                                    <button
-                                        type="button"
-                                        onClick={retryLoad}
-                                        disabled={saving}
-                                        className="cursor-pointer text-[14px] font-semibold text-[#073780] underline underline-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                                    >
+                                    <BotaoLink onClick={retryLoad} disabled={saving}>
                                         Tentar novamente
-                                    </button>
+                                    </BotaoLink>
                                 </div>
                             )}
 
@@ -535,17 +528,13 @@ export function EditarDispositivosDialog({
                                                     {device.serialNumber}
                                                 </span>
 
-                                                <span
+                                                <Selo
+                                                    formato="pilula"
+                                                    cor={device.available ? "verde" : "vermelho"}
                                                     data-testid={`status-${device.serialNumber}`}
-                                                    className={cn(
-                                                        "shrink-0 rounded-full px-3 py-1 font-[family-name:var(--font-poppins)] text-[12px] font-semibold",
-                                                        device.available
-                                                            ? "bg-[#d6f5e3] text-[#0b5b2e]"
-                                                            : "bg-[#fde0dd] text-[#9b1c12]"
-                                                    )}
                                                 >
                                                     {device.available ? "Disponível" : "Indisponível"}
-                                                </span>
+                                                </Selo>
                                             </label>
                                         );
                                     })}
@@ -608,38 +597,33 @@ export function EditarDispositivosDialog({
                             )}
                         </div>
 
-                        <div className="flex min-h-[59px] items-center gap-3 rounded-[15px] bg-[#e8eef9] px-[17px] py-[12px] text-[#18314b]">
-                            <Info className="mt-[1px] h-[20px] w-[20px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
-
-                            <p className="font-[family-name:var(--font-poppins)] text-[14px] leading-[18px]">
-                                A alteração só será aplicada no momento que as
-                                reservas não interferirem nela
-                            </p>
-                        </div>
+                        <Aviso>
+                            A alteração só será aplicada no momento que as
+                            reservas não interferirem nela
+                        </Aviso>
                     </div>
 
                     <div className="mt-5 flex flex-col-reverse gap-3 sm:mt-[19px] sm:flex-row sm:gap-[23px]">
-                        <Button
-                            type="button"
-                            variant="outline"
+                        <Botao
+                            variante="secundario"
+                            tamanho="grande"
                             disabled={saving}
                             onClick={closeDialog}
-                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer border border-[#272477] bg-white font-[family-name:var(--font-poppins)] text-[18px] font-semibold text-[#080b59] shadow-none hover:bg-[#f7f7fb] hover:text-[#080b59]"
+                            className="flex-1"
                         >
                             Cancelar
-                        </Button>
+                        </Botao>
 
-                        <Button
+                        <Botao
                             type="submit"
-                            disabled={
-                                saving ||
-                                (mode === "selecionar" && loading) ||
-                                !canSubmit
-                            }
-                            className="h-[55px] flex-1 rounded-[13px] cursor-pointer bg-[#003078] font-[family-name:var(--font-poppins)] text-[17px] font-semibold text-white shadow-none hover:bg-[#052b66]"
+                            tamanho="grande"
+                            disabled={(mode === "selecionar" && loading) || !canSubmit}
+                            carregando={saving}
+                            textoCarregando="Salvando..."
+                            className="flex-1"
                         >
-                            {saving ? "Salvando..." : "Salvar alterações"}
-                        </Button>
+                            Salvar alterações
+                        </Botao>
                     </div>
                 </form>
             </DialogContent>

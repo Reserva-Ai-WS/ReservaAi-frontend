@@ -18,13 +18,15 @@ import {
     type LucideIcon,
     DoorOpen
 } from "lucide-react";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { CancelarReservaDialog } from "./CancelarReserva";
 import { DetalhesDialog } from "./ReservaDialogs";
 import { StatusBadge } from "./StatusBadge";
 import type { Reserva, TipoReserva } from "./types";
 import { ehSala, filtrar, formatarDataHora, podeCancelar, rotuloTipo, type Aba, type Periodo } from "./utils";
+import { Botao } from "@/components/base/Botao";
+import { Selo } from "@/components/base/Selo";
+import { MensagemErro } from "@/components/base/MensagemErro";
 
 const ICONE: Record<TipoReserva, LucideIcon> = { SALA: Users, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
 
@@ -130,7 +132,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 </div>
 
                 {erro ? (
-                    <p role="alert" className="m-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{erro}</p>
+                    <MensagemErro className="m-4">{erro}</MensagemErro>
                 ) : reservas.length === 0 ? (
                     <div className="flex flex-col items-center gap-2 px-4 py-16 text-center">
                         <CalendarX className="size-12 text-slate-400" />
@@ -174,12 +176,10 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                                     </div>
 
                                     <Celula rotulo="Tipo">
-                                        <span className={`inline-flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-xs font-semibold ${
-                                            sala ? "bg-violet-100 text-violet-700" : "bg-blue-100 text-blue-700"
-                                        }`}>
+                                        <Selo cor={sala ? "violeta" : "azul"}>
                                             {sala ? <Users className="size-3.5" /> : <Laptop className="size-3.5" />}
                                             {rotuloTipo(r)}
-                                        </span>
+                                        </Selo>
                                     </Celula>
 
                                     <Celula rotulo="Item"><span className="font-semibold">{r.item}</span></Celula>
@@ -202,12 +202,13 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
 
                                     <div className="mt-3 md:mt-0">
                                         {podeCancelar(r) ? (
-                                            <Button
-                                                className="h-9 w-full bg-[#0b3a78] text-white hover:bg-[#09305f] cursor-pointer"
+                                            <Botao
+                                                tamanho="compacto"
                                                 onClick={(e) => { e.stopPropagation(); setCancelar(r); }}
+                                                className="h-9 w-full"
                                             >
                                                 Cancelar Reserva
-                                            </Button>
+                                            </Botao>
                                         ) : (
                                             <span className="block text-center text-sm text-slate-400">—</span>
                                         )}
