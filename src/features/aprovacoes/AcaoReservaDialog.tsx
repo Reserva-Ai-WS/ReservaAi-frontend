@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { CircleX, Info, Loader2 } from "lucide-react";
+import { Info, Loader2 } from "lucide-react";
 import { SCROLL } from "@/lib/scrollbar";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ICON_BY_TYPE } from "@/features/reservas/CancelarReserva";
@@ -10,6 +10,7 @@ import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { executarAcaoReserva } from "./acao";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, formatarPeriodo } from "./utils";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -73,15 +74,7 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 
         return (
             <>
-                <button
-                    type="button"
-                    onClick={onClose}
-                    disabled={enviando}
-                    aria-label="Fechar formulário"
-                    className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
-                >
-                    <CircleX className="h-[30px] w-[30px]" strokeWidth={2.4} />
-                </button>
+                <BotaoFechar onClick={onClose} disabled={enviando} />
 
                 <DialogHeader className="pr-8 text-left">
                     <DialogTitle className="text-3xl leading-tight font-bold text-[#00064F] sm:text-4xl">
@@ -152,7 +145,9 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 
     return (
         <>
-            <DialogHeader>
+            <BotaoFechar onClick={onClose} disabled={enviando} />
+
+            <DialogHeader className="pr-8">
                 <DialogTitle>{cfg.titulo}</DialogTitle>
                 <DialogDescription>{cfg.descricao(r)}</DialogDescription>
             </DialogHeader>
@@ -207,7 +202,7 @@ export function AcaoReservaDialog({ alvo, onClose, onConcluida }: {
     return (
         <Dialog open={!!alvo} onOpenChange={(aberto) => !aberto && onClose()}>
             <DialogContent
-                showCloseButton={alvo?.acao !== "CANCELAR"}
+                showCloseButton={false}
                 className={alvo?.acao === "CANCELAR"
                     ? `max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl bg-[#FFF] p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`
                     : "space-y-1 bg-white text-[#151520] ring-1 ring-black/10 sm:max-w-md"}

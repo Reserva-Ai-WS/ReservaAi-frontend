@@ -5,7 +5,8 @@ import { removeUser } from "./api";
 import type { Role, Usuario } from "./types";
 import { ROTULO_ROLE } from "./utils";
 
-import { Info, CircleX } from "lucide-react";
+import { Info } from "lucide-react";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 export { removeUser };
 
@@ -89,18 +90,7 @@ export default function ModalRemoverUsuario({
         >
             {user && (
                 <div className="relative flex flex-col gap-4 px-5 pb-6 pt-9 sm:gap-5 sm:px-[2.9rem] sm:pb-[2.9rem] sm:pt-11">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        disabled={loading}
-                        aria-label="Fechar formulário"
-                        className="absolute right-6 cursor-pointer disabled:cursor-not-allowed top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
-                    >
-                        <CircleX
-                            className="h-[30px] w-[30px]"
-                            strokeWidth={2.4}
-                        />
-                    </button>
+                    <BotaoFechar onClick={onClose} disabled={loading} />
 
                     <header className="mb-1">
                         <h2 id="mru-title" className="text-[1.6rem] font-bold leading-tight tracking-tight text-[#0a0a5c] sm:text-[2rem]">

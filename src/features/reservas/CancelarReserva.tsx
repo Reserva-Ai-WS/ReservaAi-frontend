@@ -3,7 +3,7 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { toast } from "sonner";
-import { CircleX, DoorOpen, Headphones, Info, Laptop, Loader2, Tablet } from "lucide-react";
+import { DoorOpen, Headphones, Info, Laptop, Loader2, Tablet } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -19,6 +19,7 @@ import type { Reserva, TipoReserva } from "./types";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cancelarReserva } from "./api";
 import { formatarDataHora } from "./utils";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 export { cancelarReserva };
 
@@ -77,18 +78,7 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
             <DialogContent showCloseButton={false} className={`bg-[#FFF] max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl sm:p-10 ${SCROLL}`}>
                 {reserva && Icon && (
                     <>
-                        <button
-                            type="button"
-                            onClick={closeDialog}
-                            disabled={saving}
-                            aria-label="Fechar formulário"
-                            className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
-                        >
-                            <CircleX
-                                className="h-[30px] w-[30px]"
-                                strokeWidth={2.4}
-                            />
-                        </button>
+                        <BotaoFechar onClick={closeDialog} disabled={saving} />
 
                         <DialogHeader className="pr-8 text-left">
                             <DialogTitle className="text-3xl leading-tight font-bold text-[#00064F] sm:text-4xl">

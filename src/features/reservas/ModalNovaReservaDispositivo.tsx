@@ -3,8 +3,8 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronDown, CircleX, Info, Minus, Plus } from "lucide-react";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ChevronDown, Info, Minus, Plus } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Campo, classeCampo } from "@/components/form/Campo";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { solicitarReservaDispositivo } from "./api";
@@ -16,6 +16,7 @@ import {
     DISPOSITIVOS, errosDoProblema, normalizarTipo, validar,
     type CampoDispositivo, type ErrosDispositivo, type NovaReservaDispositivoForm, type TipoDispositivo,
 } from "./novaReservaDispositivo";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 interface Props {
     open: boolean;
@@ -244,12 +245,7 @@ export function ModalNovaReservaDispositivo({ open, onOpenChange, tipoInicial }:
                 showCloseButton={false}
                 className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
             >
-                <DialogClose asChild>
-                    <button type="button" aria-label="Fechar"
-                            className="absolute right-5 top-5 cursor-pointer rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
+                <BotaoFechar onClick={fechar} />
 
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Nova Reserva de Dispositivo</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">Reserva - Dispositivo</DialogDescription>

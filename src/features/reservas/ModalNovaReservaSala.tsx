@@ -3,8 +3,8 @@
 import {useEffect,useState, type FormEvent } from "react";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
-import {ChevronDown, CircleX, Info} from "lucide-react";
-import {Dialog , DialogClose, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
+import {ChevronDown, Info} from "lucide-react";
+import {Dialog , DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
 import {Campo , classeCampo} from "@/components/form/Campo";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { solicitarReservaSala } from "./api";
@@ -14,6 +14,7 @@ import {
     dataMinima, errosDoProblema, validar,
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
 } from "./novaReserva";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 interface Props {
     open: boolean;
@@ -187,12 +188,7 @@ export function ModalNovaReservaSala({ open, onOpenChange, salas, salaInicialId 
                 showCloseButton={false}
                 className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
             >
-                <DialogClose asChild>
-                    <button type="button" aria-label="Fechar"
-                            className="absolute cursor-pointer right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
+                <BotaoFechar onClick={fechar} />
 
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Nova Reserva de Sala</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">Reserva - Sala</DialogDescription>

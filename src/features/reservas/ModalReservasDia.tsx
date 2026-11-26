@@ -3,12 +3,12 @@
 import { SCROLL } from "@/lib/scrollbar";
 import {
     Dialog,
-    DialogClose,
     DialogContent,
     DialogDescription,
     DialogTitle,
 } from "@/components/ui/dialog";
-import { CircleX, Headphones, Info, Laptop, Tablet, Users, type LucideIcon } from "lucide-react";
+import { Headphones, Info, Laptop, Tablet, Users, type LucideIcon } from "lucide-react";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 export type TipoReserva = "SALA" | "TABLET" | "NOTEBOOK" | "HEADPHONE";
 
@@ -50,19 +50,7 @@ export function ModalReservasDia({ aberto, onFechar, dia, reservas }: {
                 showCloseButton={false}
                 className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
             >
-                <DialogClose asChild>
-                    <button
-                        type="button"
-                        onClick={onFechar}
-                        aria-label="Fechar formulário"
-                        className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
-                    >
-                        <CircleX
-                            className="h-[30px] w-[30px]"
-                            strokeWidth={2.4}
-                        />
-                    </button>
-                </DialogClose>
+                <BotaoFechar onClick={onFechar} />
 
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Reservas do Dia</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">

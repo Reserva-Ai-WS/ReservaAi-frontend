@@ -3,18 +3,17 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { CircleX } from "lucide-react";
 import {
     Dialog,
     DialogContent,
     DialogDescription,
     DialogTitle,
-    DialogClose,
 } from "@/components/ui/dialog";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { atualizarUsuario } from "./api";
 import type { AtualizarUsuario, Role, Usuario } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar } from "./utils";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 const campo = (erro?: string) =>
     `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
@@ -159,12 +158,7 @@ export function ModalEditarUsuario({ usuario, onClose, onAtualizado }: {
                 showCloseButton={false}
                 className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
             >
-                <DialogClose asChild>
-                    <button type="button" aria-label="Fechar"
-                            className="absolute cursor-pointer right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
+                <BotaoFechar onClick={onClose} />
 
                 {usuario ? (
                     <>

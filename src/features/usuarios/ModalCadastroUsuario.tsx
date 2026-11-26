@@ -2,12 +2,13 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent, type ReactNode } from "react";
 import { toast } from "sonner";
-import { ChevronDown, CircleX, Info } from "lucide-react";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { ChevronDown, Info } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cadastrarUsuario } from "./api";
 import type { NovoUsuario, Role } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar, type CampoUsuario, type ErrosUsuario } from "./utils";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 const VAZIO: NovoUsuario = { name: "", registration: "", email: "", role: ""};
 
@@ -151,12 +152,7 @@ export function ModalCadastroUsuario({ aberto, onFechar, onCadastrado }: {
                 showCloseButton={false}
                 className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
             >
-                <DialogClose asChild>
-                    <button type="button" aria-label="Fechar"
-                            className="absolute cursor-pointer right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
+                <BotaoFechar onClick={onFechar} />
 
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Cadastrar usuário</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">Administrador - Usuários</DialogDescription>

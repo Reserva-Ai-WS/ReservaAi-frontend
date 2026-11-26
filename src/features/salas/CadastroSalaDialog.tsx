@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { CircleX, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { toast } from "sonner";
 
 import {
@@ -16,6 +16,7 @@ import { Button } from "@/components/ui/button";
 import { cadastrarSala } from "./api";
 
 import { type DeviceRole } from "@/lib/auth/device.permission";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 interface CadastroSalaDialogProps {
     open: boolean;
@@ -130,18 +131,7 @@ export function CadastroSalaDialog({
                     onSubmit={handleSubmit}
                     className="relative px-6 pb-7 pt-9 sm:px-[50px] sm:pb-[50px] sm:pt-[38px]"
                 >
-                    <button
-                        type="button"
-                        onClick={closeDialog}
-                        disabled={saving}
-                        aria-label="Fechar formulário"
-                        className="absolute right-6 top-6 flex h-[30px] w-[30px] cursor-pointer disabled:cursor-not-allowed items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
-                    >
-                        <CircleX
-                            className="h-[30px] w-[30px]"
-                            strokeWidth={2.4}
-                        />
-                    </button>
+                    <BotaoFechar onClick={closeDialog} disabled={saving} />
 
                     <DialogHeader className="mb-[39px] gap-0 pr-9 text-left">
                         <DialogTitle className="font-[family-name:var(--font-poppins)] text-[27px] font-bold leading-tight tracking-[-0.7px] text-[#080b59] sm:text-[32px]">

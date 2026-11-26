@@ -330,4 +330,14 @@ describe("AcaoReservaDialog — Erros e estado de envio", () => {
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(mockFetch).not.toHaveBeenCalled();
     });
+
+    it.each(["APROVAR", "RECUSAR"] as const)("fecha pelo botão de fechar padrão ao %s", async (acao) => {
+        const user = userEvent.setup();
+        const { onClose } = renderDialog(acao);
+
+        await user.click(screen.getByRole("button", { name: "Fechar formulário" }));
+
+        expect(onClose).toHaveBeenCalledTimes(1);
+        expect(mockFetch).not.toHaveBeenCalled();
+    });
 });

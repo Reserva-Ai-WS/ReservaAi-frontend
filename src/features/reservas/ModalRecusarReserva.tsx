@@ -4,10 +4,11 @@ import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CircleX, Info } from "lucide-react";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { Info } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Campo, classeCampo } from "@/components/form/Campo";
 import { lerProblema, mensagemDe } from "@/lib/problem";
+import { BotaoFechar } from "@/components/base/BotaoFechar";
 
 // Must match the backend enum Decision (check the real value: REJECTED, REFUSED, DENIED...)
 const DECISION_REJECTED = "REJECTED";
@@ -96,16 +97,7 @@ export function ModalRecusarReserva({ reservationId, stage, onClose }: Props) {
                 showCloseButton={false}
                 className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
             >
-                <DialogClose asChild>
-                    <button
-                        type="button"
-                        aria-label="Fechar"
-                        disabled={loading}
-                        className="absolute right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70 disabled:opacity-50"
-                    >
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
+                <BotaoFechar onClick={() => handleOpenChange(false)} disabled={loading} />
 
                 <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Recusar reserva</DialogTitle>
                 <DialogDescription className="text-base text-[#151520]">WEG - Salas</DialogDescription>
