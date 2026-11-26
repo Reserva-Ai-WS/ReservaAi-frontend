@@ -34,9 +34,7 @@ describe("LoginPage", () => {
             screen.getByRole("heading", { name: "Bem-vindo ao Reserva Aí!" })
         ).toBeInTheDocument();
         expect(
-            screen.getByText(
-                "Acesse sua conta para reservar espaços e equipamentos."
-            )
+            screen.getByText(/Acesse sua conta para reservar espaços e equipamentos\./)
         ).toBeInTheDocument();
     });
 
