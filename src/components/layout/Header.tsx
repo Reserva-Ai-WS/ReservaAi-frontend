@@ -2,14 +2,13 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleArrowRight, CircleHelp } from "lucide-react";
+import { CircleArrowRight } from "lucide-react";
 import { logout } from "@/features/auth/api";
 
 const links = [
     { href: "/minhas-reservas", label: "Minhas Reservas", roles: ["SENAI", "MANAGEMENT", "WEG"] },
     { href: "/", label: "Calendário Reservas", roles: ["SENAI", "MANAGEMENT", "WEG"] },
     { href: "/aprovacoes", label: "Gerenciar Reservas", roles: ["MANAGEMENT", "WEG"] },
-    { href: "/ajuda", label: "Perguntas Frequentes", roles: ["SENAI", "MANAGEMENT", "WEG"] }
 ];
 
 export function Header({ role }: { role: string }) {
