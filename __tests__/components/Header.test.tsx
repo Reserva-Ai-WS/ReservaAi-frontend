@@ -68,6 +68,7 @@ describe("Header — Links por perfil", () => {
                 "Minhas Reservas",
                 "Calendário Reservas",
                 "Gerenciar Reservas",
+                "Perguntas Frequentes",
             ]);
         }
     );
@@ -78,6 +79,7 @@ describe("Header — Links por perfil", () => {
         expect(links().map((l) => l.textContent)).toEqual([
             "Minhas Reservas",
             "Calendário Reservas",
+            "Perguntas Frequentes",
         ]);
     });
 
@@ -94,6 +96,7 @@ describe("Header — Links por perfil", () => {
         expect(links().map((l) => l.textContent)).toEqual([
             "Calendário Reservas",
             "Gerenciar Reservas",
+            "Perguntas Frequentes",
         ]);
     });
 
@@ -104,6 +107,7 @@ describe("Header — Links por perfil", () => {
         expect(links().map((l) => l.textContent)).toEqual([
             "Minhas Reservas",
             "Gerenciar Reservas",
+            "Perguntas Frequentes",
         ]);
     });
 });
