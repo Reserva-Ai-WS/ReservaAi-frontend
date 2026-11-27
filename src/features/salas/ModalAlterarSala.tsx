@@ -3,11 +3,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Check } from "lucide-react";
-
 
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
-import { cn } from "@/lib/utils";
 import { alterarDisponibilidadeSala, listarSalas } from "./api";
 import type { RoomResponse } from "./types";
 import { Aviso } from "@/components/base/Aviso";
@@ -15,19 +12,13 @@ import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoSelect } from "@/components/form/CampoSelect";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+import { SeletorStatus } from "@/components/form/SeletorStatus";
 
 interface Props {
     open: boolean;
     onOpenChange: (aberto: boolean) => void;
     role: string;
 }
-
-const FONTE = "font-[family-name:var(--font-poppins)]";
-
-const STATUS = [
-    { valor: true, rotulo: "Disponível", classe: "bg-[#5fdc8f] text-[#0b0b5e]" },
-    { valor: false, rotulo: "Indisponível", classe: "bg-[#ee5648] text-white" },
-];
 
 export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
     const canManageRooms = role === "WEG";
@@ -138,36 +129,12 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
                     }))}
                 />
 
-                <div className="space-y-[7px]">
-                    <p id="status-rotulo" className={`${FONTE} text-[16px] font-semibold leading-5 text-[#171721]`}>
-                        Status
-                    </p>
-
-                    <div role="group" aria-labelledby="status-rotulo" className="grid grid-cols-2 gap-3 sm:gap-[23px]">
-                        {STATUS.map((o) => {
-                            const ativo = disponivel === o.valor;
-                            return (
-                                <button
-                                    key={o.rotulo}
-                                    type="button"
-                                    aria-pressed={ativo}
-                                    disabled={saving}
-                                    onClick={() => escolherStatus(o.valor)}
-                                    className={cn(
-                                        `flex h-[55px] cursor-pointer items-center justify-center gap-2 rounded-[13px] ${FONTE} text-[16px] font-bold transition disabled:cursor-not-allowed`,
-                                        o.classe,
-                                        ativo ? "ring-4 ring-[#0b0b5e]/50" : disponivel !== null && "opacity-50",
-                                    )}
-                                >
-                                    {ativo && <Check className="size-5" />}
-                                    {o.rotulo}
-                                </button>
-                            );
-                        })}
-                    </div>
-
-                    {erroStatus && <p role="alert" className="text-sm text-red-600">{erroStatus}</p>}
-                </div>
+                <SeletorStatus
+                    valor={disponivel}
+                    onChange={escolherStatus}
+                    disabled={saving}
+                    erro={erroStatus ?? undefined}
+                />
 
                 <Aviso>
                     {disponivel === true

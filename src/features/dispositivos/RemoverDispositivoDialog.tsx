@@ -4,9 +4,6 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Keyboard, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 
-
-import { RemoveDeviceCodeInput } from "./RemoverCodigoInput";
-
 import { listDevices, removeDevices } from "./api";
 import type { Device, DeviceType } from "./types";
 
@@ -15,13 +12,13 @@ import {
     type DeviceRole,
 } from "@/lib/auth/device.permission";
 
-import { cn } from "@/lib/utils";
-import { BotaoLink } from "@/components/base/BotaoLink";
 import { Aviso } from "@/components/base/Aviso";
-import { Selo } from "@/components/base/Selo";
 import { CampoSelect } from "@/components/form/CampoSelect";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+import { ListaCodigos } from "@/components/form/ListaCodigos";
+import { GrupoAlternancia } from "@/components/form/GrupoAlternancia";
+import { ListaSelecaoDispositivos } from "./ListaSelecaoDispositivos";
 
 interface RemoverDispositivosDialogProps {
     open: boolean;
@@ -97,6 +94,12 @@ export function RemoverDispositivosDialog({
         devicesOfType.every((device) => selectedCodes.includes(device.serialNumber));
 
     const hasType = deviceType !== "";
+    const mensagemVazia =
+        visibleDevices.length === 0
+            ? "Nenhum dispositivo cadastrado para o seu perfil."
+            : !hasType
+                ? "Selecione o tipo de dispositivo para ver os códigos."
+                : "Nenhum dispositivo cadastrado nesse tipo.";
     const canSubmit =
         mode === "digitar"
             ? hasType && typedCodes.length > 0
@@ -306,43 +309,17 @@ export function RemoverDispositivosDialog({
             onSubmit={handleSubmit}
             noValidate
         >
-            <div
-                role="group"
-                aria-label="Forma de selecionar dispositivos"
-                className="mb-[18px] grid grid-cols-2 gap-3 sm:gap-4"
-            >
-                <button
-                    type="button"
-                    aria-pressed={mode === "selecionar"}
-                    disabled={saving}
-                    onClick={() => changeMode("selecionar")}
-                    className={cn(
-                        "flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-[13px] border px-2 py-2 text-center font-[family-name:var(--font-poppins)] text-[13px] font-semibold leading-tight transition disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:text-[15px]",
-                        mode === "selecionar"
-                            ? "border-[#003078] bg-[#003078] text-white"
-                            : "border-[#272477] bg-[#f7f7fb] text-[#073780] hover:bg-[#eef1f8]"
-                    )}
-                >
-                    <ListChecks className="h-5 w-5" />
-                    Selecionar dispositivos
-                </button>
-
-                <button
-                    type="button"
-                    aria-pressed={mode === "digitar"}
-                    disabled={saving}
-                    onClick={() => changeMode("digitar")}
-                    className={cn(
-                        "flex min-h-[48px] cursor-pointer items-center justify-center gap-1.5 rounded-[13px] border px-2 py-2 text-center font-[family-name:var(--font-poppins)] text-[13px] font-semibold leading-tight transition disabled:cursor-not-allowed disabled:opacity-50 sm:gap-2 sm:text-[15px]",
-                        mode === "digitar"
-                            ? "border-[#003078] bg-[#003078] text-white"
-                            : "border-[#272477] bg-[#f7f7fb] text-[#073780] hover:bg-[#eef1f8]"
-                    )}
-                >
-                    <Keyboard className="h-5 w-5" />
-                    Digitar códigos
-                </button>
-            </div>
+            <GrupoAlternancia
+                rotulo="Forma de selecionar dispositivos"
+                valor={mode}
+                onChange={changeMode}
+                disabled={saving}
+                opcoes={[
+                    { valor: "selecionar", rotulo: "Selecionar dispositivos", icone: ListChecks },
+                    { valor: "digitar", rotulo: "Digitar códigos", icone: Keyboard },
+                ]}
+                className="mb-[18px]"
+            />
 
             <div className="space-y-[18px]">
                 {!isManager && (
@@ -359,136 +336,31 @@ export function RemoverDispositivosDialog({
                 )}
 
                 {mode === "digitar" ? (
-                    <div className="space-y-[18px]">
-                        <div>
-                            <RemoveDeviceCodeInput
-                                codes={typedCodes}
-                                onChange={(next) => {
-                                    setTypedCodes(next);
-                                    setErrors((prev) => ({
-                                        ...prev,
-                                        codes: undefined,
-                                    }));
-                                }}
-                                disabled={saving}
-                            />
-                            {errors.codes && (
-                                <p
-                                    role="alert"
-                                    className="mt-[7px] text-sm text-red-600"
-                                >
-                                    {errors.codes}
-                                </p>
-                            )}
-                        </div>
-                    </div>
+                    <ListaCodigos
+                        id="remove-device-code"
+                        placeholder="Digite o código"
+                        codigos={typedCodes}
+                        onChange={(next) => {
+                            setTypedCodes(next);
+                            setErrors((prev) => ({ ...prev, codes: undefined }));
+                        }}
+                        disabled={saving}
+                        erro={errors.codes}
+                    />
                 ) : (
-                    <fieldset
-                        className="space-y-[7px]"
-                        disabled={saving || loading}
-                    >
-                        <div className="flex min-h-[24px] items-center justify-between gap-3">
-                            <legend className="font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]">
-                                Códigos dos dispositivos
-                            </legend>
-
-                            {!loading && !loadError && devicesOfType.length > 0 && (
-                                <BotaoLink onClick={toggleAll} disabled={saving}>
-                                    {allSelected
-                                        ? "Limpar seleção"
-                                        : "Selecionar todos"}
-                                </BotaoLink>
-                            )}
-                        </div>
-
-                        {loading && (
-                            <p
-                                role="status"
-                                className="rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[23px] py-5 text-[14px] text-[#5a5a6b]"
-                            >
-                                Carregando dispositivos...
-                            </p>
-                        )}
-
-                        {!loading && loadError && (
-                            <div className="space-y-2 rounded-[13px] border border-red-300 bg-red-50 px-[23px] py-4">
-                                <p role="alert" className="text-[14px] text-red-700">
-                                    {loadError}
-                                </p>
-
-                                <BotaoLink onClick={retryLoad} disabled={saving}>
-                                    Tentar novamente
-                                </BotaoLink>
-                            </div>
-                        )}
-
-                        {!loading && !loadError && visibleDevices.length === 0 && (
-                            <p className="rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[23px] py-5 text-[14px] text-[#5a5a6b]">
-                                Nenhum dispositivo cadastrado para o seu perfil.
-                            </p>
-                        )}
-
-                        {!loading && !loadError && visibleDevices.length > 0 && !hasType && (
-                            <p className="rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[23px] py-5 text-[14px] text-[#5a5a6b]">
-                                Selecione o tipo de dispositivo para ver os códigos.
-                            </p>
-                        )}
-
-                        {!loading && !loadError && visibleDevices.length > 0 && hasType && devicesOfType.length === 0 && (
-                            <p className="rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[23px] py-5 text-[14px] text-[#5a5a6b]">
-                                Nenhum dispositivo cadastrado nesse tipo.
-                            </p>
-                        )}
-
-                        {!loading && !loadError && devicesOfType.length > 0 && (
-                            <div className="overflow-hidden rounded-[13px] border border-[#272477] bg-[#f7f7fb]">
-                                {devicesOfType.map((device, index) => {
-                                    const checked = selectedCodes.includes(device.serialNumber);
-
-                                    return (
-                                        <label
-                                            key={device.id}
-                                            className={cn(
-                                                "flex min-h-[54px] cursor-pointer items-center gap-3 px-[18px] transition hover:bg-[#eef1f8]",
-                                                index > 0 && "border-t border-[#7775a8]",
-                                                saving && "cursor-not-allowed opacity-60"
-                                            )}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                checked={checked}
-                                                disabled={saving}
-                                                onChange={() => toggleCode(device.serialNumber)}
-                                                aria-label={`${device.serialNumber} - ${typeLabel}`}
-                                                className="h-5 w-5 shrink-0 cursor-pointer accent-[#003078] disabled:cursor-not-allowed"
-                                            />
-
-                                            <span className="min-w-0 flex-1 break-all text-[16px] font-semibold text-[#151520]">
-                                                {device.serialNumber}
-                                            </span>
-
-                                            <Selo
-                                            formato="pilula"
-                                            cor={device.available ? "verde" : "vermelho"}
-                                            data-testid={`status-${device.serialNumber}`}
-                                        >
-                                                {device.available ? "Disponível" : "Indisponível"}
-                                            </Selo>
-                                        </label>
-                                    );
-                                })}
-                            </div>
-                        )}
-
-                        {errors.codes && (
-                            <p
-                                role="alert"
-                                className="mt-[7px] text-sm text-red-600"
-                            >
-                                {errors.codes}
-                            </p>
-                        )}
-                    </fieldset>
+                    <ListaSelecaoDispositivos
+                        dispositivos={devicesOfType}
+                        selecionados={selectedCodes}
+                        onAlternar={toggleCode}
+                        onAlternarTodos={toggleAll}
+                        rotuloTipo={typeLabel}
+                        carregando={loading}
+                        erroCarregamento={loadError}
+                        onTentarNovamente={retryLoad}
+                        mensagemVazia={mensagemVazia}
+                        disabled={saving}
+                        erro={errors.codes}
+                    />
                 )}
 
                 <Aviso>

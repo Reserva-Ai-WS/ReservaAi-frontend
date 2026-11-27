@@ -3,9 +3,6 @@
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-
-import { CodesInput } from "./CadastroCodigoInput";
-
 import { createDevices } from "./api";
 import type { DeviceType } from "./types";
 
@@ -17,6 +14,7 @@ import { Aviso } from "@/components/base/Aviso";
 import { CampoSelect } from "@/components/form/CampoSelect";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+import { ListaCodigos } from "@/components/form/ListaCodigos";
 
 interface DispositivoFormDialogProps {
     open: boolean;
@@ -160,8 +158,9 @@ export function CadastroDispositivoDialog({
                     />
                 )}
 
-                <CodesInput
-                    codes={codes}
+                <ListaCodigos
+                    id="device-code"
+                    codigos={codes}
                     onChange={setCodes}
                     disabled={saving}
                 />
