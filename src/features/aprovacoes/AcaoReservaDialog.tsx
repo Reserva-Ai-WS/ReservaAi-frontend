@@ -13,6 +13,7 @@ import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Botao, type VarianteBotao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { CampoTextoLongo } from "@/components/form/CampoTextoLongo";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -152,19 +153,16 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
             </dl>
 
             {acao === "RECUSAR" && (
-                <div className="space-y-2">
-                    <label htmlFor="motivo" className="block text-sm font-semibold">Motivo da recusa</label>
-                    <textarea
-                        id="motivo" rows={3} maxLength={500} value={motivo} disabled={enviando}
-                        onChange={(e) => { setMotivo(e.target.value); setErroMotivo(null); }}
-                        aria-invalid={!!erroMotivo} aria-describedby={erroMotivo ? "motivo-erro" : undefined}
-                        placeholder="Explique ao solicitante por que a reserva foi recusada"
-                        className={`w-full rounded-xl border px-3 py-2 text-sm focus:outline-none focus:ring-2 ${
-                            erroMotivo ? "border-red-600 bg-red-50 focus:ring-red-300" : "border-[#2a2275] bg-[#f6f5fc] focus:ring-[#0b3a78]/40"
-                        }`}
-                    />
-                    {erroMotivo && <p id="motivo-erro" role="alert" className="text-sm text-red-600">{erroMotivo}</p>}
-                </div>
+                <CampoTextoLongo
+                    id="motivo"
+                    rotulo="Motivo da recusa"
+                    maxLength={500}
+                    value={motivo}
+                    disabled={enviando}
+                    onChange={(e) => { setMotivo(e.target.value); setErroMotivo(null); }}
+                    placeholder="Explique ao solicitante por que a reserva foi recusada"
+                    erro={erroMotivo ?? undefined}
+                />
             )}
 
             {erro && <MensagemErro>{erro}</MensagemErro>}

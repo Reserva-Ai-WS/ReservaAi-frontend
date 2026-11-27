@@ -17,6 +17,7 @@ import { type DeviceRole } from "@/lib/auth/device.permission";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
+import { CampoTexto } from "@/components/form/CampoTexto";
 
 interface CadastroSalaDialogProps {
     open: boolean;
@@ -144,45 +145,28 @@ export function CadastroSalaDialog({
                     </DialogHeader>
 
                     <div className="space-y-[18px]">
-                        <div className="space-y-[7px]">
-                            <label
-                                htmlFor="room-name-input"
-                                className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
-                            >
-                                Sala
-                            </label>
+                        <CampoTexto
+                            id="room-name-input"
+                            rotulo="Sala"
+                            tamanho="grande"
+                            placeholder="Ex.: Sala de Conectividade"
+                            value={location}
+                            disabled={saving}
+                            onChange={(event) => setLocation(event.target.value)}
+                        />
 
-                            <input
-                                id="room-name-input"
-                                type="text"
-                                placeholder="Ex.: Sala de Conectividade"
-                                value={location}
-                                disabled={saving}
-                                onChange={(event) => setLocation(event.target.value)}
-                                className="h-[55px] w-full rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none placeholder:text-[#979797] focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
-                            />
-                        </div>
-
-                        <div className="space-y-[7px]">
-                            <label
-                                htmlFor="room-capacity-input"
-                                className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
-                            >
-                                Capacidade
-                            </label>
-
-                            <input
-                                id="room-capacity-input"
-                                type="number"
-                                min={1}
-                                step={1}
-                                placeholder="Ex.: 30"
-                                value={capacity}
-                                disabled={saving}
-                                onChange={(event) => setCapacity(event.target.value)}
-                                className="h-[55px] w-full rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none placeholder:text-[#979797] focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
-                            />
-                        </div>
+                        <CampoTexto
+                            id="room-capacity-input"
+                            rotulo="Capacidade"
+                            tamanho="grande"
+                            type="number"
+                            min={1}
+                            step={1}
+                            placeholder="Ex.: 30"
+                            value={capacity}
+                            disabled={saving}
+                            onChange={(event) => setCapacity(event.target.value)}
+                        />
 
                         <Aviso>
                             Qualquer usuário poderá reservar essa sala

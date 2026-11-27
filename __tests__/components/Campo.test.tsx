@@ -3,11 +3,11 @@
  * - Rótulo associado ao campo e conteúdo repassado
  * - Erro exibido como alert com id previsível e prioridade sobre a dica
  * - Dica exibida quando não há erro
- * - classeCampo(): variantes normal e de erro
+ * - classeCampo(): variantes normal e de erro, e tamanhos
  */
 import React from "react";
 import { render, screen } from "@testing-library/react";
-import { Campo, classeCampo } from "@/components/form/Campo";
+import { Campo, classeCampo, TAMANHOS_CAMPO } from "@/components/form/Campo";
 
 describe("Campo", () => {
     it("associa o rótulo ao campo e renderiza o conteúdo", () => {
@@ -80,5 +80,19 @@ describe("classeCampo()", () => {
         expect(classe).toContain("bg-red-50");
         expect(classe).toContain("focus:ring-red-300");
         expect(classe).not.toContain("border-[#2a2275]");
+    });
+
+    it.each(Object.keys(TAMANHOS_CAMPO) as (keyof typeof TAMANHOS_CAMPO)[])("aplica o tamanho %s", (tamanho) => {
+        const classe = classeCampo(undefined, tamanho);
+
+        for (const parte of TAMANHOS_CAMPO[tamanho].split(" ")) expect(classe).toContain(parte);
+    });
+
+    it("mantém as cores de erro em qualquer tamanho", () => {
+        const classe = classeCampo("Obrigatório.", "grande");
+
+        expect(classe).toContain("h-[55px]");
+        expect(classe).toContain("border-red-600");
+        expect(classe).not.toContain("h-12");
     });
 });

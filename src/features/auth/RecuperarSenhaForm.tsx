@@ -2,12 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import { Campo, classeCampo } from "@/components/form/Campo";
 import { pedirCodigo, redefinirComCodigo, verificarCodigo } from "./api";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { Botao } from "@/components/base/Botao";
 import { BotaoLink } from "@/components/base/BotaoLink";
+import { CampoTexto } from "@/components/form/CampoTexto";
 
 type Etapa = "email" | "codigo" | "senha";
 
@@ -88,15 +87,19 @@ export function RecuperarSenhaForm({ onConcluido, onVoltar }: Props) {
             <form onSubmit={enviarCodigo} noValidate className="mt-8 space-y-5">
                 <p className="text-base text-[#151520]">Enviamos um código de 6 números para o seu e-mail. Ele vale por 10 minutos.</p>
 
-                <Campo id="codigo" rotulo="Código:" erro={erro}>
-                    <Input
-                        id="codigo" name="codigo" inputMode="numeric" maxLength={6} autoComplete="one-time-code"
-                        placeholder="000000" value={codigo} disabled={enviando}
-                        onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
-                        aria-invalid={!!erro} aria-describedby={erro ? "codigo-erro" : undefined}
-                        className={classeCampo(erro)}
-                    />
-                </Campo>
+                <CampoTexto
+                    id="codigo"
+                    name="codigo"
+                    rotulo="Código:"
+                    inputMode="numeric"
+                    maxLength={6}
+                    autoComplete="one-time-code"
+                    placeholder="000000"
+                    value={codigo}
+                    disabled={enviando}
+                    onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
+                    erro={erro}
+                />
 
                 <Botao
                     type="submit"
@@ -123,14 +126,16 @@ export function RecuperarSenhaForm({ onConcluido, onVoltar }: Props) {
         <form onSubmit={enviarEmail} noValidate className="mt-8 space-y-5">
             <p className="text-base text-[#151520]">Informe o seu e-mail ou identificação de usuário para receber um código de recuperação.</p>
 
-            <Campo id="recuperar-usuario" rotulo="Identificação de Usuário ou E-mail:" erro={erro}>
-                <Input
-                    id="recuperar-usuario" name="username" type="text" placeholder="Digite aqui..."
-                    value={username} disabled={enviando} onChange={(e) => setUsername(e.target.value)}
-                    aria-invalid={!!erro} aria-describedby={erro ? "recuperar-usuario-erro" : undefined}
-                    className={classeCampo(erro)}
-                />
-            </Campo>
+            <CampoTexto
+                id="recuperar-usuario"
+                name="username"
+                rotulo="Identificação de Usuário ou E-mail:"
+                placeholder="Digite aqui..."
+                value={username}
+                disabled={enviando}
+                onChange={(e) => setUsername(e.target.value)}
+                erro={erro}
+            />
 
             <Botao
                 type="submit"

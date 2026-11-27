@@ -29,6 +29,7 @@ import { Botao } from "@/components/base/Botao";
 import { BotaoLink } from "@/components/base/BotaoLink";
 import { Aviso } from "@/components/base/Aviso";
 import { Selo } from "@/components/base/Selo";
+import { CampoSelect } from "@/components/form/CampoSelect";
 
 interface EditarDispositivosDialogProps {
     open: boolean;
@@ -392,44 +393,16 @@ export function EditarDispositivosDialog({
 
                     <div className="space-y-[18px]">
                         {!isManager && (
-                            <div className="space-y-[7px]">
-                                <label
-                                    htmlFor="device-type"
-                                    className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
-                                >
-                                    Tipo de dispositivo
-                                </label>
-
-                                <select
-                                    id="device-type"
-                                    value={deviceType}
-                                    disabled={saving}
-                                    aria-invalid={!!errors.type}
-                                    onChange={(event) => changeType(event.target.value as DeviceType | "")}
-                                    className={cn(
-                                        "h-[55px] w-full appearance-none rounded-[13px] cursor-pointer disabled:cursor-not-allowed border bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60",
-                                        errors.type ? "border-red-600 bg-red-50" : "border-[#272477]"
-                                    )}
-                                    style={{
-                                        backgroundImage:
-                                            "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b0b0b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-                                        backgroundPosition: "right 22px center",
-                                        backgroundRepeat: "no-repeat",
-                                    }}
-                                >
-                                    <option value="" disabled>Selecione</option>
-
-                                    {visibleDeviceTypes.map((device) => (
-                                        <option key={device.value} value={device.value}>
-                                            {device.label}
-                                        </option>
-                                    ))}
-                                </select>
-
-                                {errors.type && (
-                                    <p role="alert" className="text-sm text-red-600">{errors.type}</p>
-                                )}
-                            </div>
+                            <CampoSelect
+                                id="device-type"
+                                rotulo="Tipo de dispositivo"
+                                tamanho="grande"
+                                value={deviceType}
+                                disabled={saving}
+                                onChange={(event) => changeType(event.target.value as DeviceType | "")}
+                                opcoes={visibleDeviceTypes.map((device) => ({ valor: device.value, rotulo: device.label }))}
+                                erro={errors.type}
+                            />
                         )}
 
                         {mode === "digitar" ? (

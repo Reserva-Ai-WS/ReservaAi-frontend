@@ -11,14 +11,12 @@ import {
     CalendarX,
     Headphones,
     Laptop,
-    Search,
     ChevronDown,
     Tablet,
     Users,
     type LucideIcon,
     DoorOpen
 } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { CancelarReservaDialog } from "./CancelarReserva";
 import { DetalhesDialog } from "./ReservaDialogs";
 import { StatusBadge } from "./StatusBadge";
@@ -27,6 +25,7 @@ import { ehSala, filtrar, formatarDataHora, podeCancelar, rotuloTipo, type Aba, 
 import { Botao } from "@/components/base/Botao";
 import { Selo } from "@/components/base/Selo";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { CampoBusca } from "@/components/form/CampoBusca";
 
 const ICONE: Record<TipoReserva, LucideIcon> = { SALA: Users, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
 
@@ -90,16 +89,14 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 </div>
 
                 <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto">
-                    <div className="relative w-full sm:w-72">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
-                        <Input
-                            value={busca}
-                            onChange={(e) => { setBusca(e.target.value); voltarAoInicio(); }}
-                            placeholder="Pesquisar por nome, tipo ou status..."
-                            aria-label="Pesquisar reservas"
-                            className="h-9 border-slate-300 bg-white pl-9 text-sm"
-                        />
-                    </div>
+                    <CampoBusca
+                        rotulo="Pesquisar reservas"
+                        placeholder="Pesquisar por nome, tipo ou status..."
+                        value={busca}
+                        onChange={(e) => { setBusca(e.target.value); voltarAoInicio(); }}
+                        classeContainer="w-full sm:w-72"
+                        className="h-9"
+                    />
 
                     <div className="relative flex h-9 items-center gap-2 rounded-lg border border-[#8E8EB5] bg-white px-3 focus-within:ring-2 focus-within:ring-[#00004D]/30">
                         <CalendarDays

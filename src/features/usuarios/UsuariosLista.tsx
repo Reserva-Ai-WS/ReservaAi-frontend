@@ -3,19 +3,19 @@
 import { SCROLL } from "@/lib/scrollbar";
 import {useEffect, useMemo, useState} from "react";
 import { useRouter } from "next/navigation";
-import { Search, UserPlus } from "lucide-react";
+import { UserPlus } from "lucide-react";
 import { ModalCadastroUsuario } from "./ModalCadastroUsuario";
 import type {Role, Usuario} from "./types";
 import { ROTULO_ROLE } from "./utils";
 import ModalRemoverUsuario from "./ModalRemoverUsuario";
 import { ModalEditarUsuario } from "./ModalEditarUsuario";
 import { Paginacao } from "@/components/Paginacao";
-import { Input } from "@/components/ui/input";
 import { usePaginacao } from "@/hooks/usePaginacao";
 import { Botao } from "@/components/base/Botao";
 import { BotaoLink } from "@/components/base/BotaoLink";
 import { Selo } from "@/components/base/Selo";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { CampoBusca } from "@/components/form/CampoBusca";
 
 const GRID = "md:grid md:grid-cols-[2fr_1fr_2fr_1.3fr_6rem] md:items-center md:gap-4";
 
@@ -68,16 +68,13 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                     <p className="mt-1 text-sm text-slate-700">Gerencie as contas e os perfis de acesso do sistema.</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-3">
-                    <div className="relative">
-                        <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-slate-500" />
-                        <Input
-                            value={busca}
-                            onChange={(e) => setBusca(e.target.value)}
-                            placeholder="Buscar por nome, e-mail ou matrícula"
-                            aria-label="Buscar usuário por nome, e-mail ou matrícula"
-                            className="h-10 w-72 pl-9"
-                        />
-                    </div>
+                    <CampoBusca
+                        rotulo="Buscar usuário por nome, e-mail ou matrícula"
+                        placeholder="Buscar por nome, e-mail ou matrícula"
+                        value={busca}
+                        onChange={(e) => setBusca(e.target.value)}
+                        classeContainer="w-72"
+                    />
                     <Botao
                         tamanho="compacto"
                         onClick={() => setCadastrando(true)}

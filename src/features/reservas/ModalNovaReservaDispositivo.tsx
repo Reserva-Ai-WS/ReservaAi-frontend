@@ -1,14 +1,14 @@
 "use client";
 
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { ChevronDown, Minus, Plus } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Campo, classeCampo } from "@/components/form/Campo";
+import { CampoTexto } from "@/components/form/CampoTexto";
+import { CampoSelect } from "@/components/form/CampoSelect";
+import { SeletorQuantidade } from "@/components/form/SeletorQuantidade";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { solicitarReservaDispositivo } from "./api";
-import { cn } from "@/lib/utils";
 import { consultarDispositivosDisponiveis } from "./disponibilidade";
 import { dataComAntecedencia } from "./novaReserva";
 import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado, ehFimDeSemana } from "./contrato";
@@ -25,24 +25,6 @@ interface Props {
     open: boolean;
     onOpenChange: (aberto: boolean) => void;
     tipoInicial?: string;
-}
-
-function Seletor({ id, valor, desabilitado, erro, onChange, children }: {
-    id: string; valor: string; desabilitado: boolean; erro?: string;
-    onChange: (valor: string) => void; children: ReactNode;
-}) {
-    return (
-        <div className="relative">
-            <select
-                id={id} value={valor} disabled={desabilitado} onChange={(e) => onChange(e.target.value)}
-                aria-invalid={!!erro} aria-describedby={erro ? `${id}-erro` : undefined}
-                className={`${classeCampo(erro)} cursor-pointer disabled:cursor-not-allowed appearance-none pr-11 ${valor ? "" : "text-slate-400"}`}
-            >
-                {children}
-            </select>
-            <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2" />
-        </div>
-    );
 }
 
 function Formulario({ tipoInicial, onCancelar, onSucesso }: {
@@ -145,75 +127,78 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
         }
     }
 
-    const botaoQtd = "grid size-12 place-items-center cursor-pointer disabled:cursor-not-allowed rounded-xl border border-[#2a2275] bg-white text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-40";
-
     return (
         <form onSubmit={enviar} noValidate className="mt-4 space-y-4">
-            <Campo id="tipo" rotulo="Dispositivo" erro={erros.tipo}>
-                <Seletor id="tipo" valor={valores.tipo} desabilitado={enviando} erro={erros.tipo}
-                         onChange={(v) => alterar("tipo", v)}>
-                    <option value="" disabled>Selecione</option>
-                    {DISPOSITIVOS.map((d) => <option key={d.id} value={d.id} className="text-[#151520]">{d.rotulo}</option>)}
-                </Seletor>
-            </Campo>
+            <CampoSelect
+                id="tipo"
+                rotulo="Dispositivo"
+                value={valores.tipo}
+                disabled={enviando}
+                onChange={(e) => alterar("tipo", e.target.value)}
+                opcoes={DISPOSITIVOS.map((d) => ({ valor: d.id, rotulo: d.rotulo }))}
+                erro={erros.tipo}
+            />
 
-            <Campo id="quantidade" rotulo="Quantidade" erro={erros.quantidade}>
-                <div className="flex flex-wrap items-center gap-3">
-                    <button type="button" aria-label="Diminuir quantidade" className={botaoQtd}
-                            disabled={enviando || atual <= 1}
-                            onClick={() => alterar("quantidade", String(Math.max(1, atual - 1)))}>
-                        <Minus className="size-4" />
-                    </button>
-                    <input
-                        id="quantidade" inputMode="numeric" value={String(quantidadeFinal)} disabled={enviando}
-                        onChange={(e) => {
-                            const digitado = e.target.value.replace(/\D/g, "").slice(0, 4);
-                            const limitado = disponivel !== null && disponivel >= 1 && Number(digitado) > disponivel
-                                ? String(disponivel)
-                                : digitado;
-                            alterar("quantidade", limitado);
-                        }}
-                        aria-invalid={!!erros.quantidade} aria-describedby={erros.quantidade ? "quantidade-erro" : undefined}
-                        className={cn(classeCampo(erros.quantidade), "w-24 shrink-0 px-2 text-center")}
-                    />
-                    <button type="button" aria-label="Aumentar quantidade" className={botaoQtd}
-                            disabled={enviando || buscando || (disponivel !== null && atual >= disponivel)}
-                            onClick={() => alterar("quantidade", String(atual + 1))}>
-                        <Plus className="size-4" />
-                    </button>
+            <SeletorQuantidade
+                id="quantidade"
+                rotulo="Quantidade"
+                valor={quantidadeFinal}
+                onChange={(n) => alterar("quantidade", String(n))}
+                max={disponivel}
+                disabled={enviando}
+                aumentarDesabilitado={buscando}
+                erro={erros.quantidade}
+            >
+                <Aviso aria-live="polite" className="min-h-0 min-w-[12rem] flex-1">{textoEstoque()}</Aviso>
+            </SeletorQuantidade>
 
-                    <Aviso aria-live="polite" className="min-h-0 min-w-[12rem] flex-1">{textoEstoque()}</Aviso>
-                </div>
-            </Campo>
-
-            <Campo id="data" rotulo="Data" erro={erros.data}>
-                <input id="data" type="date" min={dataComAntecedencia(0)} value={valores.data} disabled={enviando}
-                       onChange={(e) => alterar("data", e.target.value)}
-                       aria-invalid={!!erros.data} aria-describedby={erros.data ? "data-erro" : undefined}
-                       className={classeCampo(erros.data)} />
-            </Campo>
+            <CampoTexto
+                id="data"
+                rotulo="Data"
+                type="date"
+                min={dataComAntecedencia(0)}
+                value={valores.data}
+                disabled={enviando}
+                onChange={(e) => alterar("data", e.target.value)}
+                erro={erros.data}
+            />
 
             <div className="grid grid-cols-2 gap-4">
-                <Campo id="horaInicio" rotulo="Horário - Início" erro={erros.horaInicio}>
-                    <input id="horaInicio" type="time" min={HORA_MIN} max={HORA_MAX} value={valores.horaInicio} disabled={enviando}
-                           onChange={(e) => alterar("horaInicio", e.target.value)}
-                           aria-invalid={!!erros.horaInicio} aria-describedby={erros.horaInicio ? "horaInicio-erro" : undefined}
-                           className={classeCampo(erros.horaInicio)} />
-                </Campo>
-                <Campo id="horaFim" rotulo="Horário - Fim" erro={erros.horaFim}>
-                    <input id="horaFim" type="time" min={HORA_MIN} max={HORA_MAX} value={valores.horaFim} disabled={enviando}
-                           onChange={(e) => alterar("horaFim", e.target.value)}
-                           aria-invalid={!!erros.horaFim} aria-describedby={erros.horaFim ? "horaFim-erro" : undefined}
-                           className={classeCampo(erros.horaFim)} />
-                </Campo>
+                <CampoTexto
+                    id="horaInicio"
+                    rotulo="Horário - Início"
+                    type="time"
+                    min={HORA_MIN}
+                    max={HORA_MAX}
+                    value={valores.horaInicio}
+                    disabled={enviando}
+                    onChange={(e) => alterar("horaInicio", e.target.value)}
+                    erro={erros.horaInicio}
+                />
+                <CampoTexto
+                    id="horaFim"
+                    rotulo="Horário - Fim"
+                    type="time"
+                    min={HORA_MIN}
+                    max={HORA_MAX}
+                    value={valores.horaFim}
+                    disabled={enviando}
+                    onChange={(e) => alterar("horaFim", e.target.value)}
+                    erro={erros.horaFim}
+                />
             </div>
 
-            <Campo id="justificativa" rotulo="Finalidade" erro={erros.justificativa}>
-                <input id="justificativa" value={valores.justificativa} disabled={enviando} maxLength={500} autoComplete="off"
-                       onChange={(e) => alterar("justificativa", e.target.value)}
-                       aria-invalid={!!erros.justificativa} aria-describedby={erros.justificativa ? "justificativa-erro" : undefined}
-                       placeholder="Ex.: Aula prática, reunião de equipe" className={classeCampo(erros.justificativa)} />
-            </Campo>
+            <CampoTexto
+                id="justificativa"
+                rotulo="Finalidade"
+                value={valores.justificativa}
+                disabled={enviando}
+                maxLength={500}
+                autoComplete="off"
+                onChange={(e) => alterar("justificativa", e.target.value)}
+                placeholder="Ex.: Aula prática, reunião de equipe"
+                erro={erros.justificativa}
+            />
 
             <Aviso>Se a quantidade pedida não estiver disponível no período, o sistema avisa antes de enviar a solicitação</Aviso>
 

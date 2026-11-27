@@ -5,12 +5,12 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
-import { Campo, classeCampo } from "@/components/form/Campo";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { CampoTexto } from "@/components/form/CampoTexto";
 
 // Must match the backend enum Decision (check the real value: REJECTED, REFUSED, DENIED...)
 const DECISION_REJECTED = "REJECTED";
@@ -105,24 +105,21 @@ export function ModalRecusarReserva({ reservationId, stage, onClose }: Props) {
                 <DialogDescription className="text-base text-[#151520]">WEG - Salas</DialogDescription>
 
                 <form onSubmit={submit} noValidate className="mt-6 space-y-5">
-                    <Campo id="reason" rotulo="Descrição da recusa" erro={fieldError}>
-                        <input
-                            id="reason"
-                            value={reason}
-                            disabled={loading}
-                            maxLength={500}
-                            autoComplete="off"
-                            placeholder="Digite algo"
-                            onChange={(e) => {
-                                setReason(e.target.value);
-                                setFieldError(undefined);
-                                setError(null);
-                            }}
-                            aria-invalid={!!fieldError}
-                            aria-describedby={fieldError ? "reason-erro" : undefined}
-                            className={classeCampo(fieldError)}
-                        />
-                    </Campo>
+                    <CampoTexto
+                        id="reason"
+                        rotulo="Descrição da recusa"
+                        value={reason}
+                        disabled={loading}
+                        maxLength={500}
+                        autoComplete="off"
+                        placeholder="Digite algo"
+                        onChange={(e) => {
+                            setReason(e.target.value);
+                            setFieldError(undefined);
+                            setError(null);
+                        }}
+                        erro={fieldError}
+                    />
 
                     <Aviso>O usuário será notificado informando a descrição do motivo da recusa</Aviso>
 

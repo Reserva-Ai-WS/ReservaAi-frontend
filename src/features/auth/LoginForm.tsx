@@ -2,18 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import {useState} from "react";
 import { autenticar } from "./api";
 import { ResetPasswordForm } from "./ResetPasswordForm";
 import { RecuperarSenhaForm } from "./RecuperarSenhaForm";
 import { Botao } from "@/components/base/Botao";
+import { CampoTexto } from "@/components/form/CampoTexto";
+import { CampoSenha } from "@/components/form/CampoSenha";
 
 export function LoginForm() {
     const router = useRouter();
-    const [mostrar, setMostrar] = useState(false);
     const [recuperando, setRecuperando] = useState(false);
     const [troca, setTroca] = useState<{ username: string; temporaryPassword: string } | null>(null);
 
@@ -63,21 +62,23 @@ export function LoginForm() {
 
     return (
         <form onSubmit={entrar} className="mt-8 space-y-5">
-            <div className="space-y-2">
-                <label htmlFor="username" className="block text-base font-semibold text-[#151520]">Identificação de Usuário ou E-mail:</label>
-                <Input id="username" name="username" type="text" placeholder="Digite aqui..." required className="h-11 rounded-lg border-[#4b3f8a] bg-[#f6f5fb] px-4 placeholder:text-[#979797]" />
-            </div>
+            <CampoTexto
+                id="username"
+                name="username"
+                rotulo="Identificação de Usuário ou E-mail:"
+                tamanho="compacto"
+                placeholder="Digite aqui..."
+                required
+            />
 
-            <div className="space-y-2">
-                <label htmlFor="password" className="block text-base font-semibold text-[#151520]">Senha:</label>
-
-                <div className="relative">
-                    <Input id="password" name="password" type={mostrar ? "text" : "password"} placeholder="Digite aqui..." required className="h-11 rounded-lg border-[#4b3f8a] bg-[#f6f5fb] px-4 placeholder:text-[#979797]" />
-                    <button type="button" onClick={() => setMostrar(!mostrar)} aria-label={mostrar ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#4b3f8a]">
-                        {mostrar ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                </div>
-            </div>
+            <CampoSenha
+                id="password"
+                name="password"
+                rotulo="Senha:"
+                tamanho="compacto"
+                placeholder="Digite aqui..."
+                required
+            />
 
             <Botao type="submit" className="mt-2 w-full h-11">Acessar</Botao>
 

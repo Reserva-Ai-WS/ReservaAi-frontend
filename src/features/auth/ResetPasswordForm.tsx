@@ -2,11 +2,10 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Eye, EyeOff } from "lucide-react";
-import { Input } from "@/components/ui/input";
 import { definirPrimeiraSenha, type ResultadoPrimeiroAcesso } from "./api";
 import { Botao } from "@/components/base/Botao";
 import { BotaoLink } from "@/components/base/BotaoLink";
+import { CampoSenha } from "@/components/form/CampoSenha";
 
 export const SENHA_MIN = 6;
 export const SENHA_MAX = 72;
@@ -41,14 +40,9 @@ interface Props {
     onVoltar: () => void;
 }
 
-const CAMPO = "h-11 rounded-lg border-[#4b3f8a] bg-[#f6f5fb] px-4 placeholder:text-[#979797]";
-const CAMPO_COM_ERRO = "h-11 rounded-lg border-red-600 bg-red-50 px-4 placeholder:text-[#979797]";
-
 export function ResetPasswordForm({ username = "", temporaryPassword = "", enviar, aviso, onSucesso, onVoltar }: Props) {
     const [senha, setSenha] = useState("");
     const [repita, setRepita] = useState("");
-    const [mostrar1, setMostrar1] = useState(false);
-    const [mostrar2, setMostrar2] = useState(false);
     const [erros, setErros] = useState<ErrosNovaSenha>({});
     const [enviando, setEnviando] = useState(false);
 
@@ -93,41 +87,29 @@ export function ResetPasswordForm({ username = "", temporaryPassword = "", envia
         <form onSubmit={redefinir} noValidate className="mt-8 space-y-5">
             <p className="text-base text-[#151520]">{aviso ?? "Sua senha é provisória. Crie uma nova senha para continuar."}</p>
 
-            <div className="space-y-2">
-                <label htmlFor="nova-senha" className="block text-base font-semibold text-[#151520]">Nova Senha:</label>
+            <CampoSenha
+                id="nova-senha"
+                name="novaSenha"
+                rotulo="Nova Senha:"
+                tamanho="compacto"
+                placeholder="Digite aqui..."
+                value={senha}
+                disabled={enviando}
+                onChange={(e) => setSenha(e.target.value)}
+                erro={erros.senha}
+            />
 
-                <div className="relative">
-                    <Input
-                        id="nova-senha" name="novaSenha" type={mostrar1 ? "text" : "password"}
-                        placeholder="Digite aqui..." value={senha} disabled={enviando}
-                        onChange={(e) => setSenha(e.target.value)}
-                        aria-invalid={!!erros.senha} aria-describedby={erros.senha ? "nova-senha-erro" : undefined}
-                        className={erros.senha ? CAMPO_COM_ERRO : CAMPO}
-                    />
-                    <button type="button" onClick={() => setMostrar1(!mostrar1)} aria-label={mostrar1 ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#4b3f8a]">
-                        {mostrar1 ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                </div>
-                {erros.senha && <p id="nova-senha-erro" role="alert" className="text-sm text-red-600">{erros.senha}</p>}
-            </div>
-
-            <div className="space-y-2">
-                <label htmlFor="repita-senha" className="block text-base font-semibold text-[#151520]">Repita a Senha:</label>
-
-                <div className="relative">
-                    <Input
-                        id="repita-senha" name="repitaSenha" type={mostrar2 ? "text" : "password"}
-                        placeholder="Digite aqui..." value={repita} disabled={enviando}
-                        onChange={(e) => setRepita(e.target.value)}
-                        aria-invalid={!!erros.repita} aria-describedby={erros.repita ? "repita-senha-erro" : undefined}
-                        className={erros.repita ? CAMPO_COM_ERRO : CAMPO}
-                    />
-                    <button type="button" onClick={() => setMostrar2(!mostrar2)} aria-label={mostrar2 ? "Ocultar senha" : "Mostrar senha"} className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-[#4b3f8a]">
-                        {mostrar2 ? <EyeOff size={18} /> : <Eye size={18} />}
-                    </button>
-                </div>
-                {erros.repita && <p id="repita-senha-erro" role="alert" className="text-sm text-red-600">{erros.repita}</p>}
-            </div>
+            <CampoSenha
+                id="repita-senha"
+                name="repitaSenha"
+                rotulo="Repita a Senha:"
+                tamanho="compacto"
+                placeholder="Digite aqui..."
+                value={repita}
+                disabled={enviando}
+                onChange={(e) => setRepita(e.target.value)}
+                erro={erros.repita}
+            />
 
             <Botao
                 type="submit"

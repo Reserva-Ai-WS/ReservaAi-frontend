@@ -18,6 +18,7 @@ import { type DeviceRole } from "@/lib/auth/device.permission";
 import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
+import { CampoSelect } from "@/components/form/CampoSelect";
 
 interface RemoverSalaDialogProps {
     open: boolean;
@@ -141,38 +142,19 @@ export function RemoverSalaDialog({
                     </DialogHeader>
 
                     <div className="space-y-[18px]">
-                        <div className="space-y-[7px]">
-                            <label
-                                htmlFor="room-remove-select"
-                                className="block font-[family-name:var(--font-poppins)] text-[16px] font-semibold leading-5 text-[#171721]"
-                            >
-                                Sala
-                            </label>
-
-                            <select
-                                id="room-remove-select"
-                                value={roomId}
-                                disabled={saving || loading}
-                                onChange={(event) => setRoomId(event.target.value)}
-                                className="h-[55px] w-full cursor-pointer disabled:cursor-not-allowed appearance-none rounded-[13px] border border-[#272477] bg-[#f7f7fb] px-[25px] pr-12 font-[family-name:var(--font-poppins)] text-[16px] text-[#171721] outline-none focus:ring-2 focus:ring-[#073780]/20 disabled:opacity-60"
-                                style={{
-                                    backgroundImage:
-                                        "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%230b0b0b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")",
-                                    backgroundPosition: "right 22px center",
-                                    backgroundRepeat: "no-repeat",
-                                }}
-                            >
-                                <option value="" disabled>
-                                    {loading ? "Carregando salas..." : "Selecione"}
-                                </option>
-
-                                {(rooms ?? []).map((room) => (
-                                    <option key={room.id} value={room.id}>
-                                        {room.location} ({room.capacity} pessoas)
-                                    </option>
-                                ))}
-                            </select>
-                        </div>
+                        <CampoSelect
+                            id="room-remove-select"
+                            rotulo="Sala"
+                            tamanho="grande"
+                            placeholder={loading ? "Carregando salas..." : "Selecione"}
+                            value={roomId}
+                            disabled={saving || loading}
+                            onChange={(event) => setRoomId(event.target.value)}
+                            opcoes={(rooms ?? []).map((room) => ({
+                                valor: room.id,
+                                rotulo: `${room.location} (${room.capacity} pessoas)`,
+                            }))}
+                        />
 
                         <Aviso>
                             A sala removida deixará de aparecer para

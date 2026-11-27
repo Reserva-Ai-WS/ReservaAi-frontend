@@ -1,8 +1,7 @@
 "use client";
 import { SCROLL } from "@/lib/scrollbar";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { ChevronDown } from "lucide-react";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cadastrarUsuario } from "./api";
@@ -12,31 +11,10 @@ import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { CampoTexto } from "@/components/form/CampoTexto";
+import { CampoSelect } from "@/components/form/CampoSelect";
 
 const VAZIO: NovoUsuario = { name: "", registration: "", email: "", role: ""};
-
-const campo = (erro?: string) =>
-    `h-12 w-full rounded-xl border px-4 text-base placeholder:text-slate-400 focus:outline-none focus:ring-2 ${
-        erro
-            ? "border-red-600 bg-red-50 focus:ring-red-300"
-            : "border-[#2a2275] bg-[#f6f5fc] focus:ring-[#0b3a78]/40"
-    }`;
-
-function Campo({ id, rotulo, erro, dica, children }: {
-    id: string; rotulo: string; erro?: string; dica?: string; children: ReactNode;
-}) {
-    return (
-        <div className="space-y-2">
-            <label htmlFor={id} className="block text-base font-semibold text-[#151520]">{rotulo}</label>
-            {children}
-            {erro ? (
-                <p id={`${id}-erro`} role="alert" className="text-sm text-red-600">{erro}</p>
-            ) : (
-                dica && <p className="text-sm text-[#151520]">{dica}</p>
-            )}
-        </div>
-    );
-}
 
 function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSucesso: () => void }) {
     const [valores, setValores] = useState<NovoUsuario>(VAZIO);
@@ -53,8 +31,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
         id: nome,
         value: valores[nome],
         disabled: enviando,
-        "aria-invalid": !!erros[nome],
-        "aria-describedby": erros[nome] ? `${nome}-erro` : undefined,
+        erro: erros[nome],
     });
 
     async function enviar(e: FormEvent) {
@@ -87,38 +64,43 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
 
     return (
         <form onSubmit={enviar} noValidate className="mt-6 space-y-5">
-            <Campo id="name" rotulo="Nome completo" erro={erros.name}>
-                <input {...props("name")} onChange={(e) => alterar("name", e.target.value)}
-                       placeholder="Ex.: Maria da Silva" autoComplete="off" className={campo(erros.name)} />
-            </Campo>
+            <CampoTexto
+                {...props("name")}
+                rotulo="Nome completo"
+                onChange={(e) => alterar("name", e.target.value)}
+                placeholder="Ex.: Maria da Silva"
+                autoComplete="off"
+            />
 
             <div className="grid gap-5 sm:grid-cols-2">
-                <Campo id="registration" rotulo="Número de cadastro" erro={erros.registration}>
-                    <input {...props("registration")} onChange={(e) => alterar("registration", e.target.value.replace(/\D/g, "").slice(0, 5))}
-                           inputMode="numeric"
-                           maxLength={5}
-                           pattern="\d{5}"
-                           placeholder="00000" autoComplete="off" className={campo(erros.registration)} />
-                </Campo>
+                <CampoTexto
+                    {...props("registration")}
+                    rotulo="Número de cadastro"
+                    onChange={(e) => alterar("registration", e.target.value.replace(/\D/g, "").slice(0, 5))}
+                    inputMode="numeric"
+                    maxLength={5}
+                    pattern="\d{5}"
+                    placeholder="00000"
+                    autoComplete="off"
+                />
 
-                <Campo id="role" rotulo="Perfil" erro={erros.role}>
-                    <div className="relative">
-                        <select {...props("role")} onChange={(e) => alterar("role", e.target.value as Role)}
-                                className={`${campo(erros.role)} cursor-pointer appearance-none pr-11 ${valores.role ? "" : "text-slate-400"}`}>
-                            <option value="" disabled>Selecione</option>
-                            {ROLES.map((r) => (
-                                <option key={r} value={r} className="text-[#151520]">{ROTULO_ROLE[r]}</option>
-                            ))}
-                        </select>
-                        <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2" />
-                    </div>
-                </Campo>
+                <CampoSelect
+                    {...props("role")}
+                    rotulo="Perfil"
+                    onChange={(e) => alterar("role", e.target.value as Role)}
+                    opcoes={ROLES.map((r) => ({ valor: r, rotulo: ROTULO_ROLE[r] }))}
+                />
             </div>
 
-            <Campo id="email" rotulo="E-mail" erro={erros.email} dica="Será usado para o login e para redefinição de senha">
-                <input {...props("email")} onChange={(e) => alterar("email", e.target.value)}
-                       type="email" placeholder="nome@weg.net" autoComplete="off" className={campo(erros.email)} />
-            </Campo>
+            <CampoTexto
+                {...props("email")}
+                rotulo="E-mail"
+                dica="Será usado para o login e para redefinição de senha"
+                onChange={(e) => alterar("email", e.target.value)}
+                type="email"
+                placeholder="nome@weg.net"
+                autoComplete="off"
+            />
 
             <Aviso>
                 O usuário terá acesso ao sistema conforme o <b>perfil</b> escolhido.<br />
