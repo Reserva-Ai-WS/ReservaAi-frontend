@@ -3,12 +3,13 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { DoorOpen } from "lucide-react";
 import { lerProblema, mensagemDe } from "@/lib/problem";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+import { IconeRecurso } from "@/components/card/IconeRecurso";
+import { CardResumo } from "@/components/card/CardResumo";
 
 /* ------------------------------------------------------------------ */
 /* Types — map your own reservation type into this shape               */
@@ -101,26 +102,12 @@ export function ModalAprovarReserva({ reserva, stage, onClose }: Props) {
         >
             {reserva && (
                 <div className="mt-4 space-y-5">
-                    <div className="rounded-2xl bg-[#f5f6f8] p-4 sm:px-6 sm:py-5">
-                        <div className="flex items-center gap-4">
-                            <span
-                                aria-hidden="true"
-                                className="grid size-14 flex-none place-items-center rounded-lg bg-[#06065a] text-white"
-                            >
-                                <DoorOpen className="size-8" />
-                            </span>
-                            <div className="min-w-0">
-                                <p className="break-words text-xl font-bold text-[#0b0b5e]">{reserva.roomName}</p>
-                                <p className="mt-0.5 text-sm font-medium text-[#8a8f9c]">
-                                    {formatDate(reserva.startAt)} · {formatTime(reserva.startAt)} às{" "}
-                                    {formatTime(reserva.endAt)}
-                                </p>
-                            </div>
-                        </div>
-                        <p className="mt-3 break-words text-sm text-[#8a8f9c]">
-                            {reserva.requesterName} · {reserva.requesterRole} · {reserva.purpose}
-                        </p>
-                    </div>
+                    <CardResumo
+                        icone={<IconeRecurso tipo="SALA" />}
+                        titulo={reserva.roomName}
+                        subtitulo={`${formatDate(reserva.startAt)} · ${formatTime(reserva.startAt)} às ${formatTime(reserva.endAt)}`}
+                        detalhe={`${reserva.requesterName} · ${reserva.requesterRole} · ${reserva.purpose}`}
+                    />
 
                     <Aviso>O usuário poderá usar a sala na data escolhida</Aviso>
 

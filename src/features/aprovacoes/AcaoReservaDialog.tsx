@@ -2,7 +2,6 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { ICON_BY_TYPE } from "@/features/reservas/CancelarReserva";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { executarAcaoReserva } from "./acao";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
@@ -13,6 +12,8 @@ import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoTextoLongo } from "@/components/form/CampoTextoLongo";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+import { IconeRecurso } from "@/components/card/IconeRecurso";
+import { CardResumo } from "@/components/card/CardResumo";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -71,7 +72,6 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
     }
 
     if (acao === "CANCELAR") {
-        const Icone = ICON_BY_TYPE[r.tipo];
         const recurso = r.tipo === "SALA" ? "a sala" : "o dispositivo";
 
         return (
@@ -82,28 +82,17 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
                 subtitulo={`Reserva de ${r.solicitanteNome}`}
                 bloqueado={enviando}
             >
-                <div className="rounded-2xl bg-[#F4F5F8] p-4 sm:px-9 sm:py-5">
-                    <div className="flex items-center gap-4">
-                        <span
-                            aria-hidden
-                            className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#00064F] text-white"
-                        >
-                            <Icone className="size-7" />
-                        </span>
-
-                        <div className="min-w-0">
-                            <p className="truncate text-lg font-semibold text-[#00064F] sm:text-xl">{r.recurso}</p>
-                            <p className="text-sm font-medium text-[#9A9CA6]">
-                                {formatarPeriodo(r.inicio, r.fim)}
-                                {r.quantidade !== null && ` . ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
-                            </p>
-                        </div>
-                    </div>
-
-                    <p className="mt-3 text-sm font-medium text-[#9A9CA6]">
-                        {descreverSolicitante(r)}
-                    </p>
-                </div>
+                <CardResumo
+                    icone={<IconeRecurso tipo={r.tipo} />}
+                    titulo={r.recurso}
+                    subtitulo={
+                        <>
+                            {formatarPeriodo(r.inicio, r.fim)}
+                            {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
+                        </>
+                    }
+                    detalhe={descreverSolicitante(r)}
+                />
 
                 <Aviso>O usuário não poderá usar {recurso} na data escolhida</Aviso>
 

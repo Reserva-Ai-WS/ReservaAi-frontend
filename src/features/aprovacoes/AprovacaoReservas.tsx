@@ -3,8 +3,7 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
-import type { TipoReserva } from "@/features/reservas/types";
+import { CircleCheck } from "lucide-react";
 import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } from "@/features/reservas/ModalAprovarReserva";
 import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
@@ -13,8 +12,7 @@ import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtr
 import { Botao } from "@/components/base/Botao";
 import { Selo } from "@/components/base/Selo";
 import { MensagemErro } from "@/components/base/MensagemErro";
-
-const ICONE: Record<TipoReserva, LucideIcon> = { SALA: DoorOpen, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
+import { CardAprovacao } from "@/components/card/CardAprovacao";
 
 function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
@@ -47,34 +45,25 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
 }
 
 function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
-    const Icone = ICONE[r.tipo];
     return (
-        <li className="rounded-xl bg-white p-4 shadow-sm">
-            <div className="flex items-start gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#0b0b5e] text-white">
-                    <Icone className="size-5" />
-                </span>
-                <div className="min-w-0">
-                    <h3 className="truncate font-bold text-[#0b0b5e]">{r.recurso}</h3>
-                    <p className="text-xs text-slate-600">
-                        {formatarPeriodo(r.inicio, r.fim)}
-                        {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
-                    </p>
-                </div>
-            </div>
-
-            <p className="mt-3 text-xs text-slate-500">{descreverSolicitante(r)}</p>
-
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-2">
+        <CardAprovacao
+            tipo={r.tipo}
+            titulo={r.recurso}
+            periodo={
+                <>
+                    {formatarPeriodo(r.inicio, r.fim)}
+                    {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
+                </>
+            }
+            solicitante={descreverSolicitante(r)}
+            selos={
+                <>
                     <Selo cor="azul" formato="etiquetaPequena">{ROTULO_TIPO[r.tipo]}</Selo>
-                    {r.preAprovadaSenai && (
-                        <Selo cor="marinho" formato="etiquetaPequena">Pré-Aprovado pelo SENAI</Selo>
-                    )}
-                </div>
-                <div className="flex gap-2">{acoes}</div>
-            </div>
-        </li>
+                    {r.preAprovadaSenai && <Selo cor="marinho" formato="etiquetaPequena">Pré-Aprovado pelo SENAI</Selo>}
+                </>
+            }
+            acoes={acoes}
+        />
     );
 }
 

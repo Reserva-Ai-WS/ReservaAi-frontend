@@ -9,6 +9,7 @@ import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+import { CardResumo } from "@/components/card/CardResumo";
 
 export { removeUser };
 
@@ -72,20 +73,18 @@ export default function ModalRemoverUsuario({
         >
             {user && (
                 <>
-                    <div className="flex items-center gap-4 rounded-2xl bg-[#f5f6f8] px-4 py-3.5 sm:px-[1.4rem] sm:py-4">
-                        <span
-                            aria-hidden="true"
-                            className="grid h-[3.4rem] w-[3.4rem] flex-none place-items-center rounded-full bg-[#06065a] text-[1.3rem] font-medium text-white sm:h-[4.2rem] sm:w-[4.2rem] sm:text-[1.6rem]"
-                        >
-                            {initials(user.name)}
-                        </span>
-                        <div className="min-w-0">
-                            <p className="break-words text-xl font-medium">{user.name}</p>
-                            <p className="mt-0.5 break-words text-sm text-[#8a8f9c]">
-                                {user.registration} - {user.email} - {ROTULO_ROLE[user.role]}
-                            </p>
-                        </div>
-                    </div>
+                    <CardResumo
+                        icone={
+                            <span
+                                aria-hidden="true"
+                                className="grid size-14 shrink-0 place-items-center rounded-full bg-[#00064F] text-[1.3rem] font-medium text-white"
+                            >
+                                {initials(user.name)}
+                            </span>
+                        }
+                        titulo={user.name}
+                        subtitulo={`${user.registration} - ${user.email} - ${ROTULO_ROLE[user.role]}`}
+                    />
 
                     <Aviso>
                         <div className="flex flex-col gap-1">

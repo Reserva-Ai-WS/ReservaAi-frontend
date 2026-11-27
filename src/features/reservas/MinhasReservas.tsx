@@ -9,10 +9,8 @@ import { useRouter } from "next/navigation";
 import {
     CalendarDays,
     CalendarX,
-    Headphones,
     Laptop,
     ChevronDown,
-    Tablet,
     Users,
     type LucideIcon,
     DoorOpen
@@ -20,14 +18,13 @@ import {
 import { CancelarReservaDialog } from "./CancelarReserva";
 import { DetalhesDialog } from "./ReservaDialogs";
 import { StatusBadge } from "./StatusBadge";
-import type { Reserva, TipoReserva } from "./types";
+import type { Reserva } from "./types";
 import { ehSala, filtrar, formatarDataHora, podeCancelar, rotuloTipo, type Aba, type Periodo } from "./utils";
 import { Botao } from "@/components/base/Botao";
 import { Selo } from "@/components/base/Selo";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoBusca } from "@/components/form/CampoBusca";
-
-const ICONE: Record<TipoReserva, LucideIcon> = { SALA: Users, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
+import { IconeRecurso } from "@/components/card/IconeRecurso";
 
 const ABAS: { id: Aba; label: string; Icone: LucideIcon }[] = [
     { id: "TODAS", label: "Todas", Icone: CalendarDays },
@@ -148,7 +145,6 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 ) : (
                     <ul ref={listaRef} className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 ${SCROLL}`}>
                         {itens.map((r) => {
-                            const Icone = ICONE[r.tipo];
                             const sala = ehSala(r);
                             return (
                                 <li
@@ -157,9 +153,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                                     className={`shrink-0 cursor-pointer rounded-xl border border-slate-300 bg-white p-4 transition-colors hover:bg-slate-50 md:px-6 ${GRID}`}
                                 >
                                     <div className="flex items-center gap-3">
-                                        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-blue-50 text-[#0b3a78]">
-                                            <Icone className="size-5" />
-                                        </span>
+                                        <IconeRecurso tipo={r.tipo} variante="claro" tamanho="pequeno" />
                                         <div className="min-w-0">
                                             <button
                                                 type="button"
