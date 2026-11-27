@@ -5,23 +5,16 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check } from "lucide-react";
 
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cn } from "@/lib/utils";
 import { alterarDisponibilidadeSala, listarSalas } from "./api";
 import type { RoomResponse } from "./types";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoSelect } from "@/components/form/CampoSelect";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 interface Props {
     open: boolean;
@@ -117,125 +110,84 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
     }
 
     return (
-        <Dialog
-            open={open}
-            onOpenChange={(nextOpen) => {
-                if (!nextOpen) {
-                    closeDialog();
-                }
-            }}
+        <ModalBase
+            aberto={open}
+            onFechar={closeDialog}
+            titulo="Alterar sala"
+            subtitulo="WEG - Salas"
+            tamanho="grande"
+            bloqueado={saving}
+            onSubmit={handleSubmit}
+            noValidate
         >
-            <DialogContent
-                showCloseButton={false}
-                className={`w-[calc(100%-24px)] max-w-[646px] gap-0 rounded-[34px] border-0 bg-white p-0 ${FONTE} text-[#171721] shadow-none outline-none ring-0 sm:max-w-[646px]`}
-                onInteractOutside={(event) => {
-                    if (saving) event.preventDefault();
-                }}
-                onEscapeKeyDown={(event) => {
-                    if (saving) event.preventDefault();
-                }}
-            >
-                <form
-                    onSubmit={handleSubmit}
-                    noValidate
-                    className="relative px-6 pb-7 pt-9 sm:px-[50px] sm:pb-[50px] sm:pt-[38px]"
-                >
-                    <BotaoFechar onClick={closeDialog} disabled={saving} />
+            <div className="space-y-[18px]">
+                <CampoSelect
+                    id="room-edit-select"
+                    rotulo="Sala"
+                    tamanho="grande"
+                    placeholder={loading ? "Carregando salas..." : "Selecione"}
+                    value={roomId}
+                    disabled={saving || loading}
+                    onChange={(event) => {
+                        setRoomId(event.target.value);
+                        setErroGeral(null);
+                    }}
+                    opcoes={(rooms ?? []).map((room) => ({
+                        valor: room.id,
+                        rotulo: `${room.location} (${room.capacity} pessoas)`,
+                    }))}
+                />
 
-                    <DialogHeader className="mb-[39px] gap-0 pr-9 text-left">
-                        <DialogTitle className={`${FONTE} text-[27px] font-bold leading-tight tracking-[-0.7px] text-[#080b59] sm:text-[32px]`}>
-                            Alterar sala
-                        </DialogTitle>
+                <div className="space-y-[7px]">
+                    <p id="status-rotulo" className={`${FONTE} text-[16px] font-semibold leading-5 text-[#171721]`}>
+                        Status
+                    </p>
 
-                        <DialogDescription className={`mt-2 ${FONTE} text-[16px] leading-5 text-[#171721]`}>
-                            WEG - Salas
-                        </DialogDescription>
-                    </DialogHeader>
-
-                    <div className="space-y-[18px]">
-                        <CampoSelect
-                            id="room-edit-select"
-                            rotulo="Sala"
-                            tamanho="grande"
-                            placeholder={loading ? "Carregando salas..." : "Selecione"}
-                            value={roomId}
-                            disabled={saving || loading}
-                            onChange={(event) => {
-                                setRoomId(event.target.value);
-                                setErroGeral(null);
-                            }}
-                            opcoes={(rooms ?? []).map((room) => ({
-                                valor: room.id,
-                                rotulo: `${room.location} (${room.capacity} pessoas)`,
-                            }))}
-                        />
-
-                        <div className="space-y-[7px]">
-                            <p id="status-rotulo" className={`${FONTE} text-[16px] font-semibold leading-5 text-[#171721]`}>
-                                Status
-                            </p>
-
-                            <div role="group" aria-labelledby="status-rotulo" className="grid grid-cols-2 gap-3 sm:gap-[23px]">
-                                {STATUS.map((o) => {
-                                    const ativo = disponivel === o.valor;
-                                    return (
-                                        <button
-                                            key={o.rotulo}
-                                            type="button"
-                                            aria-pressed={ativo}
-                                            disabled={saving}
-                                            onClick={() => escolherStatus(o.valor)}
-                                            className={cn(
-                                                `flex h-[55px] cursor-pointer items-center justify-center gap-2 rounded-[13px] ${FONTE} text-[16px] font-bold transition disabled:cursor-not-allowed`,
-                                                o.classe,
-                                                ativo ? "ring-4 ring-[#0b0b5e]/50" : disponivel !== null && "opacity-50",
-                                            )}
-                                        >
-                                            {ativo && <Check className="size-5" />}
-                                            {o.rotulo}
-                                        </button>
-                                    );
-                                })}
-                            </div>
-
-                            {erroStatus && <p role="alert" className="text-sm text-red-600">{erroStatus}</p>}
-                        </div>
-
-                        <Aviso>
-                            {disponivel === true
-                                ? "O usuário volta a poder reservar esta sala"
-                                : "O usuário perde o acesso de reservar esta sala"}
-                        </Aviso>
-
-                        {erroGeral && (
-                            <MensagemErro>{erroGeral}</MensagemErro>
-                        )}
+                    <div role="group" aria-labelledby="status-rotulo" className="grid grid-cols-2 gap-3 sm:gap-[23px]">
+                        {STATUS.map((o) => {
+                            const ativo = disponivel === o.valor;
+                            return (
+                                <button
+                                    key={o.rotulo}
+                                    type="button"
+                                    aria-pressed={ativo}
+                                    disabled={saving}
+                                    onClick={() => escolherStatus(o.valor)}
+                                    className={cn(
+                                        `flex h-[55px] cursor-pointer items-center justify-center gap-2 rounded-[13px] ${FONTE} text-[16px] font-bold transition disabled:cursor-not-allowed`,
+                                        o.classe,
+                                        ativo ? "ring-4 ring-[#0b0b5e]/50" : disponivel !== null && "opacity-50",
+                                    )}
+                                >
+                                    {ativo && <Check className="size-5" />}
+                                    {o.rotulo}
+                                </button>
+                            );
+                        })}
                     </div>
 
-                    <div className="mt-5 flex flex-col-reverse gap-3 sm:mt-[19px] sm:flex-row sm:gap-[23px]">
-                        <Botao
-                            variante="secundario"
-                            tamanho="grande"
-                            disabled={saving}
-                            onClick={closeDialog}
-                            className="flex-1"
-                        >
-                            Cancelar
-                        </Botao>
+                    {erroStatus && <p role="alert" className="text-sm text-red-600">{erroStatus}</p>}
+                </div>
 
-                        <Botao
-                            type="submit"
-                            tamanho="grande"
-                            disabled={!roomId}
-                            carregando={saving}
-                            textoCarregando="Salvando..."
-                            className="flex-1"
-                        >
-                            Salvar alterações
-                        </Botao>
-                    </div>
-                </form>
-            </DialogContent>
-        </Dialog>
+                <Aviso>
+                    {disponivel === true
+                        ? "O usuário volta a poder reservar esta sala"
+                        : "O usuário perde o acesso de reservar esta sala"}
+                </Aviso>
+
+                {erroGeral && (
+                    <MensagemErro>{erroGeral}</MensagemErro>
+                )}
+            </div>
+
+            <RodapeModal
+                tamanho="grande"
+                onCancelar={closeDialog}
+                textoConfirmar="Salvar alterações"
+                carregando={saving}
+                textoCarregando="Salvando..."
+                confirmarDesabilitado={!roomId}
+            />
+        </ModalBase>
     );
 }

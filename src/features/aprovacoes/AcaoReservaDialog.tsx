@@ -2,18 +2,17 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { SCROLL } from "@/lib/scrollbar";
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { ICON_BY_TYPE } from "@/features/reservas/CancelarReserva";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { executarAcaoReserva } from "./acao";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, formatarPeriodo } from "./utils";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao, type VarianteBotao } from "@/components/base/Botao";
+import type { VarianteBotao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoTextoLongo } from "@/components/form/CampoTextoLongo";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 export interface AlvoAcao {
     reserva: ReservaAprovacao;
@@ -76,18 +75,13 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
         const recurso = r.tipo === "SALA" ? "a sala" : "o dispositivo";
 
         return (
-            <>
-                <BotaoFechar onClick={onClose} disabled={enviando} />
-
-                <DialogHeader className="pr-8 text-left">
-                    <DialogTitle className="text-3xl leading-tight font-bold text-[#00064F] sm:text-4xl">
-                        Cancelar reserva
-                    </DialogTitle>
-                    <DialogDescription className="text-base text-[#1A1A1A]">
-                        Reserva de {r.solicitanteNome}
-                    </DialogDescription>
-                </DialogHeader>
-
+            <ModalBase
+                aberto
+                onFechar={onClose}
+                titulo="Cancelar reserva"
+                subtitulo={`Reserva de ${r.solicitanteNome}`}
+                bloqueado={enviando}
+            >
                 <div className="rounded-2xl bg-[#F4F5F8] p-4 sm:px-9 sm:py-5">
                     <div className="flex items-center gap-4">
                         <span
@@ -113,33 +107,21 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 
                 <Aviso>O usuário não poderá usar {recurso} na data escolhida</Aviso>
 
-                {erro && (
-                    <MensagemErro>{erro}</MensagemErro>
-                )}
+                {erro && <MensagemErro>{erro}</MensagemErro>}
 
-                <div className="grid grid-cols-2 gap-3 sm:gap-5">
-                    <Botao variante="secundario" disabled={enviando} onClick={onClose}>Cancelar</Botao>
-                    <Botao
-                        onClick={confirmar}
-                        carregando={enviando}
-                        textoCarregando="Salvando..."
-                    >
-                        Salvar alterações
-                    </Botao>
-                </div>
-            </>
+                <RodapeModal
+                    onCancelar={onClose}
+                    textoConfirmar="Salvar alterações"
+                    onConfirmar={confirmar}
+                    carregando={enviando}
+                    textoCarregando="Salvando..."
+                />
+            </ModalBase>
         );
     }
 
     return (
-        <>
-            <BotaoFechar onClick={onClose} disabled={enviando} />
-
-            <DialogHeader className="pr-8">
-                <DialogTitle>{cfg.titulo}</DialogTitle>
-                <DialogDescription>{cfg.descricao(r)}</DialogDescription>
-            </DialogHeader>
-
+        <ModalBase aberto onFechar={onClose} titulo={cfg.titulo} subtitulo={cfg.descricao(r)} bloqueado={enviando}>
             <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 rounded-xl bg-[#f4f4fb] p-4 text-sm">
                 <dt className="text-slate-500">Recurso</dt>
                 <dd className="font-medium">{r.recurso} ({ROTULO_TIPO[r.tipo]})</dd>
@@ -167,31 +149,23 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 
             {erro && <MensagemErro>{erro}</MensagemErro>}
 
-            <div className="grid grid-cols-2 gap-3">
-                <Botao variante="secundario" disabled={enviando} onClick={onClose} className="h-11">Voltar</Botao>
-                <Botao variante={cfg.variante} onClick={confirmar} carregando={enviando} textoCarregando={cfg.enviando} className="h-11">
-                    {cfg.confirmar}
-                </Botao>
-            </div>
-        </>
+            <RodapeModal
+                textoCancelar="Voltar"
+                onCancelar={onClose}
+                textoConfirmar={cfg.confirmar}
+                onConfirmar={confirmar}
+                varianteConfirmar={cfg.variante}
+                carregando={enviando}
+                textoCarregando={cfg.enviando}
+            />
+        </ModalBase>
     );
 }
 
 export function AcaoReservaDialog({ alvo, onClose, onConcluida }: {
     alvo: AlvoAcao | null; onClose: () => void; onConcluida: () => void;
 }) {
-    return (
-        <Dialog open={!!alvo} onOpenChange={(aberto) => !aberto && onClose()}>
-            <DialogContent
-                showCloseButton={false}
-                className={alvo?.acao === "CANCELAR"
-                    ? `max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl bg-[#FFF] p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`
-                    : "space-y-1 bg-white text-[#151520] ring-1 ring-black/10 sm:max-w-md"}
-            >
-                {alvo && (
-                    <Conteudo key={`${alvo.reserva.id}-${alvo.acao}`} alvo={alvo} onClose={onClose} onConcluida={onConcluida} />
-                )}
-            </DialogContent>
-        </Dialog>
-    );
+    if (!alvo) return null;
+
+    return <Conteudo key={`${alvo.reserva.id}-${alvo.acao}`} alvo={alvo} onClose={onClose} onConcluida={onConcluida} />;
 }

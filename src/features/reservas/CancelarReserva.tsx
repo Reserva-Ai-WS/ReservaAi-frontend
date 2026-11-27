@@ -1,27 +1,17 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { toast } from "sonner";
 import { DoorOpen, Headphones, Laptop, Tablet } from "lucide-react";
-
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from "@/components/ui/dialog";
 
 import type { Reserva, TipoReserva } from "./types";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cancelarReserva } from "./api";
 import { formatarDataHora } from "./utils";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 export { cancelarReserva };
 
@@ -76,71 +66,53 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
     const Icon = reserva ? ICON_BY_TYPE[reserva.tipo] : null;
 
     return (
-        <Dialog open={!!reserva} onOpenChange={(aberto) => !aberto && closeDialog()}>
-            <DialogContent showCloseButton={false} className={`bg-[#FFF] max-h-[90dvh] gap-6 overflow-y-auto rounded-3xl p-6 sm:max-w-xl sm:p-10 ${SCROLL}`}>
-                {reserva && Icon && (
-                    <>
-                        <BotaoFechar onClick={closeDialog} disabled={saving} />
+        <ModalBase
+            aberto={!!reserva}
+            onFechar={closeDialog}
+            titulo="Cancelar reserva"
+            subtitulo={subtitle ?? "Tem certeza de que deseja cancelar esta reserva?"}
+            bloqueado={saving}
+        >
+            {reserva && Icon && (
+                <>
+                    <div className="rounded-2xl bg-[#F4F5F8] p-4 sm:px-9 sm:py-5">
+                        <div className="flex items-center gap-4">
+                            <span
+                                aria-hidden
+                                className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#00064F] text-white"
+                            >
+                                <Icon className="size-7" />
+                            </span>
 
-                        <DialogHeader className="pr-8 text-left">
-                            <DialogTitle className="text-3xl leading-tight font-bold text-[#00064F] sm:text-4xl">
-                                Cancelar reserva
-                            </DialogTitle>
-                            <DialogDescription className="text-base text-[#1A1A1A]">
-                                {subtitle ?? "Tem certeza de que deseja cancelar esta reserva?"}
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <div className="rounded-2xl bg-[#F4F5F8] p-4 sm:px-9 sm:py-5">
-                            <div className="flex items-center gap-4">
-                                <span
-                                    aria-hidden
-                                    className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#00064F] text-white"
-                                >
-                                    <Icon className="size-7" />
-                                </span>
-
-                                <div className="min-w-0">
-                                    <p className="truncate text-lg font-semibold text-[#00064F] sm:text-xl">
-                                        {reserva.nome}
-                                    </p>
-                                    <p className="text-sm font-medium text-[#9A9CA6]">{descricao(reserva)}</p>
-                                </div>
+                            <div className="min-w-0">
+                                <p className="truncate text-lg font-semibold text-[#00064F] sm:text-xl">
+                                    {reserva.nome}
+                                </p>
+                                <p className="text-sm font-medium text-[#9A9CA6]">{descricao(reserva)}</p>
                             </div>
-
-                            {reserva.finalidade && (
-                                <p className="mt-3 text-sm font-medium text-[#9A9CA6]">{reserva.finalidade}</p>
-                            )}
                         </div>
 
-                        <Aviso>{reserva.tipo === "SALA" ? AVISO_SALA : AVISO_DISPOSITIVO}</Aviso>
-
-                        {errorMessage && (
-                            <MensagemErro>{errorMessage}</MensagemErro>
+                        {reserva.finalidade && (
+                            <p className="mt-3 text-sm font-medium text-[#9A9CA6]">{reserva.finalidade}</p>
                         )}
+                    </div>
 
-                        <DialogFooter className="gap-3 sm:gap-5">
-                            <Botao
-                                variante="secundario"
-                                disabled={saving}
-                                onClick={closeDialog}
-                                className="flex-1"
-                            >
-                                Voltar
-                            </Botao>
+                    <Aviso>{reserva.tipo === "SALA" ? AVISO_SALA : AVISO_DISPOSITIVO}</Aviso>
 
-                            <Botao
-                                onClick={confirmar}
-                                carregando={saving}
-                                textoCarregando="Cancelando..."
-                                className="flex-1"
-                            >
-                                Cancelar reserva
-                            </Botao>
-                        </DialogFooter>
-                    </>
-                )}
-            </DialogContent>
-        </Dialog>
+                    {errorMessage && (
+                        <MensagemErro>{errorMessage}</MensagemErro>
+                    )}
+
+                    <RodapeModal
+                        textoCancelar="Voltar"
+                        onCancelar={closeDialog}
+                        textoConfirmar="Cancelar reserva"
+                        onConfirmar={confirmar}
+                        carregando={saving}
+                        textoCarregando="Cancelando..."
+                    />
+                </>
+            )}
+        </ModalBase>
     );
 }

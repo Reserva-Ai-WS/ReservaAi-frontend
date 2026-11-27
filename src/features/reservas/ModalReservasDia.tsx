@@ -1,15 +1,8 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import { Headphones, Laptop, Tablet, Users, type LucideIcon } from "lucide-react";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Aviso } from "@/components/base/Aviso";
+import { ModalBase } from "@/components/modal/ModalBase";
 
 export type TipoReserva = "SALA" | "TABLET" | "NOTEBOOK" | "HEADPHONE";
 
@@ -46,33 +39,19 @@ export function ModalReservasDia({ aberto, onFechar, dia, reservas }: {
     aberto: boolean; onFechar: () => void; dia: Date; reservas: ReservaDoDia[];
 }) {
     return (
-        <Dialog open={aberto} onOpenChange={(a) => !a && onFechar()}>
-            <DialogContent
-                showCloseButton={false}
-                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
-            >
-                <BotaoFechar onClick={onFechar} />
+        <ModalBase aberto={aberto} onFechar={onFechar} titulo="Reservas do Dia" subtitulo={`Reserva - Dia ${diaMes.format(dia)}`}>
+            {reservas.length === 0 ? (
+                <p className="py-10 text-center text-sm text-[#151520]/60">Nenhuma reserva neste dia.</p>
+            ) : (
+                <ul className="mt-2 flex flex-col gap-4">
+                    {reservas.map((r) => <CardReserva key={r.id} reserva={r} />)}
+                </ul>
+            )}
 
-                <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Reservas do Dia</DialogTitle>
-                <DialogDescription className="text-base text-[#151520]">
-                    Reserva - Dia {diaMes.format(dia)}
-                </DialogDescription>
-
-                {reservas.length === 0 ? (
-                    <p className="py-10 text-center text-sm text-[#151520]/60">Nenhuma reserva neste dia.</p>
-                ) : (
-                    <ul className="mt-2 flex flex-col gap-4">
-                        {reservas.map((r) => <CardReserva key={r.id} reserva={r} />)}
-                    </ul>
-                )}
-
-                <Aviso
-                    className="mt-6"
-                >
-                    Não será possível fazer novas reservas neste dia para itens desta lista que já atingiram a quantidade máxima.
-                </Aviso>
-            </DialogContent>
-        </Dialog>
+            <Aviso className="mt-6">
+                Não será possível fazer novas reservas neste dia para itens desta lista que já atingiram a quantidade máxima.
+            </Aviso>
+        </ModalBase>
     );
 }
 

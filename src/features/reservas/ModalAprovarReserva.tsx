@@ -1,16 +1,14 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { DoorOpen } from "lucide-react";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { lerProblema, mensagemDe } from "@/lib/problem";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 /* ------------------------------------------------------------------ */
 /* Types — map your own reservation type into this shape               */
@@ -94,61 +92,51 @@ export function ModalAprovarReserva({ reserva, stage, onClose }: Props) {
     }
 
     return (
-        <Dialog open={reserva !== null} onOpenChange={handleOpenChange}>
-            <DialogContent
-                showCloseButton={false}
-                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
-            >
-                <BotaoFechar onClick={() => handleOpenChange(false)} disabled={loading} />
-
-                <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Aprovar reserva</DialogTitle>
-                <DialogDescription className="text-base text-[#151520]">Reserva - Aprovação</DialogDescription>
-
-                {reserva && (
-                    <div className="mt-4 space-y-5">
-                        {/* Reservation card */}
-                        <div className="rounded-2xl bg-[#f5f6f8] p-4 sm:px-6 sm:py-5">
-                            <div className="flex items-center gap-4">
-                                <span
-                                    aria-hidden="true"
-                                    className="grid size-14 flex-none place-items-center rounded-lg bg-[#06065a] text-white"
-                                >
-                                    <DoorOpen className="size-8" />
-                                </span>
-                                <div className="min-w-0">
-                                    <p className="break-words text-xl font-bold text-[#0b0b5e]">{reserva.roomName}</p>
-                                    <p className="mt-0.5 text-sm font-medium text-[#8a8f9c]">
-                                        {formatDate(reserva.startAt)} · {formatTime(reserva.startAt)} às{" "}
-                                        {formatTime(reserva.endAt)}
-                                    </p>
-                                </div>
-                            </div>
-                            <p className="mt-3 break-words text-sm text-[#8a8f9c]">
-                                {reserva.requesterName} · {reserva.requesterRole} · {reserva.purpose}
-                            </p>
-                        </div>
-
-                        {/* Notice */}
-                        <Aviso>O usuário poderá usar a sala na data escolhida</Aviso>
-
-                        {error && (
-                            <MensagemErro>{error}</MensagemErro>
-                        )}
-
-                        {/* Actions */}
-                        <div className="grid grid-cols-2 gap-4">
-                            <Botao
-                                variante="secundario"
-                                disabled={loading}
-                                onClick={() => handleOpenChange(false)}
+        <ModalBase
+            aberto={reserva !== null}
+            onFechar={() => handleOpenChange(false)}
+            titulo="Aprovar reserva"
+            subtitulo="Reserva - Aprovação"
+            bloqueado={loading}
+        >
+            {reserva && (
+                <div className="mt-4 space-y-5">
+                    <div className="rounded-2xl bg-[#f5f6f8] p-4 sm:px-6 sm:py-5">
+                        <div className="flex items-center gap-4">
+                            <span
+                                aria-hidden="true"
+                                className="grid size-14 flex-none place-items-center rounded-lg bg-[#06065a] text-white"
                             >
-                                Cancelar
-                            </Botao>
-                            <Botao onClick={confirm} carregando={loading} textoCarregando="Aprovando...">Aprovar</Botao>
+                                <DoorOpen className="size-8" />
+                            </span>
+                            <div className="min-w-0">
+                                <p className="break-words text-xl font-bold text-[#0b0b5e]">{reserva.roomName}</p>
+                                <p className="mt-0.5 text-sm font-medium text-[#8a8f9c]">
+                                    {formatDate(reserva.startAt)} · {formatTime(reserva.startAt)} às{" "}
+                                    {formatTime(reserva.endAt)}
+                                </p>
+                            </div>
                         </div>
+                        <p className="mt-3 break-words text-sm text-[#8a8f9c]">
+                            {reserva.requesterName} · {reserva.requesterRole} · {reserva.purpose}
+                        </p>
                     </div>
-                )}
-            </DialogContent>
-        </Dialog>
+
+                    <Aviso>O usuário poderá usar a sala na data escolhida</Aviso>
+
+                    {error && (
+                        <MensagemErro>{error}</MensagemErro>
+                    )}
+
+                    <RodapeModal
+                        onCancelar={() => handleOpenChange(false)}
+                        textoConfirmar="Aprovar"
+                        onConfirmar={confirm}
+                        carregando={loading}
+                        textoCarregando="Aprovando..."
+                    />
+                </div>
+            )}
+        </ModalBase>
     );
 }

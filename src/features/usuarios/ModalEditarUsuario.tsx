@@ -1,23 +1,16 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogTitle,
-} from "@/components/ui/dialog";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { atualizarUsuario } from "./api";
 import type { AtualizarUsuario, Role, Usuario } from "./types";
 import { ROLES, ROTULO_ROLE, errosDoProblema, validar } from "./utils";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao } from "@/components/base/Botao";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoTexto } from "@/components/form/CampoTexto";
 import { CampoSelect } from "@/components/form/CampoSelect";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 function Formulario({ usuario, onCancelar, onSucesso }: {
     usuario: Usuario;
@@ -118,10 +111,12 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
                 <MensagemErro>{erroGeral}</MensagemErro>
             )}
 
-            <div className="grid grid-cols-2 gap-4">
-                <Botao variante="secundario" disabled={enviando} onClick={onCancelar}>Cancelar</Botao>
-                <Botao type="submit" carregando={enviando} textoCarregando="Atualizando...">Atualizar usuário</Botao>
-            </div>
+            <RodapeModal
+                onCancelar={onCancelar}
+                textoConfirmar="Atualizar usuário"
+                carregando={enviando}
+                textoCarregando="Atualizando..."
+            />
         </form>
     );
 }
@@ -131,25 +126,9 @@ export function ModalEditarUsuario({ usuario, onClose, onAtualizado }: {
     onClose: () => void;
     onAtualizado: () => void;
 }) {
-    const isOpen = usuario !== null;
-
     return (
-        <Dialog open={isOpen} onOpenChange={(nextOpen) => { if (!nextOpen) onClose(); }}>
-            <DialogContent
-                showCloseButton={false}
-                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
-            >
-                <BotaoFechar onClick={onClose} />
-
-                {usuario ? (
-                    <>
-                        <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Editar usuário</DialogTitle>
-                        <DialogDescription className="text-base text-[#151520]">Administrador - Usuários</DialogDescription>
-
-                        <Formulario usuario={usuario} onCancelar={onClose} onSucesso={onAtualizado} />
-                    </>
-                ) : null}
-            </DialogContent>
-        </Dialog>
+        <ModalBase aberto={usuario !== null} onFechar={onClose} titulo="Editar usuário" subtitulo="Administrador - Usuários">
+            {usuario && <Formulario usuario={usuario} onCancelar={onClose} onSucesso={onAtualizado} />}
+        </ModalBase>
     );
 }

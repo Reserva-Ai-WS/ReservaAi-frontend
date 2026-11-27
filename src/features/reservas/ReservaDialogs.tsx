@@ -1,17 +1,14 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
 import type { ReactNode } from "react";
-
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 import { ICON_BY_TYPE } from "./CancelarReserva";
 import { StatusBadge } from "./StatusBadge";
 import type { Reserva } from "./types";
 import { ehSala, formatarDataHora, rotuloTipo } from "./utils";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
 import { Aviso } from "@/components/base/Aviso";
 import { Botao } from "@/components/base/Botao";
+import { ModalBase } from "@/components/modal/ModalBase";
 
 const FONTE = "font-[family-name:var(--font-poppins)]";
 
@@ -31,65 +28,55 @@ export function DetalhesDialog({ reserva, onClose }: { reserva: Reserva | null; 
     const dispositivo = reserva !== null && reserva.quantidade !== null;
 
     return (
-        <Dialog open={!!reserva} onOpenChange={(aberto) => !aberto && onClose()}>
-            <DialogContent
-                showCloseButton={false}
-                className={`max-h-[90dvh] w-[calc(100%-24px)] max-w-[646px] gap-0 overflow-y-auto ${SCROLL} rounded-[34px] border-0 bg-white p-0 ${FONTE} text-[#171721] shadow-none outline-none ring-0 sm:max-w-[646px]`}
-            >
-                {reserva && Icon && (
-                    <div className="relative px-6 pb-7 pt-9 sm:px-[50px] sm:pb-[50px] sm:pt-[38px]">
-                        <BotaoFechar onClick={onClose} />
-
-                        <DialogHeader className="mb-[30px] gap-0 pr-9 text-left">
-                            <DialogTitle className={`${FONTE} text-[27px] font-bold leading-tight tracking-[-0.7px] text-[#080b59] sm:text-[32px]`}>
-                                Detalhes da reserva
-                            </DialogTitle>
-                            <DialogDescription className={`mt-2 ${FONTE} text-[16px] leading-5 text-[#171721]`}>
-                                Reserva de {ehSala(reserva) ? "sala" : "dispositivo"}
-                            </DialogDescription>
-                        </DialogHeader>
-
-                        <div className="mb-[18px] flex items-center gap-4 rounded-[15px] bg-[#F4F5F8] p-4 sm:px-6">
-                            <span
-                                aria-hidden
-                                className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#00064F] text-white"
-                            >
-                                <Icon className="size-7" />
-                            </span>
-                            <p className="min-w-0 flex-1 truncate text-lg font-semibold text-[#00064F] sm:text-xl">
-                                {reserva.nome}
-                            </p>
-                            <StatusBadge status={reserva.status} />
-                        </div>
-
-                        <dl className="grid gap-[18px] sm:grid-cols-2">
-                            <Campo rotulo="Tipo">{rotuloTipo(reserva)}</Campo>
-                            {dispositivo && (
-                                <Campo rotulo="Quantidade">
-                                    {reserva.quantidade} {reserva.quantidade === 1 ? "unidade" : "unidades"}
-                                </Campo>
-                            )}
-                            <Campo rotulo="Solicitada em" largo={dispositivo}>
-                                {formatarDataHora(reserva.solicitadaEm)}
-                            </Campo>
-                            <Campo rotulo="Período de uso" largo>
-                                {formatarDataHora(reserva.inicio)} até {formatarDataHora(reserva.fim)}
-                            </Campo>
-                            <Campo rotulo="Finalidade" largo>
-                                {reserva.finalidade ?? "Não informada"}
-                            </Campo>
-                        </dl>
-
-                        {reserva.status === "RECUSADA" && (
-                            <Aviso variante="erro" className="mt-[18px]">
-                                <p><b>Motivo da recusa:</b> {reserva.motivoRecusa ?? "Não informado"}</p>
-                            </Aviso>
-                        )}
-
-                        <Botao tamanho="grande" onClick={onClose} className="mt-6 w-full">Fechar</Botao>
+        <ModalBase
+            aberto={!!reserva}
+            onFechar={onClose}
+            titulo="Detalhes da reserva"
+            subtitulo={reserva ? `Reserva de ${ehSala(reserva) ? "sala" : "dispositivo"}` : undefined}
+            tamanho="grande"
+        >
+            {reserva && Icon && (
+                <>
+                    <div className="mb-[18px] flex items-center gap-4 rounded-[15px] bg-[#F4F5F8] p-4 sm:px-6">
+                        <span
+                            aria-hidden
+                            className="flex size-14 shrink-0 items-center justify-center rounded-lg bg-[#00064F] text-white"
+                        >
+                            <Icon className="size-7" />
+                        </span>
+                        <p className="min-w-0 flex-1 truncate text-lg font-semibold text-[#00064F] sm:text-xl">
+                            {reserva.nome}
+                        </p>
+                        <StatusBadge status={reserva.status} />
                     </div>
-                )}
-            </DialogContent>
-        </Dialog>
+
+                    <dl className="grid gap-[18px] sm:grid-cols-2">
+                        <Campo rotulo="Tipo">{rotuloTipo(reserva)}</Campo>
+                        {dispositivo && (
+                            <Campo rotulo="Quantidade">
+                                {reserva.quantidade} {reserva.quantidade === 1 ? "unidade" : "unidades"}
+                            </Campo>
+                        )}
+                        <Campo rotulo="Solicitada em" largo={dispositivo}>
+                            {formatarDataHora(reserva.solicitadaEm)}
+                        </Campo>
+                        <Campo rotulo="Período de uso" largo>
+                            {formatarDataHora(reserva.inicio)} até {formatarDataHora(reserva.fim)}
+                        </Campo>
+                        <Campo rotulo="Finalidade" largo>
+                            {reserva.finalidade ?? "Não informada"}
+                        </Campo>
+                    </dl>
+
+                    {reserva.status === "RECUSADA" && (
+                        <Aviso variante="erro" className="mt-[18px]">
+                            <p><b>Motivo da recusa:</b> {reserva.motivoRecusa ?? "Não informado"}</p>
+                        </Aviso>
+                    )}
+
+                    <Botao tamanho="grande" onClick={onClose} className="mt-6 w-full">Fechar</Botao>
+                </>
+            )}
+        </ModalBase>
     );
 }

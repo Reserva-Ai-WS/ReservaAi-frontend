@@ -1,16 +1,14 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { lerProblema, mensagemDe } from "@/lib/problem";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoTexto } from "@/components/form/CampoTexto";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 // Must match the backend enum Decision (check the real value: REJECTED, REFUSED, DENIED...)
 const DECISION_REJECTED = "REJECTED";
@@ -94,51 +92,41 @@ export function ModalRecusarReserva({ reservationId, stage, onClose }: Props) {
     }
 
     return (
-        <Dialog open={reservationId !== null} onOpenChange={handleOpenChange}>
-            <DialogContent
-                showCloseButton={false}
-                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
-            >
-                <BotaoFechar onClick={() => handleOpenChange(false)} disabled={loading} />
+        <ModalBase
+            aberto={reservationId !== null}
+            onFechar={() => handleOpenChange(false)}
+            titulo="Recusar reserva"
+            subtitulo="WEG - Salas"
+            bloqueado={loading}
+        >
+            <form onSubmit={submit} noValidate className="mt-6 space-y-5">
+                <CampoTexto
+                    id="reason"
+                    rotulo="Descrição da recusa"
+                    value={reason}
+                    disabled={loading}
+                    maxLength={500}
+                    autoComplete="off"
+                    placeholder="Digite algo"
+                    onChange={(e) => {
+                        setReason(e.target.value);
+                        setFieldError(undefined);
+                        setError(null);
+                    }}
+                    erro={fieldError}
+                />
 
-                <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Recusar reserva</DialogTitle>
-                <DialogDescription className="text-base text-[#151520]">WEG - Salas</DialogDescription>
+                <Aviso>O usuário será notificado informando a descrição do motivo da recusa</Aviso>
 
-                <form onSubmit={submit} noValidate className="mt-6 space-y-5">
-                    <CampoTexto
-                        id="reason"
-                        rotulo="Descrição da recusa"
-                        value={reason}
-                        disabled={loading}
-                        maxLength={500}
-                        autoComplete="off"
-                        placeholder="Digite algo"
-                        onChange={(e) => {
-                            setReason(e.target.value);
-                            setFieldError(undefined);
-                            setError(null);
-                        }}
-                        erro={fieldError}
-                    />
+                {error && <MensagemErro>{error}</MensagemErro>}
 
-                    <Aviso>O usuário será notificado informando a descrição do motivo da recusa</Aviso>
-
-                    {error && (
-                        <MensagemErro>{error}</MensagemErro>
-                    )}
-
-                    <div className="grid grid-cols-2 gap-4">
-                        <Botao
-                            variante="secundario"
-                            disabled={loading}
-                            onClick={() => handleOpenChange(false)}
-                        >
-                            Cancelar
-                        </Botao>
-                        <Botao type="submit" carregando={loading} textoCarregando="Recusando...">Recusar</Botao>
-                    </div>
-                </form>
-            </DialogContent>
-        </Dialog>
+                <RodapeModal
+                    onCancelar={() => handleOpenChange(false)}
+                    textoConfirmar="Recusar"
+                    carregando={loading}
+                    textoCarregando="Recusando..."
+                />
+            </form>
+        </ModalBase>
     );
 }

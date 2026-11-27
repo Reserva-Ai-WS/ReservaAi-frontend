@@ -3,7 +3,6 @@
 import {useEffect,useState, type FormEvent } from "react";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
-import {Dialog , DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
 import { CampoTexto } from "@/components/form/CampoTexto";
 import { CampoSelect } from "@/components/form/CampoSelect";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
@@ -14,10 +13,10 @@ import {
     dataMinima, errosDoProblema, validar,
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
 } from "./novaReserva";
-import { BotaoFechar } from "@/components/base/BotaoFechar";
-import { Botao } from "@/components/base/Botao";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 interface Props {
     open: boolean;
@@ -153,17 +152,13 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
             {erroGeral && <MensagemErro>{erroGeral}</MensagemErro>}
 
-            <div className="grid grid-cols-2 gap-4">
-                <Botao variante="secundario" disabled={enviando} onClick={onCancelar}>Cancelar</Botao>
-                <Botao
-                    type="submit"
-                    disabled={!salaId}
-                    carregando={enviando}
-                    textoCarregando="Enviando..."
-                >
-                    Solicitar Reserva
-                </Botao>
-            </div>
+            <RodapeModal
+                onCancelar={onCancelar}
+                textoConfirmar="Solicitar Reserva"
+                carregando={enviando}
+                textoCarregando="Enviando..."
+                confirmarDesabilitado={!salaId}
+            />
         </form>
     );
 }
@@ -172,19 +167,9 @@ export function ModalNovaReservaSala({ open, onOpenChange, salas, salaInicialId 
     const fechar = () => onOpenChange(false);
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent
-                showCloseButton={false}
-                className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
-            >
-                <BotaoFechar onClick={fechar} />
-
-                <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Nova Reserva de Sala</DialogTitle>
-                <DialogDescription className="text-base text-[#151520]">Reserva - Sala</DialogDescription>
-
-                <Formulario salas={salas} salaInicialId={salaInicialId} onCancelar={fechar} onSucesso={fechar} />
-            </DialogContent>
-        </Dialog>
+        <ModalBase aberto={open} onFechar={fechar} titulo="Nova Reserva de Sala" subtitulo="Reserva - Sala">
+            <Formulario salas={salas} salaInicialId={salaInicialId} onCancelar={fechar} onSucesso={fechar} />
+        </ModalBase>
     );
 
 }
