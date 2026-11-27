@@ -26,7 +26,7 @@ interface Props {
 }
 
 function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
-    salas: SalaOpcao[]; salaInicialId?: string | number; onCancelar?: () => void; onSucesso: () => void;
+    salas: SalaOpcao[]; salaInicialId?: string | number; onCancelar: () => void; onSucesso: () => void;
 }){
 
     const router = useRouter();
