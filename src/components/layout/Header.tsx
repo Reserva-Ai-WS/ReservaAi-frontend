@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleArrowRight, CircleHelp } from "lucide-react";
+import { CircleArrowRight } from "lucide-react";
 import { logout } from "@/features/auth/api";
 
 const links = [
