@@ -4,27 +4,34 @@
  * - CA-01: Abertura do modal com dados do usuário (iniciais, nome, matrícula, e-mail, perfil)
  * - CA-02: Confirmação e remoção com sucesso (loading state, chamada de onRemoved e onClose)
  * - CA-03: Tratamento de erros RFC 7807 e mensagens de fallback
- * - CA-04: Fechar e cancelar (botão Cancelar, botão Fechar X, ESC, clique no backdrop)
+ * - CA-04: Fechar e cancelar (botão Cancelar, botão Fechar X, ESC/clique fora via onOpenChange)
  * - RN-01: Permissão exclusiva de Administrador (bloqueio se role !== ADMIN)
  * - RN-20: Bloqueio de auto-remoção (bloqueio se user.email === loggedUserId)
  */
 import React from "react";
-import { render, screen, waitFor, fireEvent } from "@testing-library/react";
+import { act, render, screen, waitFor, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ModalRemoverUsuario, { removeUser } from "@/features/usuarios/ModalRemoverUsuario";
 import type { Role, Usuario } from "@/features/usuarios/types";
 
 // ---------------------------------------------------------------------------
-// Polyfill do HTMLDialogElement para o JSDOM
+// Mock do Dialog: captura o onOpenChange para simular ESC e clique fora
 // ---------------------------------------------------------------------------
-beforeAll(() => {
-    HTMLDialogElement.prototype.showModal = jest.fn(function (this: HTMLDialogElement) {
-        this.open = true;
-    });
-    HTMLDialogElement.prototype.close = jest.fn(function (this: HTMLDialogElement) {
-        this.open = false;
-    });
-});
+let capturedOnOpenChange: ((open: boolean) => void) | undefined;
+
+jest.mock("@/components/ui/dialog", () => ({
+    Dialog: ({ open, onOpenChange, children }: {
+        open: boolean; onOpenChange?: (open: boolean) => void; children: React.ReactNode;
+    }) => {
+        capturedOnOpenChange = onOpenChange;
+        return open ? <div role="dialog">{children}</div> : null;
+    },
+    DialogContent: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+    DialogTitle: ({ children, ...props }: { children: React.ReactNode; className?: string }) =>
+        <h2 {...props}>{children}</h2>,
+    DialogDescription: ({ children, ...props }: { children: React.ReactNode; className?: string }) =>
+        <p {...props}>{children}</p>,
+}));
 
 // ---------------------------------------------------------------------------
 // Polyfill Response para jsdom
@@ -83,6 +90,7 @@ function renderModal(props: Partial<typeof defaultProps> = {}) {
 
 beforeEach(() => {
     jest.clearAllMocks();
+    capturedOnOpenChange = undefined;
 });
 
 // ===========================================================================
@@ -166,12 +174,12 @@ describe("ModalRemoverUsuario — CA-01: Abertura e renderização", () => {
     it("não renderiza o conteúdo se user for null", () => {
         renderModal({ user: null });
         expect(screen.queryByText("Remover usuário")).not.toBeInTheDocument();
-        expect(HTMLDialogElement.prototype.showModal).not.toHaveBeenCalled();
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     });
 
-    it("chama showModal quando user é informado", () => {
+    it("abre o diálogo quando user é informado", () => {
         renderModal({ user: mockUsuario });
-        expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalledTimes(1);
+        expect(screen.getByRole("dialog")).toBeInTheDocument();
     });
 
     it("exibe o cabeçalho 'Remover usuário' e subtítulo", () => {
@@ -287,25 +295,11 @@ describe("ModalRemoverUsuario — CA-04: Fechar e cancelar o pop-up", () => {
         expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it("chama onClose ao disparar o evento 'cancel' no diálogo (ex.: tecla ESC)", () => {
+    it("chama onClose quando o diálogo pede para fechar (tecla ESC ou clique fora)", () => {
         const onClose = jest.fn();
-        const { container } = renderModal({ onClose });
+        renderModal({ onClose });
 
-        const dialog = container.querySelector("dialog");
-        expect(dialog).toBeInTheDocument();
-
-        fireEvent(dialog!, new Event("cancel"));
-        expect(onClose).toHaveBeenCalledTimes(1);
-        expect(mockFetch).not.toHaveBeenCalled();
-    });
-
-    it("chama onClose ao clicar diretamente no backdrop do diálogo", () => {
-        const onClose = jest.fn();
-        const { container } = renderModal({ onClose });
-
-        const dialog = container.querySelector("dialog");
-        // Clicar no elemento dialog em si simula o clique no backdrop
-        fireEvent.click(dialog!, { target: dialog });
+        act(() => capturedOnOpenChange?.(false));
 
         expect(onClose).toHaveBeenCalledTimes(1);
         expect(mockFetch).not.toHaveBeenCalled();
@@ -373,17 +367,11 @@ describe("ModalRemoverUsuario — CA-02: Submissão e remoção com sucesso", ()
 
         mockFetch.mockReturnValue(new Promise(() => {}));
 
-        const { container } = renderModal({ onClose });
+        renderModal({ onClose });
 
         await user.click(screen.getByRole("button", { name: "Remover" }));
 
-        // Tenta cancelar enquanto carrega
-        const dialog = container.querySelector("dialog");
-        fireEvent(dialog!, new Event("cancel"));
-        expect(onClose).not.toHaveBeenCalled();
-
-        // Tenta clicar no backdrop
-        fireEvent.click(dialog!, { target: dialog });
+        act(() => capturedOnOpenChange?.(false));
         expect(onClose).not.toHaveBeenCalled();
     });
 });

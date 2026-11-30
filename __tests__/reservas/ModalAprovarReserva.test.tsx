@@ -103,7 +103,7 @@ describe("ModalAprovarReserva", () => {
         const user = userEvent.setup();
         render(<ModalAprovarReserva reserva={reservaExemplo} stage="WEG" onClose={onCloseMock} />);
 
-        await user.click(screen.getByRole("button", { name: "Fechar" }));
+        await user.click(screen.getByRole("button", { name: "Fechar formulário" }));
         expect(onCloseMock).toHaveBeenCalledTimes(1);
     });
 

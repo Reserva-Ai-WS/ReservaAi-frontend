@@ -194,7 +194,7 @@ describe("ModalEditarUsuario", () => {
         const user = userEvent.setup();
         render(<ModalEditarUsuario usuario={usuarioExemplo} onClose={onCloseMock} onAtualizado={onAtualizadoMock} />);
 
-        await user.click(screen.getByRole("button", { name: "Fechar" }));
+        await user.click(screen.getByRole("button", { name: "Fechar formulário" }));
         expect(onCloseMock).toHaveBeenCalledTimes(1);
     });
 });

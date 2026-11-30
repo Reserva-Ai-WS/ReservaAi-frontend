@@ -2,11 +2,11 @@
 
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Campo, classeCampo } from "@/components/form/Campo";
 import { pedirCodigo, redefinirComCodigo, verificarCodigo } from "./api";
 import { ResetPasswordForm } from "./ResetPasswordForm";
+import { Botao } from "@/components/base/Botao";
+import { BotaoLink } from "@/components/base/BotaoLink";
+import { CampoTexto } from "@/components/form/CampoTexto";
 
 type Etapa = "email" | "codigo" | "senha";
 
@@ -87,27 +87,36 @@ export function RecuperarSenhaForm({ onConcluido, onVoltar }: Props) {
             <form onSubmit={enviarCodigo} noValidate className="mt-8 space-y-5">
                 <p className="text-base text-[#151520]">Enviamos um código de 6 números para o seu e-mail. Ele vale por 10 minutos.</p>
 
-                <Campo id="codigo" rotulo="Código:" erro={erro}>
-                    <Input
-                        id="codigo" name="codigo" inputMode="numeric" maxLength={6} autoComplete="one-time-code"
-                        placeholder="000000" value={codigo} disabled={enviando}
-                        onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
-                        aria-invalid={!!erro} aria-describedby={erro ? "codigo-erro" : undefined}
-                        className={classeCampo(erro)}
-                    />
-                </Campo>
+                <CampoTexto
+                    id="codigo"
+                    name="codigo"
+                    rotulo="Código:"
+                    inputMode="numeric"
+                    maxLength={6}
+                    autoComplete="one-time-code"
+                    placeholder="000000"
+                    value={codigo}
+                    disabled={enviando}
+                    onChange={(e) => setCodigo(e.target.value.replace(/\D/g, ""))}
+                    erro={erro}
+                />
 
-                <Button disabled={enviando} className="mt-2 h-11 w-full rounded-lg bg-[#003078] text-base text-white hover:bg-[#0a2757] cursor-pointer">
-                    {enviando ? "Verificando..." : "Confirmar código"}
-                </Button>
+                <Botao
+                    type="submit"
+                    carregando={enviando}
+                    textoCarregando="Verificando..."
+                    className="mt-2 w-full h-11"
+                >
+                    Confirmar código
+                </Botao>
 
                 <div className="flex flex-col items-start gap-1">
-                    <button type="button" disabled={enviando} onClick={() => { setErro(undefined); setCodigo(""); setEtapa("email"); }} className="cursor-pointer text-base font-medium text-[#0000A5] underline">
+                    <BotaoLink disabled={enviando} onClick={() => { setErro(undefined); setCodigo(""); setEtapa("email"); }} className="text-base font-medium text-[#0000A5]">
                         Reenviar código
-                    </button>
-                    <button type="button" onClick={onVoltar} className="cursor-pointer text-base font-medium text-[#0000A5] underline">
+                    </BotaoLink>
+                    <BotaoLink onClick={onVoltar} className="text-base font-medium text-[#0000A5]">
                         Voltar para o login
-                    </button>
+                    </BotaoLink>
                 </div>
             </form>
         );
@@ -117,22 +126,29 @@ export function RecuperarSenhaForm({ onConcluido, onVoltar }: Props) {
         <form onSubmit={enviarEmail} noValidate className="mt-8 space-y-5">
             <p className="text-base text-[#151520]">Informe o seu e-mail ou identificação de usuário para receber um código de recuperação.</p>
 
-            <Campo id="recuperar-usuario" rotulo="Identificação de Usuário ou E-mail:" erro={erro}>
-                <Input
-                    id="recuperar-usuario" name="username" type="text" placeholder="Digite aqui..."
-                    value={username} disabled={enviando} onChange={(e) => setUsername(e.target.value)}
-                    aria-invalid={!!erro} aria-describedby={erro ? "recuperar-usuario-erro" : undefined}
-                    className={classeCampo(erro)}
-                />
-            </Campo>
+            <CampoTexto
+                id="recuperar-usuario"
+                name="username"
+                rotulo="Identificação de Usuário ou E-mail:"
+                placeholder="Digite aqui..."
+                value={username}
+                disabled={enviando}
+                onChange={(e) => setUsername(e.target.value)}
+                erro={erro}
+            />
 
-            <Button disabled={enviando} className="mt-2 h-11 w-full rounded-lg bg-[#003078] text-base text-white hover:bg-[#0a2757] cursor-pointer">
-                {enviando ? "Enviando..." : "Enviar código"}
-            </Button>
+            <Botao
+                type="submit"
+                carregando={enviando}
+                textoCarregando="Enviando..."
+                className="mt-2 w-full h-11"
+            >
+                Enviar código
+            </Botao>
 
-            <button type="button" onClick={onVoltar} className="mt-1 inline-block cursor-pointer text-base font-medium text-[#0000A5] underline">
+            <BotaoLink onClick={onVoltar} className="mt-1 inline-block text-base font-medium text-[#0000A5]">
                 Voltar para o login
-            </button>
+            </BotaoLink>
         </form>
     );
 }

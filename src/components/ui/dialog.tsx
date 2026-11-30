@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils"
 import { Dialog as DialogPrimitive } from "radix-ui"
 
 import { Button } from "@/components/ui/button"
-import { XIcon } from "lucide-react"
+import { BotaoFechar } from "@/components/base/BotaoFechar"
 
 function Dialog({
   ...props
@@ -69,15 +69,7 @@ function DialogContent({
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close data-slot="dialog-close" asChild>
-            <Button
-              variant="ghost"
-              className="absolute top-4 right-4 cursor-pointer"
-              size="icon-sm"
-            >
-              <XIcon
-              />
-              <span className="sr-only">Close</span>
-            </Button>
+            <BotaoFechar />
           </DialogPrimitive.Close>
         )}
       </DialogPrimitive.Content>

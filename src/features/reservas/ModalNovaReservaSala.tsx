@@ -3,9 +3,8 @@
 import {useEffect,useState, type FormEvent } from "react";
 import {useRouter} from "next/navigation";
 import {toast} from "sonner";
-import {ChevronDown, CircleX, Info} from "lucide-react";
-import {Dialog , DialogClose, DialogContent, DialogDescription, DialogTitle} from "@/components/ui/dialog";
-import {Campo , classeCampo} from "@/components/form/Campo";
+import { CampoTexto } from "@/components/form/CampoTexto";
+import { CampoSelect } from "@/components/form/CampoSelect";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { solicitarReservaSala } from "./api";
 import { consultarSalasDisponiveis } from "./disponibilidade";
@@ -14,6 +13,10 @@ import {
     dataMinima, errosDoProblema, validar,
     type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
 } from "./novaReserva";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
 
 interface Props {
     open: boolean;
@@ -23,7 +26,7 @@ interface Props {
 }
 
 function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
-    salas: SalaOpcao[]; salaInicialId?: string | number; onCancelar?: () => void; onSucesso: () => void;
+    salas: SalaOpcao[]; salaInicialId?: string | number; onCancelar: () => void; onSucesso: () => void;
 }){
 
     const router = useRouter();
@@ -75,8 +78,7 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
         id: nome,
         value: valores[nome],
         disabled: enviando,
-        "aria-invalid": !!erros[nome],
-        "aria-describedby": erros[nome] ? `${nome}-erro` : undefined,
+        erro: erros[nome],
         onChange: (e: { target: { value: string } }) => alterar(nome, e.target.value),
     });
 
@@ -120,60 +122,43 @@ function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
 
     return (
         <form onSubmit={enviar} noValidate className="mt-4 space-y-4">
-            <Campo id="salaId" rotulo="Sala" erro={erroSala} dica={buscando ? "Verificando as salas disponíveis..." : undefined}>
-                <div className="relative">
-                    <select
-                        id="salaId" value={salaId} disabled={enviando}
-                        onChange={(e) => alterar("salaId", e.target.value)}
-                        aria-invalid={!!erroSala} aria-describedby={erroSala ? "salaId-erro" : undefined}
-                        className={`${classeCampo(erroSala)} cursor-pointer disabled:cursor-not-allowed appearance-none pr-11 ${salaId ? "" : "text-slate-400"}`}
-                    >
-                        <option value="" disabled>Selecione</option>
-                        {opcoes.map((o) => (
-                            <option key={o.id} value={String(o.id)} className="text-[#151520]">{o.nome}</option>
-                        ))}
-                    </select>
-                    <ChevronDown className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2" />
-                </div>
-            </Campo>
+            <CampoSelect
+                id="salaId"
+                rotulo="Sala"
+                value={salaId}
+                disabled={enviando}
+                onChange={(e) => alterar("salaId", e.target.value)}
+                opcoes={opcoes.map((o) => ({ valor: String(o.id), rotulo: o.nome }))}
+                erro={erroSala}
+                dica={buscando ? "Verificando as salas disponíveis..." : undefined}
+            />
 
-            <Campo id="data" rotulo="Data" erro={erros.data}>
-                <input {...props("data")} type="date" min={dataMinima()} className={classeCampo(erros.data)} />
-            </Campo>
+            <CampoTexto {...props("data")} rotulo="Data" type="date" min={dataMinima()} />
 
             <div className="grid grid-cols-2 gap-4">
-                <Campo id="horaInicio" rotulo="Horário - Início" erro={erros.horaInicio}>
-                    <input {...props("horaInicio")} type="time" min={HORA_MIN} max={HORA_MAX} className={classeCampo(erros.horaInicio)} />
-                </Campo>
-                <Campo id="horaFim" rotulo="Horário - Fim" erro={erros.horaFim}>
-                    <input {...props("horaFim")} type="time" min={HORA_MIN} max={HORA_MAX} className={classeCampo(erros.horaFim)} />
-                </Campo>
+                <CampoTexto {...props("horaInicio")} rotulo="Horário - Início" type="time" min={HORA_MIN} max={HORA_MAX} />
+                <CampoTexto {...props("horaFim")} rotulo="Horário - Fim" type="time" min={HORA_MIN} max={HORA_MAX} />
             </div>
 
-            <Campo id="justificativa" rotulo="Finalidade" erro={erros.justificativa}>
-                <input {...props("justificativa")} maxLength={500} autoComplete="off"
-                       placeholder="Ex.: Aula prática, reunião de equipe" className={classeCampo(erros.justificativa)} />
-            </Campo>
+            <CampoTexto
+                {...props("justificativa")}
+                rotulo="Finalidade"
+                maxLength={500}
+                autoComplete="off"
+                placeholder="Ex.: Aula prática, reunião de equipe"
+            />
 
-            <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
-                <Info className="mt-0.5 size-5 shrink-0 text-[#0d1f33]" />
-                <p>
-                    Notificaremos você por e-mail assim que a confirmação da sua reserva for concluída
-                </p>
-            </div>
+            <Aviso>Notificaremos você por e-mail assim que a confirmação da sua reserva for concluída</Aviso>
 
-            {erroGeral && <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">{erroGeral}</p>}
+            {erroGeral && <MensagemErro>{erroGeral}</MensagemErro>}
 
-            <div className="grid grid-cols-2 gap-4">
-                <button type="button" onClick={onCancelar} disabled={enviando}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60">
-                    Cancelar
-                </button>
-                <button type="submit" disabled={enviando || !salaId}
-                        className="h-12 rounded-xl cursor-pointer disabled:cursor-not-allowed bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60">
-                    {enviando ? "Enviando..." : "Solicitar Reserva"}
-                </button>
-            </div>
+            <RodapeModal
+                onCancelar={onCancelar}
+                textoConfirmar="Solicitar Reserva"
+                carregando={enviando}
+                textoCarregando="Enviando..."
+                confirmarDesabilitado={!salaId}
+            />
         </form>
     );
 }
@@ -182,24 +167,9 @@ export function ModalNovaReservaSala({ open, onOpenChange, salas, salaInicialId 
     const fechar = () => onOpenChange(false);
 
     return (
-        <Dialog open={open} onOpenChange={onOpenChange}>
-            <DialogContent
-                showCloseButton={false}
-                className="rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-8"
-            >
-                <DialogClose asChild>
-                    <button type="button" aria-label="Fechar"
-                            className="absolute cursor-pointer right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70">
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
-
-                <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Nova Reserva de Sala</DialogTitle>
-                <DialogDescription className="text-base text-[#151520]">Reserva - Sala</DialogDescription>
-
-                <Formulario salas={salas} salaInicialId={salaInicialId} onCancelar={fechar} onSucesso={fechar} />
-            </DialogContent>
-        </Dialog>
+        <ModalBase aberto={open} onFechar={fechar} titulo="Nova Reserva de Sala" subtitulo="Reserva - Sala">
+            <Formulario salas={salas} salaInicialId={salaInicialId} onCancelar={fechar} onSucesso={fechar} />
+        </ModalBase>
     );
 
 }

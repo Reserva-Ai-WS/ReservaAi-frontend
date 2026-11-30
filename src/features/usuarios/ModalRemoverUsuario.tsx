@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { removeUser } from "./api";
 import type { Role, Usuario } from "./types";
 import { ROTULO_ROLE } from "./utils";
 
-import { Info, CircleX } from "lucide-react";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
+import { CardResumo } from "@/components/card/CardResumo";
 
 export { removeUser };
 
@@ -31,7 +35,6 @@ export default function ModalRemoverUsuario({
                                                 onClose,
                                                 onRemoved,
                                             }: Props) {
-    const dialogRef = useRef<HTMLDialogElement>(null);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
@@ -40,25 +43,9 @@ export default function ModalRemoverUsuario({
     const isSelf = user !== null && user.email === loggedUserId;
     const blocked = !isAdmin || isSelf;
 
-    useEffect(() => {
-        const dialog = dialogRef.current;
-        if (!dialog) return;
-        if (isOpen && !dialog.open) {
-            setError(null);
-            setLoading(false);
-            dialog.showModal();
-        } else if (!isOpen && dialog.open) {
-            dialog.close();
-        }
-    }, [isOpen]);
-
-    const handleCancel = (e: React.SyntheticEvent) => {
-        e.preventDefault();
-        if (!loading) onClose();
-    };
-
-    const handleBackdropClick = (e: React.MouseEvent<HTMLDialogElement>) => {
-        if (e.target === dialogRef.current && !loading) onClose();
+    const fechar = () => {
+        setError(null);
+        onClose();
     };
 
     const confirm = async () => {
@@ -67,104 +54,59 @@ export default function ModalRemoverUsuario({
         setError(null);
         try {
             await removeUser(user.email);
+            setLoading(false);
             onRemoved(user);
-            onClose();
+            fechar();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Erro inesperado.");
             setLoading(false);
         }
     };
 
-    const focusRing =
-        "focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-[#1a5fd0]";
-
     return (
-        <dialog
-            ref={dialogRef}
-            aria-labelledby="mru-title"
-            aria-describedby="mru-notice"
-            onCancel={handleCancel}
-            onClick={handleBackdropClick}
-            className="m-auto max-h-[calc(100dvh-2rem)] w-[min(34.5rem,calc(100vw-2rem))] rounded-[22px] border-0 bg-white p-0 text-[#111] shadow-[0_24px_60px_rgba(8,20,50,0.3)] backdrop:bg-black/10 backdrop:backdrop-blur-xs sm:rounded-[28px]"
+        <ModalBase
+            aberto={isOpen}
+            onFechar={fechar}
+            titulo="Remover usuário"
+            subtitulo="Administrador - Usuários"
+            bloqueado={loading}
         >
             {user && (
-                <div className="relative flex flex-col gap-4 px-5 pb-6 pt-9 sm:gap-5 sm:px-[2.9rem] sm:pb-[2.9rem] sm:pt-11">
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        disabled={loading}
-                        aria-label="Fechar formulário"
-                        className="absolute right-6 cursor-pointer disabled:cursor-not-allowed top-6 flex h-[30px] w-[30px] items-center justify-center rounded-full text-[#073780] transition hover:opacity-70 disabled:opacity-50 sm:right-[22px] sm:top-[26px]"
-                    >
-                        <CircleX
-                            className="h-[30px] w-[30px]"
-                            strokeWidth={2.4}
-                        />
-                    </button>
+                <>
+                    <CardResumo
+                        icone={
+                            <span
+                                aria-hidden="true"
+                                className="grid size-14 shrink-0 place-items-center rounded-full bg-[#00064F] text-[1.3rem] font-medium text-white"
+                            >
+                                {initials(user.name)}
+                            </span>
+                        }
+                        titulo={user.name}
+                        subtitulo={`${user.registration} - ${user.email} - ${ROTULO_ROLE[user.role]}`}
+                    />
 
-                    <header className="mb-1">
-                        <h2 id="mru-title" className="text-[1.6rem] font-bold leading-tight tracking-tight text-[#0a0a5c] sm:text-[2rem]">
-                            Remover usuário
-                        </h2>
-                        <p className="mt-2 text-[1.05rem]">Administrador - Usuários</p>
-                    </header>
-
-                    <div className="flex items-center gap-4 rounded-2xl bg-[#f5f6f8] px-4 py-3.5 sm:px-[1.4rem] sm:py-4">
-            <span
-                aria-hidden="true"
-                className="grid h-[3.4rem] w-[3.4rem] flex-none place-items-center rounded-full bg-[#06065a] text-[1.3rem] font-medium text-white sm:h-[4.2rem] sm:w-[4.2rem] sm:text-[1.6rem]"
-            >
-              {initials(user.name)}
-            </span>
-                        <div className="min-w-0">
-                            <p className="break-words text-xl font-medium">{user.name}</p>
-                            <p className="mt-0.5 break-words text-sm text-[#8a8f9c]">
-                                {user.registration} - {user.email} - {ROTULO_ROLE[user.role]}
-                            </p>
-                        </div>
-                    </div>
-
-                    <div id="mru-notice" className="flex items-start gap-3 rounded-xl bg-[#e8ecf8] px-[1.1rem] py-4 text-sm">
-                        <Info className="mt-[1px] h-[17px] w-[17px] shrink-0 fill-[#102e45] text-[#e8eef9]" />
+                    <Aviso>
                         <div className="flex flex-col gap-1">
                             <p>O usuário perde o acesso ao sistema.</p>
                             <p>Todas as reservas deste usuário também serão removidas.</p>
                         </div>
-                    </div>
+                    </Aviso>
 
-                    {isSelf && <ErrorMessage>Você não pode remover a sua própria conta.</ErrorMessage>}
-                    {!isAdmin && <ErrorMessage>Somente administradores podem remover usuários.</ErrorMessage>}
-                    {error && <ErrorMessage>{error}</ErrorMessage>}
+                    {isSelf && <MensagemErro>Você não pode remover a sua própria conta.</MensagemErro>}
+                    {!isAdmin && <MensagemErro>Somente administradores podem remover usuários.</MensagemErro>}
+                    {error && <MensagemErro>{error}</MensagemErro>}
 
-                    <footer className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5">
-                        <button
-                            type="button"
-                            onClick={onClose}
-                            disabled={loading}
-                            className={`min-h-[3.2rem] cursor-pointer rounded-[10px] border border-[#00307a] bg-white px-4 text-[1.1rem] font-semibold text-[#0a0a5c] hover:bg-[#f5f6f8] disabled:cursor-not-allowed disabled:opacity-55 ${focusRing}`}
-                        >
-                            Cancelar
-                        </button>
-                        <button
-                            type="button"
-                            onClick={confirm}
-                            disabled={blocked || loading}
-                            aria-busy={loading}
-                            className={`order-first min-h-[3.2rem] cursor-pointer rounded-[10px] border border-[#00307a] bg-[#00307a] px-4 text-[1.1rem] font-semibold text-white hover:bg-[#00255e] disabled:cursor-not-allowed disabled:opacity-55 sm:order-none ${focusRing}`}
-                        >
-                            {loading ? "Removendo…" : "Remover"}
-                        </button>
-                    </footer>
-                </div>
+                    <RodapeModal
+                        onCancelar={fechar}
+                        textoConfirmar="Remover"
+                        onConfirmar={confirm}
+                        carregando={loading}
+                        textoCarregando="Removendo…"
+                        confirmarDesabilitado={blocked}
+                    />
+                </>
             )}
-        </dialog>
-    );
-}
-
-function ErrorMessage({ children }: { children: React.ReactNode }) {
-    return (
-        <p role="alert" className="rounded-xl bg-[#fdecea] px-4 py-3 text-sm leading-snug text-[#b3261e]">
-            {children}
-        </p>
+        </ModalBase>
     );
 }

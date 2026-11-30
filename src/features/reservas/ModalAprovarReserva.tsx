@@ -1,12 +1,15 @@
 "use client";
 
-import { SCROLL } from "@/lib/scrollbar";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { CircleX, DoorOpen, Info } from "lucide-react";
-import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { lerProblema, mensagemDe } from "@/lib/problem";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
+import { IconeRecurso } from "@/components/card/IconeRecurso";
+import { CardResumo } from "@/components/card/CardResumo";
 
 /* ------------------------------------------------------------------ */
 /* Types — map your own reservation type into this shape               */
@@ -90,84 +93,37 @@ export function ModalAprovarReserva({ reserva, stage, onClose }: Props) {
     }
 
     return (
-        <Dialog open={reserva !== null} onOpenChange={handleOpenChange}>
-            <DialogContent
-                showCloseButton={false}
-                className={`max-h-[92vh] overflow-y-auto rounded-3xl bg-white p-6 text-[#151520] ring-1 ring-black/10 sm:max-w-xl sm:p-10 ${SCROLL}`}
-            >
-                <DialogClose asChild>
-                    <button
-                        type="button"
-                        aria-label="Fechar"
-                        disabled={loading}
-                        className="absolute right-5 top-5 rounded-full text-[#0b0b5e] hover:opacity-70 disabled:opacity-50"
-                    >
-                        <CircleX className="size-9" />
-                    </button>
-                </DialogClose>
+        <ModalBase
+            aberto={reserva !== null}
+            onFechar={() => handleOpenChange(false)}
+            titulo="Aprovar reserva"
+            subtitulo="Reserva - Aprovação"
+            bloqueado={loading}
+        >
+            {reserva && (
+                <div className="mt-4 space-y-5">
+                    <CardResumo
+                        icone={<IconeRecurso tipo="SALA" />}
+                        titulo={reserva.roomName}
+                        subtitulo={`${formatDate(reserva.startAt)} · ${formatTime(reserva.startAt)} às ${formatTime(reserva.endAt)}`}
+                        detalhe={`${reserva.requesterName} · ${reserva.requesterRole} · ${reserva.purpose}`}
+                    />
 
-                <DialogTitle className="text-3xl font-bold text-[#0b0b5e] sm:text-4xl">Aprovar reserva</DialogTitle>
-                <DialogDescription className="text-base text-[#151520]">Reserva - Aprovação</DialogDescription>
+                    <Aviso>O usuário poderá usar a sala na data escolhida</Aviso>
 
-                {reserva && (
-                    <div className="mt-4 space-y-5">
-                        {/* Reservation card */}
-                        <div className="rounded-2xl bg-[#f5f6f8] p-4 sm:px-6 sm:py-5">
-                            <div className="flex items-center gap-4">
-                                <span
-                                    aria-hidden="true"
-                                    className="grid size-14 flex-none place-items-center rounded-lg bg-[#06065a] text-white"
-                                >
-                                    <DoorOpen className="size-8" />
-                                </span>
-                                <div className="min-w-0">
-                                    <p className="break-words text-xl font-bold text-[#0b0b5e]">{reserva.roomName}</p>
-                                    <p className="mt-0.5 text-sm font-medium text-[#8a8f9c]">
-                                        {formatDate(reserva.startAt)} · {formatTime(reserva.startAt)} às{" "}
-                                        {formatTime(reserva.endAt)}
-                                    </p>
-                                </div>
-                            </div>
-                            <p className="mt-3 break-words text-sm text-[#8a8f9c]">
-                                {reserva.requesterName} · {reserva.requesterRole} · {reserva.purpose}
-                            </p>
-                        </div>
+                    {error && (
+                        <MensagemErro>{error}</MensagemErro>
+                    )}
 
-                        {/* Notice */}
-                        <div className="flex items-start gap-3 rounded-xl bg-[#e8edf8] p-4 text-[15px] leading-snug">
-                            <Info className="mt-0.5 size-5 shrink-0 fill-[#102e45] text-[#e8eef9]" />
-                            <p>O usuário poderá usar a sala na data escolhida</p>
-                        </div>
-
-                        {error && (
-                            <p role="alert" className="rounded-xl bg-red-50 p-4 text-sm text-red-800">
-                                {error}
-                            </p>
-                        )}
-
-                        {/* Actions */}
-                        <div className="grid grid-cols-2 gap-4">
-                            <button
-                                type="button"
-                                onClick={() => handleOpenChange(false)}
-                                disabled={loading}
-                                className="h-12 rounded-xl border border-[#2a2275] bg-white text-base font-semibold text-[#0b0b5e] hover:bg-slate-50 disabled:opacity-60"
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                type="button"
-                                onClick={confirm}
-                                disabled={loading}
-                                aria-busy={loading}
-                                className="h-12 rounded-xl bg-[#0b3a78] text-base font-semibold text-white hover:bg-[#09305f] disabled:opacity-60"
-                            >
-                                {loading ? "Aprovando..." : "Aprovar"}
-                            </button>
-                        </div>
-                    </div>
-                )}
-            </DialogContent>
-        </Dialog>
+                    <RodapeModal
+                        onCancelar={() => handleOpenChange(false)}
+                        textoConfirmar="Aprovar"
+                        onConfirmar={confirm}
+                        carregando={loading}
+                        textoCarregando="Aprovando..."
+                    />
+                </div>
+            )}
+        </ModalBase>
     );
 }

@@ -1,7 +1,7 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { ItemCard } from "./ItemCard";
 import { cn } from "@/lib/utils";
-import {BotaoPainelReserva} from "@/components/BotaoPainelReserva";
+import { BotaoGerenciar } from "@/components/BotaoGerenciar";
 
 const TEXTOS = {
     sala: { cadastrar: "Cadastrar nova sala", editar: "Editar sala", remover: "Remover sala" },
@@ -40,14 +40,7 @@ export function PainelReserva({ titulo, tipo, itens, gerenciarCatalogo = false, 
             </div>
 
             {gerenciarCatalogo && (
-                <div className="mt-4 shrink-0 space-y-2">
-                    <BotaoPainelReserva texto={textos.cadastrar} tipo={tipo} role={role} funcao="cadastrar" className="w-full cursor-pointer rounded-md bg-[#003078] py-2 text-sm font-semibold text-white"/>
-
-                    <div className="grid grid-cols-2 gap-2">
-                        <BotaoPainelReserva texto={textos.editar} tipo={tipo} role={role} funcao="editar" className="cursor-pointer rounded-md border border-[#003078] py-2 text-sm font-semibold text-[#003078]"/>
-                        <BotaoPainelReserva texto={textos.remover} tipo={tipo} role={role} funcao="remover" className="cursor-pointer rounded-md border border-[#003078] py-2 text-sm font-semibold text-[#003078]"/>
-                    </div>
-                </div>
+                <BotaoGerenciar tipo={tipo} role={role} textos={textos} className="mt-4 shrink-0" />
             )}
         </section>
     );

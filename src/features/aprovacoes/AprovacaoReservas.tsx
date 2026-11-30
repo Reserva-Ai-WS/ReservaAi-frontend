@@ -3,19 +3,19 @@
 import { SCROLL } from "@/lib/scrollbar";
 import { useMemo, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { CircleCheck, DoorOpen, Headphones, Laptop, Tablet, type LucideIcon } from "lucide-react";
-import type { TipoReserva } from "@/features/reservas/types";
+import { CircleCheck } from "lucide-react";
 import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } from "@/features/reservas/ModalAprovarReserva";
 import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
-
-const ICONE: Record<TipoReserva, LucideIcon> = { SALA: DoorOpen, TABLET: Tablet, NOTEBOOK: Laptop, HEADPHONE: Headphones };
-
-const BOTAO = "h-8 cursor-pointer rounded-lg px-6 text-xs font-semibold";
-const SECUNDARIO = `${BOTAO} border border-[#0b0b5e] bg-white text-[#0b0b5e] hover:bg-slate-50`;
-const PRIMARIO = `${BOTAO} bg-[#0b3a78] text-white hover:bg-[#09305f]`;
+import { Botao } from "@/components/base/Botao";
+import { Selo } from "@/components/base/Selo";
+import { MensagemErro } from "@/components/base/MensagemErro";
+import { CardAprovacao } from "@/components/card/CardAprovacao";
+import { CabecalhoPagina } from "@/components/pagina/CabecalhoPagina";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { ContadorBolinha } from "@/components/base/ContadorBolinha";
 
 function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
@@ -24,18 +24,13 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
         <section className="rounded-3xl bg-[#f4f4fb] p-5 sm:p-6">
             <h2 className="flex items-center gap-3 text-base font-bold text-[#0b0b5e]">
                 {titulo}
-                <span aria-label={`${total} reservas`} className="grid size-5 place-items-center rounded-full bg-[#0b0b5e] text-xs font-semibold text-white">
-                    {total}
-                </span>
+                <ContadorBolinha total={total} unidade="reservas" />
             </h2>
 
             {erro ? (
-                <p role="alert" className="mt-4 rounded-lg bg-red-50 p-4 text-sm text-red-800">{erro}</p>
+                <MensagemErro className="mt-4">{erro}</MensagemErro>
             ) : total === 0 ? (
-                <div className="mt-4 flex flex-col items-center gap-2 py-12 text-center">
-                    <CircleCheck className="size-10 text-slate-400" />
-                    <p className="max-w-xs text-sm text-slate-600">{vazio}</p>
-                </div>
+                <EstadoVazio icone={CircleCheck} descricao={vazio} className="mt-4" />
             ) : (
                 <ul className={grade
                     ? "mt-4 grid gap-3 lg:grid-cols-2"
@@ -48,38 +43,25 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
 }
 
 function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
-    const Icone = ICONE[r.tipo];
     return (
-        <li className="rounded-xl bg-white p-4 shadow-sm">
-            <div className="flex items-start gap-3">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-[#0b0b5e] text-white">
-                    <Icone className="size-5" />
-                </span>
-                <div className="min-w-0">
-                    <h3 className="truncate font-bold text-[#0b0b5e]">{r.recurso}</h3>
-                    <p className="text-xs text-slate-600">
-                        {formatarPeriodo(r.inicio, r.fim)}
-                        {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
-                    </p>
-                </div>
-            </div>
-
-            <p className="mt-3 text-xs text-slate-500">{descreverSolicitante(r)}</p>
-
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap gap-2">
-                    <span className="inline-flex h-6 items-center rounded-md bg-blue-100 px-2 text-[11px] font-semibold text-blue-700">
-                        {ROTULO_TIPO[r.tipo]}
-                    </span>
-                    {r.preAprovadaSenai && (
-                        <span className="inline-flex h-6 items-center rounded-md bg-[#e1e7f5] px-2 text-[11px] font-semibold text-[#0b0b5e]">
-                            Pré-Aprovado pelo SENAI
-                        </span>
-                    )}
-                </div>
-                <div className="flex gap-2">{acoes}</div>
-            </div>
-        </li>
+        <CardAprovacao
+            tipo={r.tipo}
+            titulo={r.recurso}
+            periodo={
+                <>
+                    {formatarPeriodo(r.inicio, r.fim)}
+                    {r.quantidade !== null && ` · ${r.quantidade} ${r.quantidade === 1 ? "unidade" : "unidades"}`}
+                </>
+            }
+            solicitante={descreverSolicitante(r)}
+            selos={
+                <>
+                    <Selo cor="azul" formato="etiquetaPequena">{ROTULO_TIPO[r.tipo]}</Selo>
+                    {r.preAprovadaSenai && <Selo cor="marinho" formato="etiquetaPequena">Pré-Aprovado pelo SENAI</Selo>}
+                </>
+            }
+            acoes={acoes}
+        />
     );
 }
 
@@ -127,17 +109,17 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
 
     const acoesPendente = (r: ReservaAprovacao) => (
         <>
-            <button type="button" className={SECUNDARIO} onClick={() => abrirRecusar(r)}>Recusar</button>
-            <button type="button" className={PRIMARIO} onClick={() => abrirAprovar(r)}>Aprovar</button>
+            <Botao variante="secundario" tamanho="pequeno" onClick={() => abrirRecusar(r)}>Recusar</Botao>
+            <Botao tamanho="pequeno" onClick={() => abrirAprovar(r)}>Aprovar</Botao>
         </>
     );
 
     return (
         <section>
-            <h1 className="text-4xl font-bold text-[#00004D]">Aprovação de Reservas</h1>
-            <p className="mt-1 text-base text-[#151520]">
-                Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas
-            </p>
+            <CabecalhoPagina
+                titulo="Aprovação de Reservas"
+                descricao="Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas"
+            />
 
             {ehWeg ? (
                 <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">
@@ -154,7 +136,13 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
                     >
                         {aprov.map((r) => (
                             <Cartao key={r.id} r={r} acoes={
-                                <button type="button" className={SECUNDARIO} onClick={() => abrir(r, "CANCELAR")}>Cancelar Reserva</button>
+                                <Botao
+                                    variante="secundario"
+                                    tamanho="pequeno"
+                                    onClick={() => abrir(r, "CANCELAR")}
+                                >
+                                    Cancelar Reserva
+                                </Botao>
                             } />
                         ))}
                     </Coluna>
