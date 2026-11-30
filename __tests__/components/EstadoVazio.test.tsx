@@ -22,13 +22,13 @@ describe("EstadoVazio", () => {
                 icone={CalendarX}
                 titulo="Você ainda não tem reservas"
                 descricao="A reserva aparece aqui."
-                acao={<a href="/">Ver calendário de reservas</a>}
+                acao={<button type="button">Ver calendário de reservas</button>}
             />
         );
 
         expect(screen.getByTestId("estado-vazio-icone")).toHaveAttribute("aria-hidden", "true");
         expect(screen.getByText("Você ainda não tem reservas")).toBeInTheDocument();
         expect(screen.getByText("A reserva aparece aqui.")).toBeInTheDocument();
-        expect(screen.getByRole("link", { name: "Ver calendário de reservas" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Ver calendário de reservas" })).toBeInTheDocument();
     });
 });
