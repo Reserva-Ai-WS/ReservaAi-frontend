@@ -13,6 +13,9 @@ import { Botao } from "@/components/base/Botao";
 import { Selo } from "@/components/base/Selo";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CardAprovacao } from "@/components/card/CardAprovacao";
+import { CabecalhoPagina } from "@/components/pagina/CabecalhoPagina";
+import { EstadoVazio } from "@/components/base/EstadoVazio";
+import { ContadorBolinha } from "@/components/base/ContadorBolinha";
 
 function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     titulo: string; total: number; erro: string | null; vazio: string; grade?: boolean; children: ReactNode;
@@ -21,18 +24,13 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
         <section className="rounded-3xl bg-[#f4f4fb] p-5 sm:p-6">
             <h2 className="flex items-center gap-3 text-base font-bold text-[#0b0b5e]">
                 {titulo}
-                <span aria-label={`${total} reservas`} className="grid size-5 place-items-center rounded-full bg-[#0b0b5e] text-xs font-semibold text-white">
-                    {total}
-                </span>
+                <ContadorBolinha total={total} unidade="reservas" />
             </h2>
 
             {erro ? (
                 <MensagemErro className="mt-4">{erro}</MensagemErro>
             ) : total === 0 ? (
-                <div className="mt-4 flex flex-col items-center gap-2 py-12 text-center">
-                    <CircleCheck className="size-10 text-slate-400" />
-                    <p className="max-w-xs text-sm text-slate-600">{vazio}</p>
-                </div>
+                <EstadoVazio icone={CircleCheck} descricao={vazio} className="mt-4" />
             ) : (
                 <ul className={grade
                     ? "mt-4 grid gap-3 lg:grid-cols-2"
@@ -118,10 +116,10 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
 
     return (
         <section>
-            <h1 className="text-4xl font-bold text-[#00004D]">Aprovação de Reservas</h1>
-            <p className="mt-1 text-base text-[#151520]">
-                Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas
-            </p>
+            <CabecalhoPagina
+                titulo="Aprovação de Reservas"
+                descricao="Aprove ou recuse as reservas pré-aprovadas pelo SENAI e cancele as já aprovadas"
+            />
 
             {ehWeg ? (
                 <div className="mt-4 grid items-start gap-6 lg:grid-cols-2">

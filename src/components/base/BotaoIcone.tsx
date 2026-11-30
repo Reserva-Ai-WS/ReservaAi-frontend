@@ -5,11 +5,14 @@ import { cn } from "@/lib/utils";
 export const VARIANTES_BOTAO_ICONE = {
     primario: "rounded-[13px] bg-[#003078] text-white hover:bg-[#052b66]",
     fantasma: "rounded-md text-[#252525] hover:bg-gray-200",
+    contorno: "rounded-lg border border-slate-300 bg-white text-slate-800 hover:bg-slate-50",
 } as const;
 
 export const TAMANHOS_BOTAO_ICONE = {
     grande: { caixa: "size-[55px]", icone: "size-8" },
+    medio: { caixa: "size-9", icone: "size-4" },
     pequeno: { caixa: "size-8", icone: "size-5" },
+    mini: { caixa: "size-6", icone: "size-[18px]" },
 } as const;
 
 type BotaoIconeProps = Omit<ComponentProps<"button">, "children" | "aria-label"> & {

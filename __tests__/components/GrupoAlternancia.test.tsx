@@ -59,4 +59,22 @@ describe("GrupoAlternancia", () => {
 
         for (const botao of screen.getAllByRole("button")) expect(botao).toBeDisabled();
     });
+
+    it("usa o tamanho compacto com botões em linha", () => {
+        render(
+            <GrupoAlternancia<Modo>
+                rotulo="Filtrar"
+                tamanho="compacto"
+                valor="selecionar"
+                onChange={jest.fn()}
+                opcoes={[
+                    { valor: "selecionar", rotulo: "Selecionar" },
+                    { valor: "digitar", rotulo: "Digitar" },
+                ]}
+            />
+        );
+
+        expect(screen.getByRole("group", { name: "Filtrar" })).toHaveClass("flex-wrap");
+        expect(screen.getByRole("button", { name: "Selecionar" })).toHaveClass("h-9");
+    });
 });

@@ -1,6 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BotaoIcone } from "@/components/base/BotaoIcone";
 
 function paginasVisiveis(atual: number, total: number): (number | "…")[] {
     if (total <= 5) return Array.from({ length: total }, (_, i) => i + 1);
@@ -41,15 +42,14 @@ export function Paginacao({ pagina, porPagina, total, onChange, unidade = ["item
             </p>
 
             <div className="flex items-center gap-2">
-                <button
-                    type="button"
-                    aria-label="Página anterior"
+                <BotaoIcone
+                    rotulo="Página anterior"
+                    icone={ChevronLeft}
+                    variante="contorno"
+                    tamanho="medio"
                     disabled={pagina === 1}
                     onClick={() => onChange(pagina - 1)}
-                    className={`${base} border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40`}
-                >
-                    <ChevronLeft className="size-4" />
-                </button>
+                />
 
                 {paginasVisiveis(pagina, totalPaginas).map((p, i) =>
                     p === "…" ? (
@@ -71,15 +71,14 @@ export function Paginacao({ pagina, porPagina, total, onChange, unidade = ["item
                     ),
                 )}
 
-                <button
-                    type="button"
-                    aria-label="Próxima página"
+                <BotaoIcone
+                    rotulo="Próxima página"
+                    icone={ChevronRight}
+                    variante="contorno"
+                    tamanho="medio"
                     disabled={pagina === totalPaginas}
                     onClick={() => onChange(pagina + 1)}
-                    className={`${base} border-slate-300 bg-white text-slate-800 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40`}
-                >
-                    <ChevronRight className="size-4" />
-                </button>
+                />
             </div>
         </nav>
     );

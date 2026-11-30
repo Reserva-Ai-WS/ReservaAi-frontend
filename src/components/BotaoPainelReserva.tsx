@@ -30,125 +30,31 @@ export function BotaoPainelReserva({texto, tipo, role, funcao, className, itemId
     const router = useRouter();
 
     const atualizarSalas = () => router.refresh();
+    const modal = { open: aberta, onOpenChange: setAberta };
+    const perfil = role as DeviceRole;
 
-    if (tipo === "dispositivo") {
-        if(funcao === "reservar") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
+    const MODAIS = {
+        dispositivo: {
+            reservar: () => <ModalNovaReservaDispositivo {...modal} tipoInicial={tipoDoNome(itemNome)} />,
+            cadastrar: () => <CadastroDispositivoDialog {...modal} role={perfil} />,
+            editar: () => <EditarDispositivosDialog {...modal} role={perfil} />,
+            remover: () => <RemoverDispositivosDialog {...modal} role={perfil} />,
+        },
+        sala: {
+            reservar: () => <ModalNovaReservaSala {...modal} salas={salas ?? []} salaInicialId={itemId} />,
+            cadastrar: () => <CadastroSalaDialog {...modal} onCreated={atualizarSalas} role={perfil} />,
+            editar: () => <ModalAlterarSala {...modal} role={role} />,
+            remover: () => <RemoverSalaDialog {...modal} onRemoved={atualizarSalas} role={perfil} />,
+        },
+    };
 
-                    <ModalNovaReservaDispositivo
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        tipoInicial={tipoDoNome(itemNome)}
-                    />
-                </>
-            );
-        } else if(funcao === "cadastrar") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
+    return (
+        <>
+            <button type="button" onClick={() => setAberta(true)} className={className}>
+                {texto}
+            </button>
 
-                    <CadastroDispositivoDialog
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        role={role as DeviceRole}
-                    />
-                </>
-            );
-        } else if (funcao === "editar") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
-
-                    <EditarDispositivosDialog
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        role={role as DeviceRole}
-                    />
-                </>
-            );
-        } else if (funcao === "remover") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
-
-                    <RemoverDispositivosDialog
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        role={role as DeviceRole}
-                    />
-                </>
-            );
-        }
-    } else {
-        if(funcao === "reservar") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
-
-                    <ModalNovaReservaSala
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        salas={salas ?? []}
-                        salaInicialId={itemId}
-                    />
-                </>
-            );
-        } else if(funcao === "cadastrar") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
-
-                    <CadastroSalaDialog
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        onCreated={atualizarSalas}
-                        role={role as DeviceRole}
-                    />
-                </>
-            );
-        } else if (funcao === "editar") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
-
-                    <ModalAlterarSala
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        role={role}
-                    />
-                </>
-            );
-        } else if (funcao === "remover") {
-            return (
-                <>
-                    <button onClick={() => setAberta(true)} className={className}>
-                        {texto}
-                    </button>
-
-                    <RemoverSalaDialog
-                        open={aberta}
-                        onOpenChange={setAberta}
-                        onRemoved={atualizarSalas}
-                        role={role as DeviceRole}
-                    />
-                </>
-        );
-        }
-    }
+            {MODAIS[tipo][funcao]()}
+        </>
+    );
 }
