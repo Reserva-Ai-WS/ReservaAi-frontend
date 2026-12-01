@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import * as process from "node:process";
 import { corpoInvalido, lerJson } from "@/server/http";
 import { cabecalhosDoCliente } from "@/server/authProxy";
+import { cabecalhoDeOrigem } from "@/server/origem";
 
 type Corpo = { username?: string; temporaryPassword?: string; newPassword?: string };
 
@@ -13,7 +14,7 @@ export async function POST(request: Request) {
 
     const res = await fetch(`${process.env.API_URL}/auth/first-access`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...cabecalhosDoCliente(request) },
+        headers: { "Content-Type": "application/json", ...cabecalhosDoCliente(request), ...(await cabecalhoDeOrigem()) },
         body: JSON.stringify({
             username: dados.username,
             temporaryPassword: dados.temporaryPassword,

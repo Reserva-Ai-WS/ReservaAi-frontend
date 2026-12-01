@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import * as process from "node:process";
 import { corpoInvalido, lerJson } from "@/server/http";
+import { cabecalhoDeOrigem } from "@/server/origem";
 
 // Address of the browser, forwarded to the backend so it can limit wrong attempts per address.
 export function cabecalhosDoCliente(request: Request): Record<string, string> {
@@ -16,7 +17,7 @@ export async function encaminharAuth(request: Request, caminho: string, campos: 
 
     const res = await fetch(`${process.env.API_URL}${caminho}`, {
         method: "POST",
-        headers: { "Content-Type": "application/json", ...cabecalhosDoCliente(request) },
+        headers: { "Content-Type": "application/json", ...cabecalhosDoCliente(request), ...(await cabecalhoDeOrigem()) },
         body: JSON.stringify(Object.fromEntries(campos.map((c) => [c, dados[c]]))),
     });
 
