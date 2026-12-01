@@ -200,7 +200,7 @@ describe("ModalNovaReservaDispositivo — Submissão e API", () => {
                 })
             );
             expect(toast.success).toHaveBeenCalledWith(
-                "Reserva solicitada! Ela já está aprovada.."
+                "Reserva solicitada! Ela já está aprovada."
             );
             expect(mockRefresh).toHaveBeenCalled();
             expect(onOpenChange).toHaveBeenCalledWith(false);
