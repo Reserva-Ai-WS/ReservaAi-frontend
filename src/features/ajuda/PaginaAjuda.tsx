@@ -19,12 +19,8 @@ export function PaginaAjuda() {
             ? OUTRAS_DUVIDAS
             : OUTRAS_DUVIDAS.filter((p) => p.categoria === categoria);
 
-    function rolarAoTopo() {
-        window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
     return (
-        <div className="-mx-10 -my-6">
+        <div id="topo" className="-mx-10 -my-6">
             {/* Hero — altura cheia */}
             <div className="px-10">
                 <HeroAjuda categoriaSelecionada={categoria} onCategoria={setCategoria} />
@@ -37,12 +33,12 @@ export function PaginaAjuda() {
                     <section>
                         <div className="mb-6 flex items-baseline justify-between">
                             <h2 className="text-xl font-bold text-[#00004D]">As mais perguntadas</h2>
-                            <button
-                                onClick={rolarAoTopo}
+                            <a
+                                href="#topo"
                                 className="cursor-pointer text-sm text-[#9ca3af] transition-colors hover:text-[#6b7280]"
                             >
                                 Comece por aqui
-                            </button>
+                            </a>
                         </div>
 
                         <div className="flex flex-col gap-3">
@@ -80,12 +76,12 @@ export function PaginaAjuda() {
                     <h3 className="text-xl font-semibold text-white">
                         Não encontrou o que procurava?
                     </h3>
-                    <button
-                        onClick={rolarAoTopo}
+                    <a
+                        href="#topo"
                         className="cursor-pointer rounded-lg bg-white px-6 py-3 text-sm font-semibold text-[#0b1a5c] transition-colors hover:bg-[#f3f4f6]"
                     >
                         Voltar ao topo
-                    </button>
+                    </a>
                 </div>
             </div>
         </div>
