@@ -110,7 +110,7 @@ function Formulario({ tipoInicial, onCancelar, onSucesso }: {
             }
 
             await solicitarReservaDispositivo(dados);
-            toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
+            toast.success("Reserva solicitada! Ela já está aprovada.");
             router.refresh();
             onSucesso();
         } catch (e) {
