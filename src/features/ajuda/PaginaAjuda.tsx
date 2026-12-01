@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState } from "react";
 import { HeroAjuda } from "./HeroAjuda";
 import { PerguntaDestaque } from "./PerguntaDestaque";
 import { PerguntaSimples } from "./PerguntaSimples";
@@ -8,7 +8,6 @@ import { MAIS_PERGUNTADAS, OUTRAS_DUVIDAS, type Categoria } from "./dados";
 
 export function PaginaAjuda() {
     const [categoria, setCategoria] = useState<Categoria | "todas">("todas");
-    const topoRef = useRef<HTMLDivElement>(null);
 
     const maisPerguntas =
         categoria === "todas"
