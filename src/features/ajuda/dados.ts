@@ -1,13 +1,20 @@
 /** Categorias de perguntas frequentes */
 export type Categoria = "reservas" | "aprovacoes" | "conta-acesso" | "salas-dispositivos";
 
+export type CorBadge = "cinza" | "azul" | "branco";
+
+export interface BadgeFluxo {
+    label: string;
+    cor: CorBadge;
+}
+
 export interface Pergunta {
     id: number;
     categoria: Categoria;
     categoriaLabel: string;
     titulo: string;
     resposta: string;
-    badges?: string[];
+    badges?: BadgeFluxo[];
 }
 
 export const CATEGORIAS: { valor: Categoria | "todas"; label: string }[] = [
@@ -39,7 +46,11 @@ export const MAIS_PERGUNTADAS: Pergunta[] = [
             "Toda reserva passa por aprovação antes de ser confirmada. Reservas de usuários SENAI começam em Pendente SENAI, seguem para " +
             "Pendente WEG e então são aprovadas. Se foi criada pelo gerenciador de reservas, já começa em Pendente WEG. Se foi criada por " +
             "um usuário WEG, já nasce aprovada.",
-        badges: ["Pendente SENAI", "Pendente WEG", "Aprovada"],
+        badges: [
+            { label: "Pendente SENAI", cor: "cinza" },
+            { label: "Pendente WEG", cor: "azul" },
+            { label: "Aprovada", cor: "branco" },
+        ],
     },
     {
         id: 3,

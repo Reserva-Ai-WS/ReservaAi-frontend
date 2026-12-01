@@ -17,7 +17,7 @@ export function HeroAjuda({ categoriaSelecionada, onCategoria }: HeroAjudaProps)
     return (
         <section className="flex min-h-[calc(100vh-56px)] flex-col items-center justify-center gap-8 text-center">
             <div className="flex flex-col items-center gap-4">
-                <span className="text-xs font-bold tracking-[0.25em] text-[#0b1a5c] uppercase">
+                <span className="text-sm font-bold tracking-[0.25em] text-[#0B4FB3] uppercase">
                     Central de Ajuda
                 </span>
                 <h1 className="text-5xl leading-tight font-black text-[#0b1a5c] md:text-6xl lg:text-7xl">
@@ -25,7 +25,7 @@ export function HeroAjuda({ categoriaSelecionada, onCategoria }: HeroAjudaProps)
                     <br />
                     Frequentes
                 </h1>
-                <p className="max-w-md text-sm leading-relaxed text-[#6b7280]">
+                <p className="max-w-lg text-base leading-relaxed text-[#6b7280]">
                     Tudo sobre reservas de salas e dispositivos, aprovações
                     <br className="hidden sm:block" />
                     e acesso à sua conta.
@@ -42,7 +42,7 @@ export function HeroAjuda({ categoriaSelecionada, onCategoria }: HeroAjudaProps)
                             "cursor-pointer rounded-full border px-5 py-2 text-sm font-medium transition-colors",
                             categoriaSelecionada === cat.valor
                                 ? "border-[#0b1a5c] bg-[#0b1a5c] text-white"
-                                : "border-[#d1d5db] bg-white text-[#374151] hover:border-[#9ca3af] hover:bg-[#f9fafb]"
+                                : "border-[#d1d5db] bg-white text-[#003078] hover:border-[#9ca3af] hover:bg-[#f9fafb]"
                         )}
                     >
                         {cat.label}

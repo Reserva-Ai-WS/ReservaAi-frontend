@@ -1,9 +1,24 @@
 "use client";
 
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { ChevronDown } from "lucide-react";
 import { cn } from "@/lib/utils";
-import type { Pergunta } from "./dados";
+import type { CorBadge, Pergunta } from "./dados";
+
+const ESTILO_BADGE: Record<CorBadge, { pill: string; dot: string }> = {
+    cinza: {
+        pill: "bg-[#EAF0FA] text-[#0E306E]",
+        dot: "bg-[#64748B]",
+    },
+    azul: {
+        pill: "bg-[#EAF0FA] text-[#0E306E]",
+        dot: "bg-[#0B4FB3]",
+    },
+    branco: {
+        pill: "bg-[#062B6E] text-white",
+        dot: "bg-white",
+    },
+};
 
 interface PerguntaDestaqueProps {
     pergunta: Pergunta;
@@ -56,21 +71,30 @@ export function PerguntaDestaque({ pergunta, numero }: PerguntaDestaqueProps) {
                 <div className="px-6 pb-5 ml-16 flex flex-col gap-4 md:ml-20">
                     <p className="text-sm leading-relaxed text-[#6b7280]">{pergunta.resposta}</p>
                     {pergunta.badges && pergunta.badges.length > 0 && (
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap items-center gap-2.5 pt-1">
                             {pergunta.badges.map((badge, i) => {
-                                const ultimo = i === pergunta.badges!.length - 1;
+                                const estilo = ESTILO_BADGE[badge.cor];
                                 return (
-                                    <span
-                                        key={badge}
-                                        className={cn(
-                                            "rounded-full px-4 py-1.5 text-xs font-semibold",
-                                            ultimo
-                                                ? "bg-[#0b1a5c] text-white"
-                                                : "border border-[#0b1a5c] text-[#0b1a5c]"
+                                    <Fragment key={badge.label}>
+                                        {i > 0 && (
+                                            <span
+                                                aria-hidden="true"
+                                                className="hidden h-px w-6 bg-[#CBD5E1] sm:block"
+                                            />
                                         )}
-                                    >
-                                        {badge}
-                                    </span>
+                                        <span
+                                            className={cn(
+                                                "inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-semibold",
+                                                estilo.pill
+                                            )}
+                                        >
+                                            <span
+                                                aria-hidden="true"
+                                                className={cn("h-1.5 w-1.5 shrink-0 rounded-full", estilo.dot)}
+                                            />
+                                            {badge.label}
+                                        </span>
+                                    </Fragment>
                                 );
                             })}
                         </div>
