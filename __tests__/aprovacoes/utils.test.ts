@@ -4,12 +4,14 @@
  * - filtrar(): Todas, Salas e Dispositivos
  * - formatarPeriodo(): mesmo dia x dias diferentes, no fuso America/Sao_Paulo
  * - descreverSolicitante(): junta apenas os campos preenchidos
+ * - aguardandoSenai(): sala que ainda não passou pela etapa do SENAI (US-16)
  */
 import type { ReservaAprovacao } from "@/features/aprovacoes/types";
 import {
     CAMINHO_ACAO,
     ROLES_APROVADORES,
     ROTULO_TIPO,
+    aguardandoSenai,
     descreverSolicitante,
     filtrar,
     formatarPeriodo,
@@ -36,7 +38,7 @@ function reserva(over: Partial<ReservaAprovacao> = {}): ReservaAprovacao {
 // ===========================================================================
 describe("aprovacoes/utils.ts — Constantes", () => {
     it("lista os perfis que podem aprovar, sem incluir ADMIN", () => {
-        expect(ROLES_APROVADORES).toEqual(["WEG", "SENAI", "MANAGEMENT"]);
+        expect(ROLES_APROVADORES).toEqual(["WEG", "MANAGEMENT"]);
         expect(ROLES_APROVADORES).not.toContain("ADMIN");
     });
 
@@ -131,5 +133,23 @@ describe("aprovacoes/utils.ts — descreverSolicitante()", () => {
         expect(
             descreverSolicitante(reserva({ solicitanteCargo: null }))
         ).toBe("Ana Souza · Treinamento");
+    });
+});
+
+describe("aguardandoSenai()", () => {
+    it("é verdadeiro para sala em PENDING_SENAI", () => {
+        expect(aguardandoSenai(reserva({ status: "PENDING_SENAI" }))).toBe(true);
+    });
+
+    it("é falso para sala em PENDING_WEG", () => {
+        expect(aguardandoSenai(reserva({ status: "PENDING_WEG" }))).toBe(false);
+    });
+
+    it("é falso quando o back não informa o status", () => {
+        expect(aguardandoSenai(reserva())).toBe(false);
+    });
+
+    it("é falso para dispositivos", () => {
+        expect(aguardandoSenai(reserva({ tipo: "TABLET", status: "PENDING_SENAI" }))).toBe(false);
     });
 });

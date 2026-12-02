@@ -156,6 +156,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
 
             <ModalEditarUsuario
                 usuario={editando}
+                usuarios={usuarios}
                 onClose={() => setEditando(null)}
                 onAtualizado={() => {
                     setEditando(null);
@@ -165,6 +166,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
 
             <ModalCadastroUsuario
                 aberto={cadastrando}
+                usuarios={usuarios}
                 onFechar={() => setCadastrando(false)}
                 onCadastrado={() => { setCadastrando(false); router.refresh(); }}
             />

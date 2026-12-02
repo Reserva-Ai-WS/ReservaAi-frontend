@@ -109,7 +109,7 @@ describe("PATCH /api/reservas/[tipo]/[id]/[acao] — Controle de acesso", () => 
         }
     );
 
-    it.each(["WEG", "SENAI", "MANAGEMENT"])(
+    it.each(["WEG", "MANAGEMENT"])(
         "permite o perfil aprovador %s",
         async (role) => {
             mockCookies.mockResolvedValue(fakeCookieStore(role));

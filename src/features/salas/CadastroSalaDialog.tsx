@@ -1,16 +1,22 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
-
-import { cadastrarSala } from "./api";
+import { ApiError } from "@/lib/problem";
+import { cadastrarSala, listarSalas } from "./api";
+import type { RoomResponse } from "./types";
 
 import { type DeviceRole } from "@/lib/auth/device.permission";
 import { Aviso } from "@/components/base/Aviso";
 import { CampoTexto } from "@/components/form/CampoTexto";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
+
+const SALA_REPETIDA = "Já existe uma sala com este nome.";
+
+const normalizarNome = (nome: string) =>
+    nome.trim().replace(/\s+/g, " ").toLocaleLowerCase("pt-BR");
 
 interface CadastroSalaDialogProps {
     open: boolean;
@@ -30,6 +36,26 @@ export function CadastroSalaDialog({
     const [location, setLocation] = useState("");
     const [capacity, setCapacity] = useState("");
     const [saving, setSaving] = useState(false);
+    const [salas, setSalas] = useState<RoomResponse[]>([]);
+    const [erroNome, setErroNome] = useState<string | undefined>();
+
+    useEffect(() => {
+        if (!open || !canManageRooms) return;
+
+        let ativo = true;
+        Promise.resolve()
+            .then(() => listarSalas())
+            .then((lista) => {
+                if (ativo && Array.isArray(lista)) setSalas(lista);
+            })
+            .catch(() => {
+                // Sem a lista, a checagem fica só com o back-end (409).
+            });
+
+        return () => {
+            ativo = false;
+        };
+    }, [open, canManageRooms]);
 
     const capacityNumber = Number(capacity);
     const isFormValid =
@@ -41,6 +67,7 @@ export function CadastroSalaDialog({
     function resetForm() {
         setLocation("");
         setCapacity("");
+        setErroNome(undefined);
     }
 
     function closeDialog() {
@@ -74,6 +101,12 @@ export function CadastroSalaDialog({
             return;
         }
 
+        const nomeNormalizado = normalizarNome(trimmedLocation);
+        if (salas.some((sala) => normalizarNome(sala.location) === nomeNormalizado)) {
+            setErroNome(SALA_REPETIDA);
+            return;
+        }
+
         setSaving(true);
 
         try {
@@ -88,6 +121,11 @@ export function CadastroSalaDialog({
             onOpenChange(false);
             onCreated?.();
         } catch (error) {
+            if (error instanceof ApiError && error.status === 409) {
+                setErroNome(error.message || SALA_REPETIDA);
+                return;
+            }
+
             toast.error(
                 error instanceof Error
                     ? error.message
@@ -117,10 +155,15 @@ export function CadastroSalaDialog({
                     id="room-name-input"
                     rotulo="Sala"
                     tamanho="grande"
+                    maxLength={225}
                     placeholder="Ex.: Sala de Conectividade"
                     value={location}
                     disabled={saving}
-                    onChange={(event) => setLocation(event.target.value)}
+                    erro={erroNome}
+                    onChange={(event) => {
+                        setLocation(event.target.value);
+                        setErroNome(undefined);
+                    }}
                 />
 
                 <CampoTexto

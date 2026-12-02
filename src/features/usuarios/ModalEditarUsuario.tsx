@@ -5,15 +5,16 @@ import { toast } from "sonner";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { atualizarUsuario } from "./api";
 import type { AtualizarUsuario, Role, Usuario } from "./types";
-import { ROLES, ROTULO_ROLE, errosDoProblema, validar } from "./utils";
+import { ROLES, ROTULO_ROLE, errosDoConflito, errosDoProblema, validar, validarUnicidade } from "./utils";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoTexto } from "@/components/form/CampoTexto";
 import { CampoSelect } from "@/components/form/CampoSelect";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
 
-function Formulario({ usuario, onCancelar, onSucesso }: {
+function Formulario({ usuario, usuarios, onCancelar, onSucesso }: {
     usuario: Usuario;
+    usuarios: Usuario[];
     onCancelar: () => void;
     onSucesso: () => void;
 }) {
@@ -43,7 +44,7 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
         e.preventDefault();
         setErroGeral(null);
 
-        const invalidos = validar(valores);
+        const invalidos = { ...validarUnicidade(valores, usuarios, usuario.id), ...validar(valores) };
         if (Object.keys(invalidos).length) {
             setErros(invalidos);
             return;
@@ -58,7 +59,7 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
             if (!(e instanceof ApiError)) {
                 setErroGeral(ERRO_CONEXAO);
             } else {
-                const porCampo = errosDoProblema(e.problema);
+                const porCampo = { ...errosDoProblema(e.problema), ...errosDoConflito(e) };
                 if (Object.keys(porCampo).length) setErros(porCampo);
                 else setErroGeral(e.message);
             }
@@ -121,14 +122,16 @@ function Formulario({ usuario, onCancelar, onSucesso }: {
     );
 }
 
-export function ModalEditarUsuario({ usuario, onClose, onAtualizado }: {
+export function ModalEditarUsuario({ usuario, onClose, onAtualizado, usuarios = [] }: {
     usuario: Usuario | null;
+    /** Usuários já cadastrados, para avisar sobre matrícula ou e-mail repetidos antes de enviar. */
+    usuarios?: Usuario[];
     onClose: () => void;
     onAtualizado: () => void;
 }) {
     return (
         <ModalBase aberto={usuario !== null} onFechar={onClose} titulo="Editar usuário" subtitulo="Administrador - Usuários">
-            {usuario && <Formulario usuario={usuario} onCancelar={onClose} onSucesso={onAtualizado} />}
+            {usuario && <Formulario usuario={usuario} usuarios={usuarios} onCancelar={onClose} onSucesso={onAtualizado} />}
         </ModalBase>
     );
 }

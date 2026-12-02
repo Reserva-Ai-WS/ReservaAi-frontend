@@ -1,10 +1,11 @@
 /**
- * Testes unitários para validar() e errosDoProblema() em features/usuarios/utils.ts
+ * Testes unitários para validar(), errosDoProblema(), validarUnicidade() e errosDoConflito()
+ * em features/usuarios/utils.ts
  * Cobertura: CA-02, CA-03 (validações client-side)
  */
-import { validar, errosDoProblema } from "@/features/usuarios/utils";
-import type { NovoUsuario } from "@/features/usuarios/types";
-import type { ProblemDetails } from "@/lib/problem";
+import { validar, errosDoProblema, errosDoConflito, validarUnicidade } from "@/features/usuarios/utils";
+import type { NovoUsuario, Usuario } from "@/features/usuarios/types";
+import { ApiError, type ProblemDetails } from "@/lib/problem";
 
 const dadosValidos: NovoUsuario = {
     name: "Maria da Silva",
@@ -112,5 +113,55 @@ describe("errosDoProblema()", () => {
             ],
         };
         expect(errosDoProblema(problema).email).toBe("Primeira mensagem");
+    });
+});
+
+// ---------------------------------------------------------------------------
+// validarUnicidade() — matrícula e e-mail únicos (RN-41/42/46)
+// ---------------------------------------------------------------------------
+describe("validarUnicidade()", () => {
+    const existentes: Usuario[] = [
+        { id: "u1", name: "Carlos", registration: "54321", email: "Carlos@WEG.net", role: "WEG", createdAt: "" },
+    ];
+
+    it("não acusa nada quando matrícula e e-mail são novos", () => {
+        expect(validarUnicidade(dadosValidos, existentes)).toEqual({});
+    });
+
+    it("acusa matrícula repetida", () => {
+        expect(validarUnicidade({ ...dadosValidos, registration: "54321" }, existentes).registration)
+            .toBe("Já existe um usuário com esta matrícula.");
+    });
+
+    it("acusa e-mail repetido ignorando maiúsculas e espaços", () => {
+        expect(validarUnicidade({ ...dadosValidos, email: "  carlos@weg.NET " }, existentes).email)
+            .toBe("Já existe um usuário com este e-mail.");
+    });
+
+    it("ignora o próprio usuário na edição", () => {
+        expect(validarUnicidade({ registration: "54321", email: "carlos@weg.net" }, existentes, "u1")).toEqual({});
+    });
+});
+
+// ---------------------------------------------------------------------------
+// errosDoConflito() — 409 da API levado para o campo certo
+// ---------------------------------------------------------------------------
+describe("errosDoConflito()", () => {
+    it("leva a mensagem de matrícula para o campo registration", () => {
+        const erro = new ApiError("Matrícula já cadastrada.", 409, {});
+        expect(errosDoConflito(erro)).toEqual({ registration: "Matrícula já cadastrada." });
+    });
+
+    it("leva a mensagem de e-mail para o campo email", () => {
+        const erro = new ApiError("E-mail já cadastrado.", 409, {});
+        expect(errosDoConflito(erro)).toEqual({ email: "E-mail já cadastrado." });
+    });
+
+    it("não mapeia 409 sem campo identificável", () => {
+        expect(errosDoConflito(new ApiError("Conflito.", 409, {}))).toEqual({});
+    });
+
+    it("ignora erros que não são 409", () => {
+        expect(errosDoConflito(new ApiError("E-mail inválido.", 400, {}))).toEqual({});
     });
 });

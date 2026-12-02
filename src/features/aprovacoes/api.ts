@@ -20,6 +20,7 @@ interface ReservaDoBack {
     endAt: string;
     purpose: string | null;
     preApprovedBySenai?: boolean;
+    status?: string | null;
 }
 
 const ROTULO_CARGO: Record<string, string> = {
@@ -47,6 +48,7 @@ function paraAprovacao(r: ReservaDoBack): ReservaAprovacao {
         solicitanteCargo: r.requesterRole ? (ROTULO_CARGO[r.requesterRole] ?? r.requesterRole) : null,
         finalidade: r.purpose,
         preAprovadaSenai: r.preApprovedBySenai ?? false,
+        status: r.status ?? null,
     };
 }
 
@@ -59,7 +61,6 @@ async function carregar(path: string, padrao: string): Promise<Resultado> {
     try {
         const res = await apiFetch(path);
         if (!res.ok) return { dados: [], erro: mensagemDe(await lerProblema(res), padrao) };
-        console.log(res);
         return { dados: ((await res.json()) as ReservaDoBack[]).map(paraAprovacao), erro: null };
     } catch {
         return { dados: [], erro: "Não foi possível conectar ao servidor. Tente novamente em instantes." };

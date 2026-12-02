@@ -19,13 +19,13 @@ export const metadata: Metadata = {
         icon: [
             {
                 media: '(prefers-color-scheme: light)',
-                url: '/images/logo-dark.png',
-                href: '/images/logo-dark.png',
+                url: '/images/favicon-dark.png',
+                href: '/images/favicon-dark.png',
             },
             {
                 media: '(prefers-color-scheme: dark)',
-                url: '/images/logo-reserva-ai.png',
-                href: '/images/logo-light.png',
+                url: '/images/favicon-ligth.png',
+                href: '/images/favicon-ligth.png',
             },
         ],
     },

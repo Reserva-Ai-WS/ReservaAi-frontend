@@ -1,11 +1,13 @@
 /**
  * Testes do componente ModalCadastroUsuario
- * Cobertura: CA-01 (abertura e conteúdo), CA-02 (sucesso), CA-03 (erros), CA-04 (fechar)
+ * Cobertura: CA-01 (abertura e conteúdo), CA-02 (sucesso), CA-03 (erros), CA-04 (fechar),
+ * matrícula e e-mail únicos (RN-41/42/46)
  */
 import React from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { ModalCadastroUsuario } from "@/features/usuarios/ModalCadastroUsuario";
+import type { Usuario } from "@/features/usuarios/types";
 import { toast } from "sonner";
 
 // ---------------------------------------------------------------------------
@@ -135,8 +137,8 @@ describe("CA-01 — Abertura do modal", () => {
         renderModal();
         const select = screen.getByLabelText(/perfil/i);
         expect(within(select as HTMLElement).getByRole("option", { name: /funcionário weg/i })).toBeInTheDocument();
-        expect(within(select as HTMLElement).getByRole("option", { name: /orientador senai/i })).toBeInTheDocument();
-        expect(within(select as HTMLElement).getByRole("option", { name: /gestor/i })).toBeInTheDocument();
+        expect(within(select as HTMLElement).getByRole("option", { name: /docente/i })).toBeInTheDocument();
+        expect(within(select as HTMLElement).getByRole("option", { name: /gestor senai/i })).toBeInTheDocument();
         expect(within(select as HTMLElement).getByRole("option", { name: /administrador/i })).toBeInTheDocument();
     });
 
@@ -282,7 +284,7 @@ describe("CA-03 — Erros da API", () => {
         expect(onCadastrado).not.toHaveBeenCalled();
     });
 
-    it("exibe mensagem geral quando a API retorna 409 sem campos mapeáveis", async () => {
+    it("exibe a mensagem do 409 de e-mail repetido", async () => {
         const user = userEvent.setup();
         renderModal();
 
@@ -312,6 +314,51 @@ describe("CA-03 — Erros da API", () => {
         await user.click(screen.getByRole("button", { name: /salvar alterações/i }));
 
         expect(await screen.findByText(/não foi possível conectar ao servidor/i)).toBeInTheDocument();
+        expect(onCadastrado).not.toHaveBeenCalled();
+    });
+});
+
+// ---------------------------------------------------------------------------
+// Matrícula e e-mail únicos (RN-41/42/46)
+// ---------------------------------------------------------------------------
+describe("Matrícula e e-mail únicos", () => {
+    const existente: Usuario = {
+        id: "u1",
+        name: "Carlos Alberto",
+        registration: "12345",
+        email: "maria@weg.net",
+        role: "WEG",
+        createdAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    it("não envia quando a matrícula ou o e-mail já existem", async () => {
+        const user = userEvent.setup();
+        render(
+            <ModalCadastroUsuario aberto onFechar={onFechar} onCadastrado={onCadastrado} usuarios={[existente]} />
+        );
+
+        await preencherFormulario(user);
+        await user.click(screen.getByRole("button", { name: /salvar alterações/i }));
+
+        expect(await screen.findByText("Já existe um usuário com esta matrícula.")).toBeInTheDocument();
+        expect(screen.getByText("Já existe um usuário com este e-mail.")).toBeInTheDocument();
+        expect(mockFetch).not.toHaveBeenCalled();
+    });
+
+    it("mostra o 409 de matrícula da API no campo da matrícula", async () => {
+        const user = userEvent.setup();
+        renderModal();
+
+        mockFetch.mockResolvedValue(fakeResponse(
+            JSON.stringify({ title: "Conflito", status: 409, detail: "Matrícula já cadastrada." }),
+            { status: 409, headers: { "Content-Type": "application/problem+json" } }
+        ));
+
+        await preencherFormulario(user);
+        await user.click(screen.getByRole("button", { name: /salvar alterações/i }));
+
+        expect(await screen.findByText("Matrícula já cadastrada.")).toBeInTheDocument();
+        expect(screen.getByLabelText(/número de cadastro/i)).toHaveAttribute("aria-invalid", "true");
         expect(onCadastrado).not.toHaveBeenCalled();
     });
 });

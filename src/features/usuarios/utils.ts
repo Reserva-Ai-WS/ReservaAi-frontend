@@ -1,11 +1,11 @@
-import type { ProblemDetails } from "@/lib/problem";
-import type { NovoUsuario, Role } from "./types";
+import { ApiError, type ProblemDetails } from "@/lib/problem";
+import type { NovoUsuario, Role, Usuario } from "./types";
 
 export const ROTULO_ROLE: Record<Role, string> = {
-    WEG: "Funcionário WEG",
-    SENAI: "Orientador SENAI",
-    MANAGEMENT: "Gestor",
     ADMIN: "Administrador",
+    SENAI: "Docente",
+    WEG: "Funcionário WEG",
+    MANAGEMENT: "Gestor SENAI",
 };
 
 export const ROLES = Object.keys(ROTULO_ROLE) as Role[];
@@ -40,4 +40,33 @@ export function errosDoProblema(p: ProblemDetails): ErrosUsuario {
         if (campo && !erros[campo]) erros[campo] = e.message;
     }
     return erros;
+}
+
+const normalizarEmail = (email: string) => email.trim().toLowerCase();
+
+export function validarUnicidade(
+    v: Pick<NovoUsuario, "email" | "registration">,
+    usuarios: Usuario[],
+    idAtual?: Usuario["id"],
+): ErrosUsuario {
+    const erros: ErrosUsuario = {};
+    const outros = usuarios.filter((u) => u.id !== idAtual);
+    const matricula = v.registration.trim();
+    const email = normalizarEmail(v.email);
+
+    if (matricula && outros.some((u) => u.registration.trim() === matricula)) {
+        erros.registration = "Já existe um usuário com esta matrícula.";
+    }
+    if (email && outros.some((u) => normalizarEmail(u.email) === email)) {
+        erros.email = "Já existe um usuário com este e-mail.";
+    }
+    return erros;
+}
+
+export function errosDoConflito(e: ApiError): ErrosUsuario {
+    if (e.status !== 409) return {};
+    const texto = e.message.toLowerCase();
+    if (texto.includes("matr") || texto.includes("registration")) return { registration: e.message };
+    if (texto.includes("mail")) return { email: e.message };
+    return {};
 }
