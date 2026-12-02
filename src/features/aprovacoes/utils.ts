@@ -1,7 +1,7 @@
 import type { TipoReserva } from "@/features/reservas/types";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
 
-export const ROLES_APROVADORES = ["WEG", "SENAI", "MANAGEMENT"];
+export const ROLES_APROVADORES = ["WEG", "MANAGEMENT"];
 
 export const ROTULO_TIPO: Record<TipoReserva, string> = {
     SALA: "Sala",
@@ -35,6 +35,10 @@ export function formatarPeriodo(inicioIso: string, fimIso: string) {
         ? `${data(i)} · ${hora(i)} às ${hora(f)}`
         : `${data(i)} ${hora(i)} às ${data(f)} ${hora(f)}`;
 }
+
+/** Reserva de sala que ainda não passou pela etapa do SENAI (US-16): a WEG não pode aprovar. */
+export const aguardandoSenai = (r: ReservaAprovacao) =>
+    r.tipo === "SALA" && r.status === "PENDING_SENAI";
 
 export const descreverSolicitante = (r: ReservaAprovacao) =>
     [r.solicitanteNome, r.solicitanteCargo, r.finalidade].filter(Boolean).join(" · ");

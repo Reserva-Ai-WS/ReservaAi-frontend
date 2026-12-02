@@ -5,13 +5,15 @@
  * - Habilitação do botão Salvar apenas com sala e capacidade válidas
  * - Cadastro com sucesso (payload higienizado, toast, onOpenChange e onCreated)
  * - Tratamento de erros com sonner toast
+ * - Nome da sala único: checagem com as salas existentes e 409 da API no campo
  * - Estado de salvamento e fechamento/reset do formulário
  */
 import React from "react";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { CadastroSalaDialog } from "@/features/salas/CadastroSalaDialog";
-import { cadastrarSala } from "@/features/salas/api";
+import { cadastrarSala, listarSalas } from "@/features/salas/api";
+import { ApiError } from "@/lib/problem";
 import type { RoomResponse } from "@/features/salas/types";
 import { toast } from "sonner";
 
@@ -24,6 +26,7 @@ jest.mock("sonner", () => ({
 
 jest.mock("@/features/salas/api", () => ({
     cadastrarSala: jest.fn(),
+    listarSalas: jest.fn(),
 }));
 
 jest.mock("@/components/ui/dialog", () => ({
@@ -36,6 +39,7 @@ jest.mock("@/components/ui/dialog", () => ({
 }));
 
 const mockCreate = cadastrarSala as jest.Mock;
+const mockList = listarSalas as jest.Mock;
 
 const novaSala: RoomResponse = {
     id: "room-1",
@@ -45,6 +49,7 @@ const novaSala: RoomResponse = {
 
 beforeEach(() => {
     jest.clearAllMocks();
+    mockList.mockResolvedValue([]);
 });
 
 // ===========================================================================
@@ -279,5 +284,70 @@ describe("CadastroSalaDialog — Fechamento", () => {
 
         expect(onOpenChange).toHaveBeenCalledWith(false);
         expect(screen.getByLabelText("Sala")).toHaveValue("");
+    });
+});
+
+// ===========================================================================
+// NOME DA SALA ÚNICO
+// ===========================================================================
+describe("CadastroSalaDialog — Nome único", () => {
+    it("bloqueia nome igual a uma sala existente, ignorando maiúsculas e espaços", async () => {
+        const user = userEvent.setup();
+        mockList.mockResolvedValue([novaSala]);
+
+        render(<CadastroSalaDialog open={true} onOpenChange={jest.fn()} role="WEG" />);
+        await waitFor(() => expect(mockList).toHaveBeenCalledTimes(1));
+
+        await user.type(screen.getByLabelText("Sala"), "  sala de   CONECTIVIDADE ");
+        await user.type(screen.getByLabelText("Capacidade"), "10");
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+        expect(await screen.findByText("Já existe uma sala com este nome.")).toBeInTheDocument();
+        expect(mockCreate).not.toHaveBeenCalled();
+    });
+
+    it("limpa o erro ao alterar o nome", async () => {
+        const user = userEvent.setup();
+        mockList.mockResolvedValue([novaSala]);
+
+        render(<CadastroSalaDialog open={true} onOpenChange={jest.fn()} role="WEG" />);
+        await waitFor(() => expect(mockList).toHaveBeenCalledTimes(1));
+
+        await user.type(screen.getByLabelText("Sala"), "Sala de Conectividade");
+        await user.type(screen.getByLabelText("Capacidade"), "10");
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+        await screen.findByText("Já existe uma sala com este nome.");
+
+        await user.type(screen.getByLabelText("Sala"), " 2");
+
+        expect(screen.queryByText("Já existe uma sala com este nome.")).not.toBeInTheDocument();
+    });
+
+    it("mostra o 409 da API no campo Sala, sem toast", async () => {
+        const user = userEvent.setup();
+        mockCreate.mockRejectedValue(new ApiError("Sala já cadastrada.", 409, { status: 409 }));
+
+        render(<CadastroSalaDialog open={true} onOpenChange={jest.fn()} role="WEG" />);
+
+        await user.type(screen.getByLabelText("Sala"), "Sala Nova");
+        await user.type(screen.getByLabelText("Capacidade"), "10");
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+        expect(await screen.findByText("Sala já cadastrada.")).toBeInTheDocument();
+        expect(toast.error).not.toHaveBeenCalled();
+    });
+
+    it("continua funcionando quando a lista de salas não carrega", async () => {
+        const user = userEvent.setup();
+        mockList.mockRejectedValue(new Error("falha"));
+        mockCreate.mockResolvedValue(novaSala);
+
+        render(<CadastroSalaDialog open={true} onOpenChange={jest.fn()} role="WEG" />);
+
+        await user.type(screen.getByLabelText("Sala"), "Sala Nova");
+        await user.type(screen.getByLabelText("Capacidade"), "10");
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+        await waitFor(() => expect(mockCreate).toHaveBeenCalledTimes(1));
     });
 });

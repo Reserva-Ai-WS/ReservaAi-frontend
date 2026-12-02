@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { Keyboard, ListChecks } from "lucide-react";
 import { toast } from "sonner";
 
+import { ApiError } from "@/lib/problem";
 import { listDevices, updateDevicesAvailability } from "./api";
 import type { Device, DeviceType } from "./types";
 
@@ -46,6 +47,10 @@ interface FormErrors {
 type ModoSelecao = "selecionar" | "digitar";
 
 const MODO_PADRAO: ModoSelecao = "selecionar";
+
+const AVISO_INDISPONIVEL =
+    "Dispositivos com reservas pendentes ou aprovadas não podem ficar indisponíveis. Cancele essas reservas antes.";
+const AVISO_PADRAO = "A alteração vale para todos os dispositivos selecionados.";
 
 export function EditarDispositivosDialog({
                                              open,
@@ -214,6 +219,12 @@ export function EditarDispositivosDialog({
             onOpenChange(false);
             onUpdated?.();
         } catch (error) {
+            // 409: algum dispositivo tem reservas e não pode ficar indisponível (RN-23/36)
+            if (error instanceof ApiError && error.status === 409) {
+                setErrors((prev) => ({ ...prev, status: error.message || AVISO_INDISPONIVEL }));
+                return;
+            }
+
             toast.error(
                 error instanceof Error
                     ? error.message
@@ -384,8 +395,7 @@ export function EditarDispositivosDialog({
                 />
 
                 <Aviso>
-                    A alteração só será aplicada no momento que as
-                    reservas não interferirem nela
+                    {available === false ? AVISO_INDISPONIVEL : AVISO_PADRAO}
                 </Aviso>
             </div>
 

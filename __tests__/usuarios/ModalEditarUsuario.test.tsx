@@ -1,6 +1,7 @@
 /**
  * Testes do componente ModalEditarUsuario
- * Cobertura: renderização com dados existentes, validações, sucesso, erro de API, cancelamento/fechamento
+ * Cobertura: renderização com dados existentes, validações, sucesso, erro de API, cancelamento/fechamento,
+ * matrícula e e-mail únicos (RN-41/42/46)
  */
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -196,5 +197,59 @@ describe("ModalEditarUsuario", () => {
 
         await user.click(screen.getByRole("button", { name: "Fechar formulário" }));
         expect(onCloseMock).toHaveBeenCalledTimes(1);
+    });
+});
+
+describe("ModalEditarUsuario — Matrícula e e-mail únicos", () => {
+    const outro: Usuario = {
+        id: "uuid-999",
+        name: "Joana Lima",
+        registration: "11111",
+        email: "joana@weg.net",
+        role: "SENAI",
+        createdAt: "2026-01-01T00:00:00.000Z",
+    };
+
+    beforeEach(() => {
+        jest.clearAllMocks();
+        global.fetch = jest.fn();
+    });
+
+    it("não acusa o próprio usuário quando os dados não mudam", async () => {
+        const user = userEvent.setup();
+        (global.fetch as jest.Mock).mockResolvedValue(fakeResponse("", { status: 204 }));
+        render(
+            <ModalEditarUsuario
+                usuario={usuarioExemplo}
+                usuarios={[usuarioExemplo, outro]}
+                onClose={jest.fn()}
+                onAtualizado={jest.fn()}
+            />
+        );
+
+        await user.click(screen.getByRole("button", { name: "Atualizar usuário" }));
+
+        await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(1));
+        expect(screen.queryByText(/Já existe um usuário/)).not.toBeInTheDocument();
+    });
+
+    it("não envia quando a matrícula pertence a outro usuário", async () => {
+        const user = userEvent.setup();
+        render(
+            <ModalEditarUsuario
+                usuario={usuarioExemplo}
+                usuarios={[usuarioExemplo, outro]}
+                onClose={jest.fn()}
+                onAtualizado={jest.fn()}
+            />
+        );
+
+        const matricula = screen.getByLabelText("Matrícula");
+        await user.clear(matricula);
+        await user.type(matricula, "11111");
+        await user.click(screen.getByRole("button", { name: "Atualizar usuário" }));
+
+        expect(screen.getByText("Já existe um usuário com esta matrícula.")).toBeInTheDocument();
+        expect(global.fetch).not.toHaveBeenCalled();
     });
 });

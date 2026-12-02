@@ -3,8 +3,17 @@ import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
 import { cadastrarUsuario } from "./api";
-import type { NovoUsuario, Role } from "./types";
-import { ROLES, ROTULO_ROLE, errosDoProblema, validar, type CampoUsuario, type ErrosUsuario } from "./utils";
+import type { NovoUsuario, Role, Usuario } from "./types";
+import {
+    ROLES,
+    ROTULO_ROLE,
+    errosDoConflito,
+    errosDoProblema,
+    validar,
+    validarUnicidade,
+    type CampoUsuario,
+    type ErrosUsuario,
+} from "./utils";
 import { Aviso } from "@/components/base/Aviso";
 import { MensagemErro } from "@/components/base/MensagemErro";
 import { CampoTexto } from "@/components/form/CampoTexto";
@@ -14,7 +23,11 @@ import { RodapeModal } from "@/components/modal/RodapeModal";
 
 const VAZIO: NovoUsuario = { name: "", registration: "", email: "", role: ""};
 
-function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSucesso: () => void }) {
+function Formulario({ usuarios, onCancelar, onSucesso }: {
+    usuarios: Usuario[];
+    onCancelar: () => void;
+    onSucesso: () => void;
+}) {
     const [valores, setValores] = useState<NovoUsuario>(VAZIO);
     const [erros, setErros] = useState<ErrosUsuario>({});
     const [erroGeral, setErroGeral] = useState<string | null>(null);
@@ -36,7 +49,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
         e.preventDefault();
         setErroGeral(null);
 
-        const invalidos = validar(valores);
+        const invalidos = { ...validarUnicidade(valores, usuarios), ...validar(valores) };
         if (Object.keys(invalidos).length) {
             setErros(invalidos);
             return;
@@ -51,7 +64,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
             if (!(e instanceof ApiError)) {
                 setErroGeral(ERRO_CONEXAO);
             } else {
-                const porCampo = errosDoProblema(e.problema);
+                const porCampo = { ...errosDoProblema(e.problema), ...errosDoConflito(e) };
                 if (Object.keys(porCampo).length) setErros(porCampo);
                 else setErroGeral(e.message);
             }
@@ -66,6 +79,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                 {...props("name")}
                 rotulo="Nome completo"
                 onChange={(e) => alterar("name", e.target.value)}
+                maxLength={100}
                 placeholder="Ex.: Maria da Silva"
                 autoComplete="off"
             />
@@ -96,6 +110,7 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
                 dica="Será usado para o login e para redefinição de senha"
                 onChange={(e) => alterar("email", e.target.value)}
                 type="email"
+                maxLength={150}
                 placeholder="nome@weg.net"
                 autoComplete="off"
             />
@@ -120,12 +135,14 @@ function Formulario({ onCancelar, onSucesso }: { onCancelar: () => void; onSuces
     );
 }
 
-export function ModalCadastroUsuario({ aberto, onFechar, onCadastrado }: {
+export function ModalCadastroUsuario({ aberto, onFechar, onCadastrado, usuarios = [] }: {
     aberto: boolean; onFechar: () => void; onCadastrado: () => void;
+    /** Usuários já cadastrados, para avisar sobre matrícula ou e-mail repetidos antes de enviar. */
+    usuarios?: Usuario[];
 }) {
     return (
         <ModalBase aberto={aberto} onFechar={onFechar} titulo="Cadastrar usuário" subtitulo="Administrador - Usuários">
-            <Formulario onCancelar={onFechar} onSucesso={onCadastrado} />
+            <Formulario usuarios={usuarios} onCancelar={onFechar} onSucesso={onCadastrado} />
         </ModalBase>
     );
 }

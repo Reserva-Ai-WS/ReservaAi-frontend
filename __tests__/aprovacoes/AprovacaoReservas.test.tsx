@@ -5,6 +5,7 @@
  * - Filtros Todas/Salas/Dispositivos
  * - Estados vazio e de erro
  * - Botões disparam o diálogo de ação correto e conclusão atualiza a página
+ * - WEG não aprova sala que ainda não passou pelo SENAI (US-16)
  */
 import React from "react";
 import { render, screen, within } from "@testing-library/react";
@@ -315,5 +316,41 @@ describe("AprovacaoReservas — Outros perfis", () => {
         const cartao = within(cartaoDe("Sala de Reunião A"));
         expect(cartao.getByRole("button", { name: "Aprovar" })).toBeInTheDocument();
         expect(cartao.getByRole("button", { name: "Recusar" })).toBeInTheDocument();
+    });
+});
+
+describe("AprovacaoReservas — Etapa SENAI antes da WEG (US-16)", () => {
+    it("desabilita Aprovar para a WEG quando a sala ainda está em PENDING_SENAI", async () => {
+        const user = userEvent.setup();
+        renderizar({ pendentes: [reserva({ id: "sala-2", status: "PENDING_SENAI", preAprovadaSenai: false })] });
+
+        const cartao = within(cartaoDe("Sala de Reunião A"));
+        const aprovar = cartao.getByRole("button", { name: "Aprovar" });
+
+        expect(aprovar).toBeDisabled();
+        expect(cartao.getByText("Aguardando SENAI")).toBeInTheDocument();
+        expect(cartao.getByRole("button", { name: "Recusar" })).toBeEnabled();
+
+        await user.click(aprovar);
+        expect(screen.queryByText("APROVAR:sala-2")).not.toBeInTheDocument();
+    });
+
+    it("libera Aprovar para a WEG quando a sala está em PENDING_WEG", async () => {
+        const user = userEvent.setup();
+        renderizar({ pendentes: [reserva({ id: "sala-3", status: "PENDING_WEG" })] });
+
+        const aprovar = within(cartaoDe("Sala de Reunião A")).getByRole("button", { name: "Aprovar" });
+        expect(aprovar).toBeEnabled();
+
+        await user.click(aprovar);
+        expect(screen.getByText("APROVAR:sala-3")).toBeInTheDocument();
+    });
+
+    it("não bloqueia o MANAGEMENT, que é a própria etapa SENAI", () => {
+        renderizar({ role: "MANAGEMENT", pendentes: [reserva({ status: "PENDING_SENAI" })] });
+
+        expect(
+            within(cartaoDe("Sala de Reunião A")).getByRole("button", { name: "Aprovar" })
+        ).toBeEnabled();
     });
 });

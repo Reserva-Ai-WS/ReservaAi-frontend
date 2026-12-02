@@ -10,7 +10,8 @@
  * - Seleção de códigos, validação de dispositivos e status
  * - Envio agrupado por categoria com sucesso: API, toast, fechamento e onUpdated
  * - Envio de códigos digitados respeitando o tipo escolhido
- * - Erros da API (Error e valor genérico)
+ * - Erros da API (Error, valor genérico e 409 de dispositivo com reservas)
+ * - Aviso muda quando o status escolhido é Indisponível (RN-23/36)
  * - Estado de salvamento desabilita os controles
  * - Cancelar/fechar limpa o formulário e fecha o diálogo
  */
@@ -55,6 +56,7 @@ jest.mock("sonner", () => ({
 }));
 
 import { EditarDispositivosDialog } from "@/features/dispositivos/EditarDispositivosDialog";
+import { ApiError } from "@/lib/problem";
 import { toast } from "sonner";
 
 const CATALOGO = [
@@ -131,7 +133,7 @@ describe("EditarDispositivosDialog — Perfil MANAGEMENT", () => {
         expect(screen.queryByLabelText("Tipo de dispositivo")).not.toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Disponível" })).toBeInTheDocument();
         expect(screen.getByRole("button", { name: "Indisponível" })).toBeInTheDocument();
-        expect(screen.getByText(/A alteração só será aplicada/)).toBeInTheDocument();
+        expect(screen.getByText(/A alteração vale para todos os dispositivos selecionados/)).toBeInTheDocument();
     });
 });
 
@@ -609,5 +611,39 @@ describe("EditarDispositivosDialog — Fechamento", () => {
         await user.click(screen.getByRole("button", { name: "fechar-dialog" }));
 
         expect(onOpenChange).toHaveBeenCalledWith(false);
+    });
+});
+
+// ===========================================================================
+// DISPOSITIVO COM RESERVAS NÃO PODE FICAR INDISPONÍVEL (RN-23/36)
+// ===========================================================================
+describe("EditarDispositivosDialog — Dispositivos com reservas", () => {
+    it("avisa que dispositivos com reservas não podem ficar indisponíveis", async () => {
+        const user = userEvent.setup();
+        renderizar("MANAGEMENT");
+        await screen.findByText("10001");
+
+        await user.click(screen.getByRole("button", { name: "Indisponível" }));
+
+        expect(
+            screen.getByText(/com reservas pendentes ou aprovadas não podem ficar indisponíveis/)
+        ).toBeInTheDocument();
+    });
+
+    it("mostra o 409 da API junto ao status, sem toast e sem fechar", async () => {
+        const user = userEvent.setup();
+        mockUpdate.mockRejectedValue(
+            new ApiError("O dispositivo 10001 possui reservas ativas.", 409, { status: 409 })
+        );
+        const { onOpenChange } = renderizar("MANAGEMENT");
+        await screen.findByText("10001");
+
+        await selecionarCodigo(user, "10001 - Tablet");
+        await user.click(screen.getByRole("button", { name: "Indisponível" }));
+        await user.click(screen.getByRole("button", { name: "Salvar alterações" }));
+
+        expect(await screen.findByText("O dispositivo 10001 possui reservas ativas.")).toBeInTheDocument();
+        expect(toast.error).not.toHaveBeenCalled();
+        expect(onOpenChange).not.toHaveBeenCalled();
     });
 });

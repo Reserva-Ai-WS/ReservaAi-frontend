@@ -8,7 +8,7 @@ import { ModalAprovarReserva, type ReservaAprovacao as ReservaModalAprovacao } f
 import { ModalRecusarReserva } from "@/features/reservas/ModalRecusarReserva";
 import { AcaoReservaDialog, type AlvoAcao } from "./AcaoReservaDialog";
 import type { AcaoReserva, ReservaAprovacao } from "./types";
-import { ROTULO_TIPO, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
+import { ROTULO_TIPO, aguardandoSenai, descreverSolicitante, filtrar, formatarPeriodo, type Filtro } from "./utils";
 import { Botao } from "@/components/base/Botao";
 import { Selo } from "@/components/base/Selo";
 import { MensagemErro } from "@/components/base/MensagemErro";
@@ -42,7 +42,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
     );
 }
 
-function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
+function Cartao({ r, acoes, aguardando = false }: { r: ReservaAprovacao; acoes: ReactNode; aguardando?: boolean }) {
     return (
         <CardAprovacao
             tipo={r.tipo}
@@ -58,6 +58,7 @@ function Cartao({ r, acoes }: { r: ReservaAprovacao; acoes: ReactNode }) {
                 <>
                     <Selo cor="azul" formato="etiquetaPequena">{ROTULO_TIPO[r.tipo]}</Selo>
                     {r.preAprovadaSenai && <Selo cor="marinho" formato="etiquetaPequena">Pré-Aprovado pelo SENAI</Selo>}
+                    {aguardando && <Selo cor="vermelho" formato="etiquetaPequena">Aguardando SENAI</Selo>}
                 </>
             }
             acoes={acoes}
@@ -82,6 +83,7 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
     const abrir = (reserva: ReservaAprovacao, acao: AcaoReserva) => setAlvo({ reserva, acao });
 
     const abrirAprovar = (r: ReservaAprovacao) => {
+        if (role === "WEG" && aguardandoSenai(r)) return;
         if (r.tipo === "SALA") {
             setReservaParaAprovar({
                 id: r.id,
@@ -107,12 +109,23 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
 
     const ehWeg = role === "WEG";
 
-    const acoesPendente = (r: ReservaAprovacao) => (
-        <>
-            <Botao variante="secundario" tamanho="pequeno" onClick={() => abrirRecusar(r)}>Recusar</Botao>
-            <Botao tamanho="pequeno" onClick={() => abrirAprovar(r)}>Aprovar</Botao>
-        </>
-    );
+    const acoesPendente = (r: ReservaAprovacao) => {
+        const bloqueada = ehWeg && aguardandoSenai(r);
+
+        return (
+            <>
+                <Botao variante="secundario" tamanho="pequeno" onClick={() => abrirRecusar(r)}>Recusar</Botao>
+                <Botao
+                    tamanho="pequeno"
+                    disabled={bloqueada}
+                    title={bloqueada ? "A reserva ainda precisa ser aprovada pelo SENAI" : undefined}
+                    onClick={() => abrirAprovar(r)}
+                >
+                    Aprovar
+                </Botao>
+            </>
+        );
+    };
 
     return (
         <section>
@@ -127,7 +140,7 @@ export function AprovacaoReservas({ role, pendentes, aprovadas, erroPendentes, e
                         titulo="Aguardando aprovação da WEG" total={pend.length} erro={erroPendentes}
                         vazio={pendentes.length === 0 ? "Não há reservas aguardando aprovação no momento." : "Nenhuma pendência deste tipo."}
                     >
-                        {pend.map((r) => <Cartao key={r.id} r={r} acoes={acoesPendente(r)} />)}
+                        {pend.map((r) => <Cartao key={r.id} r={r} acoes={acoesPendente(r)} aguardando={aguardandoSenai(r)} />)}
                     </Coluna>
 
                     <Coluna

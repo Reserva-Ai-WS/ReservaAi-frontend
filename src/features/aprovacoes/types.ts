@@ -11,6 +11,8 @@ export interface ReservaAprovacao {
     solicitanteCargo: string | null;
     finalidade: string | null;
     preAprovadaSenai: boolean;
+    /** Status vindo do back (ex.: PENDING_SENAI, PENDING_WEG). */
+    status?: string | null;
 }
 
 export type AcaoReserva = "APROVAR" | "RECUSAR" | "CANCELAR";
