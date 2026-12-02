@@ -170,7 +170,7 @@ describe("API /api/dispositivos — Listagem", () => {
         ]);
     });
 
-    it("aceita resposta paginada do backend", async () => {
+    it("devolve lista vazia quando o backend não responde uma lista", async () => {
         mockCookies.mockResolvedValue(fakeCookieStore("WEG"));
         mockApiFetch.mockResolvedValue(
             new Response(JSON.stringify({ content: catalogo }), {
@@ -182,7 +182,7 @@ describe("API /api/dispositivos — Listagem", () => {
         const res = await GET();
         const body = await res.json();
 
-        expect(body).toHaveLength(2);
+        expect(body).toEqual([]);
     });
 
     it("repassa o erro do backend", async () => {

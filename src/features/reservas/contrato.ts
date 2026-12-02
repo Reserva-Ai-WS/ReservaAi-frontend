@@ -1,9 +1,39 @@
 import type { TipoReserva } from "./types";
 
-const OFFSET_SAO_PAULO = "-03:00";
+const FUSO = "America/Sao_Paulo";
+
+const PARTES_DO_FUSO = new Intl.DateTimeFormat("en-US", {
+    timeZone: FUSO,
+    hourCycle: "h23",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+});
+
+function deslocamentoDoFuso(instante: number): number {
+    const partes = Object.fromEntries(
+        PARTES_DO_FUSO.formatToParts(new Date(instante)).map((p) => [p.type, p.value]),
+    );
+    const comoUtc = Date.UTC(
+        Number(partes.year), Number(partes.month) - 1, Number(partes.day),
+        Number(partes.hour), Number(partes.minute), Number(partes.second),
+    );
+    return comoUtc - instante;
+}
+
+function instanteEmSaoPaulo(data: string, hora: string): number {
+    const [ano, mes, dia] = data.split("-").map(Number);
+    const [h, m] = hora.split(":").map(Number);
+    const relogio = Date.UTC(ano, mes - 1, dia, h, m);
+    const aproximado = relogio - deslocamentoDoFuso(relogio);
+    return relogio - deslocamentoDoFuso(aproximado);
+}
 
 export function paraInstante(data: string, hora: string): string {
-    return new Date(`${data}T${hora}:00${OFFSET_SAO_PAULO}`).toISOString();
+    return new Date(instanteEmSaoPaulo(data, hora)).toISOString();
 }
 
 export const HORA_MIN = "07:30";
@@ -13,7 +43,7 @@ export const MSG_EXPEDIENTE = `Escolha um horário entre ${HORA_MIN} e ${HORA_MA
 export const MSG_FIM_DE_SEMANA = "Não é possível reservar aos sábados e domingos.";
 
 export function inicioNoPassado(data: string, hora: string, agora = Date.now()): boolean {
-    return new Date(`${data}T${hora}:00${OFFSET_SAO_PAULO}`).getTime() <= agora;
+    return instanteEmSaoPaulo(data, hora) <= agora;
 }
 
 export function ehFimDeSemana(data: string): boolean {

@@ -77,16 +77,14 @@ describe("features/dispositivos/api.ts — Funções de API de Dispositivos", ()
             );
         });
 
-        it("aceita listas paginadas e descarta itens inválidos", async () => {
+        it("descarta itens inválidos", async () => {
             mockFetch.mockResolvedValue(
                 fakeResponse(
-                    JSON.stringify({
-                        content: [
-                            { id: "1", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
-                            { id: "2", deviceCategory: "PROJETOR", serialNumber: "PR-01" },
-                            { deviceCategory: "TABLET" },
-                        ],
-                    })
+                    JSON.stringify([
+                        { id: "1", deviceCategory: "HEADPHONE", serialNumber: "HP-01" },
+                        { id: "2", deviceCategory: "PROJETOR", serialNumber: "PR-01" },
+                        { deviceCategory: "TABLET" },
+                    ])
                 )
             );
 

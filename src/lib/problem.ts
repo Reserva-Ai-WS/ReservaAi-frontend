@@ -4,12 +4,35 @@ export interface ProblemDetails {
     status?: number;
     detail?: string;
     message?: string;
+    error?: string;
     errors?: { field: string; message: string }[];
+}
+
+const ERRO_DE_VALIDACAO = "Requisição inválida!";
+const ERRO_DE_CAMPO = /^([A-Za-z_][\w.[\]]*):\s*(.+)$/;
+
+function errosDeCampo(mensagem: string): { field: string; message: string }[] | null {
+    const erros: { field: string; message: string }[] = [];
+    for (const parte of mensagem.split(";").map((p) => p.trim()).filter(Boolean)) {
+        const encontrado = ERRO_DE_CAMPO.exec(parte);
+        if (!encontrado) return null;
+        erros.push({ field: encontrado[1], message: encontrado[2].trim() });
+    }
+    return erros.length ? erros : null;
+}
+
+export function normalizarProblema(p: ProblemDetails): ProblemDetails {
+    if (p.errors?.length || p.error !== ERRO_DE_VALIDACAO || typeof p.message !== "string") return p;
+    const errors = errosDeCampo(p.message);
+    if (!errors) return p;
+    return { ...p, errors, detail: p.detail ?? errors.map((e) => e.message).join(" ") };
 }
 
 export async function lerProblema(res: Response): Promise<ProblemDetails> {
     try {
-        return (await res.json()) as ProblemDetails;
+        const corpo = (await res.json()) as unknown;
+        if (!corpo || typeof corpo !== "object") return {};
+        return normalizarProblema(corpo as ProblemDetails);
     } catch {
         return {};
     }

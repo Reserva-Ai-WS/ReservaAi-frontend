@@ -11,7 +11,7 @@ export async function buscarReservasDoMes(salas: SalaOpcao[]): Promise<ReservaDo
         if (!res.ok) return [];
 
         const json = (await res.json()) as unknown;
-        const lista = (Array.isArray(json) ? json : ((json as { content?: unknown })?.content ?? [])) as Record<string, unknown>[];
+        const lista = (Array.isArray(json) ? json : []) as Record<string, unknown>[];
 
         return lista.flatMap((bruto) => {
             const r = paraReserva(bruto);

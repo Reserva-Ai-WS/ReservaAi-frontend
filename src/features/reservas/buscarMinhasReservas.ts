@@ -7,13 +7,14 @@ type Bruto = Record<string, unknown>;
 
 const texto = (v: unknown): string | null => (typeof v === "string" && v.trim() ? v : null);
 const numero = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
-const primeiro = (o: Bruto, ...chaves: string[]) => chaves.map((k) => o[k]).find((v) => v !== undefined && v !== null);
 
 const STATUS: Record<string, StatusReserva> = {
-    PENDING: "PENDENTE", PENDENTE: "PENDENTE",
-    APPROVED: "APROVADA", APROVADA: "APROVADA",
-    REJECTED: "RECUSADA", DENIED: "RECUSADA", RECUSADA: "RECUSADA",
-    CANCELED: "CANCELADA", CANCELLED: "CANCELADA", CANCELADA: "CANCELADA",
+    PENDING_SENAI: "PENDENTE",
+    PENDING_WEG: "PENDENTE",
+    APPROVED: "APROVADA",
+    COMPLETED: "APROVADA",
+    REJECTED: "RECUSADA",
+    CANCELLED: "CANCELADA",
 };
 
 const ROTULO_DISPOSITIVO: Record<Exclude<TipoReserva, "SALA">, string> = {
@@ -21,24 +22,21 @@ const ROTULO_DISPOSITIVO: Record<Exclude<TipoReserva, "SALA">, string> = {
 };
 
 function tipoDe(r: Bruto): TipoReserva | null {
-    const categoria = texto(primeiro(r, "deviceCategory", "category", "device", "type"))?.toUpperCase();
+    const categoria = texto(r.deviceCategory)?.toUpperCase();
     if (categoria === "TABLET" || categoria === "NOTEBOOK" || categoria === "HEADPHONE") return categoria;
-    if (r.roomId != null || r.room != null || categoria === "ROOM" || categoria === "SALA") return "SALA";
-    return null;
+    if (categoria) return null;
+    return r.roomId != null ? "SALA" : null;
 }
 
 export function paraReserva(r: Bruto): Reserva | null {
-    const id = primeiro(r, "id", "reservationId");
+    const id = r.id;
     const tipo = tipoDe(r);
-    const inicio = texto(primeiro(r, "startAt", "start"));
-    const fim = texto(primeiro(r, "endAt", "end"));
+    const inicio = texto(r.startAt);
+    const fim = texto(r.endAt);
     if (id == null || !tipo || !inicio || !fim) return null;
 
-    const status = STATUS[String(primeiro(r, "status") ?? "").toUpperCase()] ?? "PENDENTE";
-    const sala = (r.room && typeof r.room === "object" ? (r.room as Bruto) : {}) as Bruto;
-    const local = texto(primeiro(sala, "location", "name")) ?? texto(primeiro(r, "roomLocation", "roomName", "location"));
-
-    const nome = tipo === "SALA" ? (local ?? "Sala") : ROTULO_DISPOSITIVO[tipo];
+    const status = STATUS[String(r.status ?? "").toUpperCase()] ?? "PENDENTE";
+    const nome = tipo === "SALA" ? (texto(r.roomName) ?? "Sala") : ROTULO_DISPOSITIVO[tipo];
 
     return {
         id: String(id),
@@ -49,9 +47,9 @@ export function paraReserva(r: Bruto): Reserva | null {
         inicio,
         fim,
         status,
-        finalidade: texto(primeiro(r, "purpose")),
-        motivoRecusa: texto(primeiro(r, "rejectionReason", "refusalReason", "reason")),
-        solicitadaEm: texto(primeiro(r, "createdAt", "requestedAt")) ?? inicio,
+        finalidade: texto(r.purpose),
+        motivoRecusa: texto(r.rejectionReason),
+        solicitadaEm: texto(r.createdAt) ?? inicio,
     };
 }
 
@@ -69,8 +67,8 @@ export async function buscarMinhasReservas(token: string | undefined): Promise<{
         }
 
         const json = (await res.json()) as unknown;
-        const lista = Array.isArray(json) ? json : ((json as { content?: unknown })?.content ?? []);
-        const reservas = (lista as Bruto[])
+        const lista = Array.isArray(json) ? (json as Bruto[]) : [];
+        const reservas = lista
             .map(paraReserva)
             .filter((r): r is Reserva => r !== null)
             .sort((a, b) => b.inicio.localeCompare(a.inicio));

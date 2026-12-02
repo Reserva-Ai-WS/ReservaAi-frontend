@@ -5,7 +5,7 @@
  * - mensagemDe(): precedência detail > title > message > mensagem padrão
  * - exigirOk(): resolve em 2xx e lança ApiError com status e problema nas demais respostas
  */
-import { ApiError, exigirOk, lerProblema, mensagemDe, type ProblemDetails } from "@/lib/problem";
+import { ApiError, exigirOk, lerProblema, mensagemDe, normalizarProblema, type ProblemDetails } from "@/lib/problem";
 
 function fakeResponse(json: () => Promise<unknown>) {
     return { json } as unknown as Response;
@@ -118,5 +118,61 @@ describe("exigirOk() — Erros padronizados das chamadas à API", () => {
 
         await expect(exigirOk(resposta(403), porStatus)).rejects.toThrow("Sem permissão.");
         await expect(exigirOk(resposta(500), porStatus)).rejects.toThrow("Falhou.");
+    });
+});
+
+describe("normalizarProblema() — erros de validação do back", () => {
+    it("separa a mensagem do back em erros por campo", () => {
+        const problema = normalizarProblema({
+            error: "Requisição inválida!",
+            message: "purpose: A finalidade da reserva é obrigatória; endAt: A data e hora de término são obrigatórias",
+        });
+
+        expect(problema.errors).toEqual([
+            { field: "purpose", message: "A finalidade da reserva é obrigatória" },
+            { field: "endAt", message: "A data e hora de término são obrigatórias" },
+        ]);
+        expect(problema.detail).toBe(
+            "A finalidade da reserva é obrigatória A data e hora de término são obrigatórias",
+        );
+    });
+
+    it("aceita campos de lista, como serialNumbers[0]", () => {
+        expect(
+            normalizarProblema({
+                error: "Requisição inválida!",
+                message: "serialNumbers[0]: O número de série deve ter exatamente 5 números!",
+            }).errors,
+        ).toEqual([{ field: "serialNumbers[0]", message: "O número de série deve ter exatamente 5 números!" }]);
+    });
+
+    it("não altera erros que não são de validação", () => {
+        const problema = { error: "Conflito!", message: "Já existe um usuário com esse e-mail." };
+        expect(normalizarProblema(problema)).toBe(problema);
+    });
+
+    it("não altera quando a mensagem não está no formato campo: mensagem", () => {
+        const problema = { error: "Requisição inválida!", message: "O corpo da requisição é inválido." };
+        expect(normalizarProblema(problema)).toBe(problema);
+    });
+
+    it("mantém a lista de erros que já veio no problema", () => {
+        const problema = {
+            error: "Requisição inválida!",
+            message: "name: x",
+            errors: [{ field: "email", message: "y" }],
+        };
+        expect(normalizarProblema(problema)).toBe(problema);
+    });
+
+    it("é aplicada por lerProblema()", async () => {
+        const res = {
+            json: async () => ({ error: "Requisição inválida!", message: "email: O email informado é inválido" }),
+        } as unknown as Response;
+
+        await expect(lerProblema(res)).resolves.toMatchObject({
+            errors: [{ field: "email", message: "O email informado é inválido" }],
+            detail: "O email informado é inválido",
+        });
     });
 });
