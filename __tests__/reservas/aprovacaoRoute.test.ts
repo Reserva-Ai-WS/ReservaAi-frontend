@@ -109,13 +109,13 @@ describe("PATCH /api/reservas/salas/[id]/aprovacao", () => {
         expect(res.status).toBe(204);
     });
 
-    it("repassa rejectionReason quando enviado como reason", async () => {
+    it("remove espaços do motivo da recusa", async () => {
         mockApiFetch.mockResolvedValueOnce(fakeBackendResponse("", 204));
 
         const req = makePatchRequest("http://localhost/api/reservas/salas/sala-1/aprovacao", {
             stage: "WEG",
             decision: "REJECTED",
-            reason: "Motivo alternativo",
+            rejectionReason: "  Motivo alternativo  ",
         });
 
         const res = await PATCH(req, { params: Promise.resolve({ id: "sala-1" }) });

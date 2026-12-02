@@ -10,12 +10,7 @@ import { CampoTexto } from "@/components/form/CampoTexto";
 import { ModalBase } from "@/components/modal/ModalBase";
 import { RodapeModal } from "@/components/modal/RodapeModal";
 
-// Must match the backend enum Decision (check the real value: REJECTED, REFUSED, DENIED...)
 const DECISION_REJECTED = "REJECTED";
-
-/* ------------------------------------------------------------------ */
-/* Service — PATCH /api/reservas/salas/{id}/aprovacao                  */
-/* ------------------------------------------------------------------ */
 
 async function rejectReservation(id: string, stage: string, rejectionReason: string): Promise<void> {
     const res = await fetch(`/api/reservas/salas/${encodeURIComponent(id)}/aprovacao`, {
@@ -25,24 +20,17 @@ async function rejectReservation(id: string, stage: string, rejectionReason: str
             stage,
             decision: DECISION_REJECTED,
             rejectionReason,
-            reason: rejectionReason,
         }),
     });
 
     if (res.ok) return;
 
-    const problem = await lerProblema(res); // RFC 7807
+    const problem = await lerProblema(res);
     throw new Error(mensagemDe(problem, "Não foi possível recusar a reserva."));
 }
 
-/* ------------------------------------------------------------------ */
-/* Component                                                           */
-/* ------------------------------------------------------------------ */
-
 interface Props {
-    /** Id of the reservation being refused. `null` = modal closed. */
     reservationId: string | null;
-    /** Approval stage sent to the backend (enum ApprovalStage). */
     stage: string;
     onClose: () => void;
 }
@@ -61,7 +49,7 @@ export function ModalRecusarReserva({ reservationId, stage, onClose }: Props) {
     }
 
     function handleOpenChange(open: boolean) {
-        if (open || loading) return; // does not close while submitting
+        if (open || loading) return;
         reset();
         onClose();
     }
@@ -81,7 +69,7 @@ export function ModalRecusarReserva({ reservationId, stage, onClose }: Props) {
         try {
             await rejectReservation(reservationId, stage, trimmed);
             toast.success("Reserva recusada. O usuário será notificado.");
-            router.refresh(); // updates the list without a full reload
+            router.refresh();
             reset();
             onClose();
         } catch (err) {

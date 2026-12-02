@@ -33,12 +33,24 @@ describe("POST /api/auth/login - limite de tentativas", () => {
         });
     });
 
-    it("envia o IP do navegador ao back em X-Forwarded-For", async () => {
+    function ipEnviado() {
+        const init = fetchMock.mock.calls[0][1] as RequestInit;
+        return (init.headers as Record<string, string>)["X-Forwarded-For"];
+    }
+
+    it("usa o último IP do X-Forwarded-For, que é o adicionado pelo proxy", async () => {
         fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
 
-        await POST(req({ "x-forwarded-for": "203.0.113.7, 10.0.0.1" }));
+        await POST(req({ "x-forwarded-for": "1.2.3.4, 203.0.113.7" }));
 
-        const init = fetchMock.mock.calls[0][1] as RequestInit;
-        expect((init.headers as Record<string, string>)["X-Forwarded-For"]).toBe("203.0.113.7");
+        expect(ipEnviado()).toBe("203.0.113.7");
+    });
+
+    it("prefere o IP informado pela plataforma de hospedagem", async () => {
+        fetchMock.mockResolvedValue(new Response("{}", { status: 401 }));
+
+        await POST(req({ "x-forwarded-for": "1.2.3.4", "x-nf-client-connection-ip": "198.51.100.9" }));
+
+        expect(ipEnviado()).toBe("198.51.100.9");
     });
 });

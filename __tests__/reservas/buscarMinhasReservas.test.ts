@@ -1,9 +1,9 @@
 /**
  * Testes unitários para src/features/reservas/buscarMinhasReservas.ts:
- * - paraReserva(): normalização de campos e aliases do backend
+ * - paraReserva(): conversão da resposta do backend
  * - Dedução do tipo (sala x dispositivo) e nome exibido
  * - Mapa de status e valores padrão
- * - buscarMinhasReservas(): sessão, URL/headers, lista, envelope e erros
+ * - buscarMinhasReservas(): sessão, URL/headers, lista e erros
  */
 type Modulo = typeof import("@/features/reservas/buscarMinhasReservas");
 
@@ -41,12 +41,12 @@ beforeEach(() => {
 // 1. NORMALIZAÇÃO (paraReserva)
 // ===========================================================================
 describe("paraReserva() — Salas", () => {
-    it("usa o location do objeto room", () => {
+    it("converte a resposta do back em reserva de sala", () => {
         expect(
             paraReserva({
                 id: "r1",
-                roomId: "r1",
-                room: { location: "Sala de Reunião A" },
+                roomId: "sala-1",
+                roomName: "Sala de Reunião A",
                 startAt: "2026-06-15T11:00:00.000Z",
                 endAt: "2026-06-15T13:00:00.000Z",
                 status: "APPROVED",
@@ -68,43 +68,13 @@ describe("paraReserva() — Salas", () => {
         });
     });
 
-    it("aceita room.name e roomLocation como nome da sala", () => {
-        expect(
-            paraReserva({
-                id: "r2",
-                room: { name: "Auditório" },
-                start: "2026-06-15T11:00:00.000Z",
-                end: "2026-06-15T13:00:00.000Z",
-            })?.nome
-        ).toBe("Auditório");
-
-        expect(
-            paraReserva({
-                id: "r3",
-                type: "SALA",
-                roomLocation: "Laboratório 2",
-                start: "2026-06-15T11:00:00.000Z",
-                end: "2026-06-15T13:00:00.000Z",
-            })?.nome
-        ).toBe("Laboratório 2");
-    });
-
-    it("usa 'Sala' quando a categoria indica sala mas não há nome", () => {
+    it("usa 'Sala' quando o back não informa o nome da sala", () => {
         expect(
             paraReserva({
                 id: "r4",
-                type: "SALA",
-                start: "2026-06-15T11:00:00.000Z",
-                end: "2026-06-15T13:00:00.000Z",
-            })?.nome
-        ).toBe("Sala");
-
-        expect(
-            paraReserva({
-                id: "r5",
-                deviceCategory: "ROOM",
-                start: "2026-06-15T11:00:00.000Z",
-                end: "2026-06-15T13:00:00.000Z",
+                roomId: "sala-1",
+                startAt: "2026-06-15T11:00:00.000Z",
+                endAt: "2026-06-15T13:00:00.000Z",
             })?.nome
         ).toBe("Sala");
     });
@@ -113,10 +83,10 @@ describe("paraReserva() — Salas", () => {
         expect(
             paraReserva({
                 id: "r1",
-                roomId: "r1",
+                roomId: "sala-1",
                 quantity: 5,
-                start: "2026-06-15T11:00:00.000Z",
-                end: "2026-06-15T13:00:00.000Z",
+                startAt: "2026-06-15T11:00:00.000Z",
+                endAt: "2026-06-15T13:00:00.000Z",
             })?.quantidade
         ).toBeNull();
     });
@@ -166,44 +136,38 @@ describe("paraReserva() — Dispositivos", () => {
     });
 });
 
-describe("paraReserva() — Status, aliases e descarte", () => {
+describe("paraReserva() — Status, motivo e descarte", () => {
     it.each([
-        ["PENDING", "PENDENTE"],
+        ["PENDING_SENAI", "PENDENTE"],
+        ["PENDING_WEG", "PENDENTE"],
         ["APPROVED", "APROVADA"],
+        ["COMPLETED", "APROVADA"],
         ["REJECTED", "RECUSADA"],
-        ["DENIED", "RECUSADA"],
-        ["CANCELED", "CANCELADA"],
         ["CANCELLED", "CANCELADA"],
-        ["PENDENTE", "PENDENTE"],
-        ["APROVADA", "APROVADA"],
-        ["RECUSADA", "RECUSADA"],
-        ["CANCELADA", "CANCELADA"],
         ["DESCONHECIDO", "PENDENTE"],
     ])("converte o status %s em %s", (origem, esperado) => {
         const reserva = paraReserva({
             id: "r1",
-            type: "SALA",
+            roomId: "sala-1",
             status: origem,
-            start: "2026-06-15T11:00:00.000Z",
-            end: "2026-06-15T13:00:00.000Z",
+            startAt: "2026-06-15T11:00:00.000Z",
+            endAt: "2026-06-15T13:00:00.000Z",
         });
 
         expect(reserva?.status).toBe(esperado);
     });
 
-    it("aceita os aliases reservationId, start/end, requestedAt e refusalReason", () => {
-        const reserva = paraReserva({
-            reservationId: 42,
-            type: "SALA",
-            start: "2026-06-15T11:00:00.000Z",
-            end: "2026-06-15T13:00:00.000Z",
-            requestedAt: "2026-06-10T12:00:00.000Z",
-            refusalReason: "Sala em manutenção.",
-        });
-
-        expect(reserva?.id).toBe("42");
-        expect(reserva?.solicitadaEm).toBe("2026-06-10T12:00:00.000Z");
-        expect(reserva?.motivoRecusa).toBe("Sala em manutenção.");
+    it("lê o motivo da recusa em rejectionReason", () => {
+        expect(
+            paraReserva({
+                id: "r1",
+                roomId: "sala-1",
+                status: "REJECTED",
+                startAt: "2026-06-15T11:00:00.000Z",
+                endAt: "2026-06-15T13:00:00.000Z",
+                rejectionReason: "Sala em manutenção.",
+            })?.motivoRecusa
+        ).toBe("Sala em manutenção.");
     });
 
     it("usa o início como data da solicitação quando não há createdAt", () => {
@@ -211,19 +175,19 @@ describe("paraReserva() — Status, aliases e descarte", () => {
         expect(
             paraReserva({
                 id: "r1",
-                type: "SALA",
-                start: inicio,
-                end: "2026-06-15T13:00:00.000Z",
+                roomId: "sala-1",
+                startAt: inicio,
+                endAt: "2026-06-15T13:00:00.000Z",
             })?.solicitadaEm
         ).toBe(inicio);
     });
 
     it.each<[Record<string, unknown>]>([
-        [{ type: "SALA", start: "x", end: "y" }],
-        [{ id: "r1", start: "x", end: "y" }],
-        [{ id: "r1", type: "SALA", end: "y" }],
-        [{ id: "r1", type: "SALA", start: "x" }],
-        [{ id: "r1", deviceCategory: "PROJETOR", start: "x", end: "y" }],
+        [{ roomId: "sala-1", startAt: "x", endAt: "y" }],
+        [{ id: "r1", startAt: "x", endAt: "y" }],
+        [{ id: "r1", roomId: "sala-1", endAt: "y" }],
+        [{ id: "r1", roomId: "sala-1", startAt: "x" }],
+        [{ id: "r1", deviceCategory: "PROJETOR", startAt: "x", endAt: "y" }],
     ])("retorna null para registro inválido (%#)", (bruto) => {
         expect(paraReserva(bruto)).toBeNull();
     });
@@ -232,9 +196,9 @@ describe("paraReserva() — Status, aliases e descarte", () => {
         expect(
             paraReserva({
                 id: null,
-                type: "SALA",
-                start: "2026-06-15T11:00:00.000Z",
-                end: "2026-06-15T13:00:00.000Z",
+                roomId: "sala-1",
+                startAt: "2026-06-15T11:00:00.000Z",
+                endAt: "2026-06-15T13:00:00.000Z",
             })
         ).toBeNull();
     });
@@ -273,8 +237,8 @@ describe("buscarMinhasReservas() — Sessão e requisição", () => {
 describe("buscarMinhasReservas() — Resposta", () => {
     const sala = {
         id: "r1",
-        roomId: "r1",
-        room: { location: "Sala A" },
+        roomId: "sala-1",
+        roomName: "Sala A",
         startAt: "2026-06-15T11:00:00.000Z",
         endAt: "2026-06-15T13:00:00.000Z",
     };
@@ -294,16 +258,7 @@ describe("buscarMinhasReservas() — Resposta", () => {
         expect(reservas.map((r) => r.id)).toEqual(["d1", "r1"]);
     });
 
-    it("aceita resposta envelopada em content", async () => {
-        mockFetch.mockResolvedValue(fakeResponse({ content: [notebook] }));
-
-        const { reservas } = await buscarMinhasReservas("jwt-123");
-
-        expect(reservas).toHaveLength(1);
-        expect(reservas[0].nome).toBe("Notebook");
-    });
-
-    it("devolve lista vazia quando o envelope não tem content", async () => {
+    it("devolve lista vazia quando o back não responde uma lista", async () => {
         mockFetch.mockResolvedValue(fakeResponse({}));
 
         await expect(buscarMinhasReservas("jwt-123")).resolves.toEqual({

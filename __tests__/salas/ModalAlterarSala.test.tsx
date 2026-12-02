@@ -296,7 +296,7 @@ describe("ModalAlterarSala — Erros", () => {
                 JSON.stringify({
                     title: "Erro de validação",
                     status: 400,
-                    errors: [{ field: "available", message: "Sala possui reserva ativa." }],
+                    errors: [{ field: "availability", message: "Sala possui reserva ativa." }],
                 }),
                 { status: 400 }
             )

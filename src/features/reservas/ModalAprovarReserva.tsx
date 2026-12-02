@@ -11,26 +11,17 @@ import { RodapeModal } from "@/components/modal/RodapeModal";
 import { IconeRecurso } from "@/components/card/IconeRecurso";
 import { CardResumo } from "@/components/card/CardResumo";
 
-/* ------------------------------------------------------------------ */
-/* Types — map your own reservation type into this shape               */
-/* ------------------------------------------------------------------ */
-
 export interface ReservaAprovacao {
     id: string;
-    roomName: string; // "Sala de Conectividade"
-    startAt: string; // ISO instant
-    endAt: string; // ISO instant
-    requesterName: string; // "Ana Paula Souza"
-    requesterRole: string; // already a label, e.g. "Docente"
-    purpose: string; // "Aula prática"
+    roomName: string;
+    startAt: string;
+    endAt: string;
+    requesterName: string;
+    requesterRole: string;
+    purpose: string;
 }
 
-// Must match the backend enum Decision (check the real value)
 const DECISION_APPROVED = "APPROVED";
-
-/* ------------------------------------------------------------------ */
-/* Service — PATCH /api/reservas/salas/{id}/aprovacao                  */
-/* ------------------------------------------------------------------ */
 
 async function approveReservation(id: string, stage: string): Promise<void> {
     const res = await fetch(`/api/reservas/salas/${encodeURIComponent(id)}/aprovacao`, {
@@ -41,26 +32,18 @@ async function approveReservation(id: string, stage: string): Promise<void> {
 
     if (res.ok) return;
 
-    const problem = await lerProblema(res); // RFC 7807
+    const problem = await lerProblema(res);
     throw new Error(mensagemDe(problem, "Não foi possível aprovar a reserva."));
 }
 
-/* ------------------------------------------------------------------ */
-/* Helpers                                                             */
-/* ------------------------------------------------------------------ */
+const FUSO = "America/Sao_Paulo";
 
-const formatDate = (iso: string) => new Date(iso).toLocaleDateString("pt-BR");
+const formatDate = (iso: string) => new Date(iso).toLocaleDateString("pt-BR", { timeZone: FUSO });
 const formatTime = (iso: string) =>
-    new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
-
-/* ------------------------------------------------------------------ */
-/* Component                                                           */
-/* ------------------------------------------------------------------ */
+    new Date(iso).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: FUSO });
 
 interface Props {
-    /** Selected reservation. `null` = modal closed. */
     reserva: ReservaAprovacao | null;
-    /** Approval stage sent to the backend (enum ApprovalStage, e.g. the stage of the logged approver). */
     stage: string;
     onClose: () => void;
 }
@@ -71,7 +54,7 @@ export function ModalAprovarReserva({ reserva, stage, onClose }: Props) {
     const [error, setError] = useState<string | null>(null);
 
     function handleOpenChange(open: boolean) {
-        if (open || loading) return; // does not close while submitting
+        if (open || loading) return;
         setError(null);
         onClose();
     }
@@ -83,7 +66,7 @@ export function ModalAprovarReserva({ reserva, stage, onClose }: Props) {
         try {
             await approveReservation(reserva.id, stage);
             toast.success("Reserva aprovada com sucesso.");
-            router.refresh(); // updates the list without a full reload
+            router.refresh();
             onClose();
         } catch (e) {
             setError(e instanceof Error ? e.message : "Erro inesperado.");

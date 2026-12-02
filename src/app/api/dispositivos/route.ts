@@ -9,14 +9,10 @@ type Corpo = { deviceCategory?: DeviceType; serialNumbers?: string[]; available?
 
 type DispositivoDoBack = {
     deviceCategory?: string;
-    deviceCategories?: string;
-    category?: string;
 };
 
 function categoriaDe(dispositivo: DispositivoDoBack) {
-    return String(
-        dispositivo.deviceCategory ?? dispositivo.deviceCategories ?? dispositivo.category ?? ""
-    ).toUpperCase() as DeviceType;
+    return String(dispositivo.deviceCategory ?? "").toUpperCase() as DeviceType;
 }
 
 export async function GET() {
@@ -32,9 +28,9 @@ export async function GET() {
     if (!res.ok) return repassar(res);
 
     const json = (await res.json()) as unknown;
-    const lista = Array.isArray(json) ? json : ((json as { content?: unknown })?.content ?? []);
+    const lista = Array.isArray(json) ? json : [];
 
-    const dispositivos = (Array.isArray(lista) ? lista : []).filter(
+    const dispositivos = lista.filter(
         (item): item is DispositivoDoBack =>
             typeof item === "object" &&
             item !== null &&

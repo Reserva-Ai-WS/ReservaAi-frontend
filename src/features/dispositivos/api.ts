@@ -10,8 +10,8 @@ type Bruto = Record<string, unknown>;
 
 function paraDispositivo(item: Bruto): Device | null {
     const id = item.id;
-    const serialNumber = item.serialNumber ?? item.serial_number;
-    const categoria = String(item.deviceCategory ?? item.deviceCategories ?? item.category ?? "").toUpperCase();
+    const serialNumber = item.serialNumber;
+    const categoria = String(item.deviceCategory ?? "").toUpperCase();
 
     if (id == null || typeof serialNumber !== "string" || !serialNumber.trim()) return null;
     if (!TIPOS_DE_DISPOSITIVO.includes(categoria as DeviceType)) return null;
@@ -35,9 +35,7 @@ export async function listDevices(): Promise<Device[]> {
     await exigirOk(res, "Não foi possível carregar os dispositivos.");
 
     const json = (await res.json()) as unknown;
-    const lista = Array.isArray(json) ? json : ((json as { content?: unknown })?.content ?? []);
-
-    if (!Array.isArray(lista)) return [];
+    const lista = Array.isArray(json) ? json : [];
 
     return lista
         .filter((item): item is Bruto => typeof item === "object" && item !== null)

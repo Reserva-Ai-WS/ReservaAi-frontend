@@ -87,7 +87,7 @@ export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
             if (!(e instanceof ApiError)) {
                 setErroGeral(ERRO_CONEXAO);
             } else {
-                const doStatus = e.problema.errors?.find((x) => x.field === "available")?.message;
+                const doStatus = e.problema.errors?.find((x) => x.field === "availability")?.message;
                 if (doStatus) setErroStatus(doStatus);
                 else setErroGeral(e.message);
             }

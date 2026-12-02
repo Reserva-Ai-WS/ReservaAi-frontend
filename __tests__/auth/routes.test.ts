@@ -5,7 +5,7 @@
 /**
  * Testes de integração para as rotas BFF de autenticação:
  * - POST /api/auth/login: repasse de credenciais, cópia dos Set-Cookie e erros
- * - POST /api/auth/logout: repasse do cookie, redirect 303 e limpeza de cookies
+ * - POST /api/auth/logout: envio do token como Bearer, redirect 303 e limpeza de cookies
  */
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
@@ -128,26 +128,21 @@ describe("POST /api/auth/logout", () => {
         });
     }
 
-    it("repassa o cookie da requisição para /auth/logout", async () => {
+    it("envia o token do cookie como Bearer para /auth/logout", async () => {
         mockFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
         await logout(logoutRequest("token=abc; role=WEG"));
 
         expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/auth/logout`, {
             method: "POST",
-            headers: { cookie: "token=abc; role=WEG" },
+            headers: { Authorization: "Bearer abc" },
         });
     });
 
-    it("envia cookie vazio quando a requisição não possui cookie", async () => {
-        mockFetch.mockResolvedValue(new Response(null, { status: 204 }));
-
+    it("não chama o backend quando a requisição não possui token", async () => {
         await logout(logoutRequest());
 
-        expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/auth/logout`, {
-            method: "POST",
-            headers: { cookie: "" },
-        });
+        expect(mockFetch).not.toHaveBeenCalled();
     });
 
     it("redireciona para /login com status 303", async () => {
