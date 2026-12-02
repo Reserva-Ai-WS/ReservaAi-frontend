@@ -156,13 +156,17 @@ describe("normalizarProblema() — erros de validação do back", () => {
         expect(normalizarProblema(problema)).toBe(problema);
     });
 
-    it("mantém a lista de erros que já veio no problema", () => {
-        const problema = {
-            error: "Requisição inválida!",
-            message: "name: x",
-            errors: [{ field: "email", message: "y" }],
-        };
-        expect(normalizarProblema(problema)).toBe(problema);
+    it("usa a lista de erros enviada pelo back e monta a mensagem sem o nome dos campos", () => {
+        expect(
+            normalizarProblema({
+                error: "Requisição inválida!",
+                message: "email: O email informado é inválido",
+                errors: [{ field: "email", message: "O email informado é inválido" }],
+            }),
+        ).toMatchObject({
+            errors: [{ field: "email", message: "O email informado é inválido" }],
+            detail: "O email informado é inválido",
+        });
     });
 
     it("é aplicada por lerProblema()", async () => {

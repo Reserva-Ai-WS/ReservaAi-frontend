@@ -22,8 +22,8 @@ function errosDeCampo(mensagem: string): { field: string; message: string }[] | 
 }
 
 export function normalizarProblema(p: ProblemDetails): ProblemDetails {
-    if (p.errors?.length || p.error !== ERRO_DE_VALIDACAO || typeof p.message !== "string") return p;
-    const errors = errosDeCampo(p.message);
+    if (p.error !== ERRO_DE_VALIDACAO) return p;
+    const errors = p.errors?.length ? p.errors : typeof p.message === "string" ? errosDeCampo(p.message) : null;
     if (!errors) return p;
     return { ...p, errors, detail: p.detail ?? errors.map((e) => e.message).join(" ") };
 }
