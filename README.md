@@ -65,11 +65,13 @@ docker compose down              # parar (os dados continuam salvos)
 docker compose down -v           # parar e apagar todos os dados do banco
 ```
 
+No Docker, os e-mails são enviados de verdade pela conta da equipe. Para só ver os e-mails no log da API (com o corpo, incluindo senhas provisórias e códigos), crie na pasta do `compose.yaml` um arquivo `.env` com `MAIL_ENABLED=false` antes de subir.
+
 ### Porta ocupada
 
 O script resolve isso sozinho: se a **3000** estiver em uso, o front sobe na **3001**; se a **8081** estiver em uso, a API sobe na **8082**. Se as duas opções estiverem ocupadas, ele avisa e não sobe.
 
-Sem o script, o `docker compose up -d` usa sempre as portas 3000, 8081 e 5433, e falha com `ports are not available` se alguma estiver em uso. Nesse caso, escolha as portas manualmente com `FRONT_PORT`, `API_PORT` e `DB_PORT`:
+Sem o script, o `docker compose up -d` também tenta a **3000** e depois a **3001** para o front, e a **8081** e depois a **8082** para a API; o banco usa sempre a **5433**. Confira com `docker compose ps` em qual porta cada um subiu. Nesse caso, se o front cair na 3001, os links dos e-mails continuam apontando para a 3000. Para evitar isso, use o script ou escolha as portas manualmente com `FRONT_PORT`, `API_PORT` e `DB_PORT`:
 
 ```bash
 $env:FRONT_PORT=3001; $env:API_PORT=8082; docker compose up -d   # PowerShell
@@ -82,7 +84,7 @@ As imagens são publicadas automaticamente no Docker Hub (`viniciuszick08/reserv
 
 ## 2. Usuários de teste
 
-O perfil `local` (ativo no Docker) cria estes usuários automaticamente, todos com a senha **`Senha@123`** e sem troca de senha obrigatória. O login aceita o e-mail ou a matrícula.
+O perfil `local` (sempre ligado no `compose.yaml`) cria estes usuários automaticamente, todos com a senha **`Senha@123`** e sem troca de senha obrigatória. O login aceita o e-mail ou a matrícula.
 
 | Perfil | E-mail | Matrícula |
 |---|---|---|
