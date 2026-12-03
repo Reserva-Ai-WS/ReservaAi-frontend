@@ -1,0 +1,160 @@
+"use client";
+
+import { useEffect, useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
+
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { alterarDisponibilidadeSala, listarSalas } from "./api";
+import type { RoomResponse } from "./types";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
+import { CampoSelect } from "@/components/form/CampoSelect";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
+import { SeletorStatus } from "@/components/form/SeletorStatus";
+
+interface Props {
+    open: boolean;
+    onOpenChange: (aberto: boolean) => void;
+    role: string;
+}
+
+export function ModalAlterarSala({ open, onOpenChange, role }: Props) {
+    const canManageRooms = role === "WEG";
+    const router = useRouter();
+
+    const [rooms, setRooms] = useState<RoomResponse[] | null>(null);
+    const [roomId, setRoomId] = useState("");
+    const [disponivel, setDisponivel] = useState<boolean | null>(null);
+    const [erroStatus, setErroStatus] = useState<string | null>(null);
+    const [erroGeral, setErroGeral] = useState<string | null>(null);
+    const [saving, setSaving] = useState(false);
+
+    const loading = rooms === null;
+
+    useEffect(() => {
+        if (!open || !canManageRooms) return;
+
+        listarSalas()
+            .then(setRooms)
+            .catch((error) => {
+                setRooms([]);
+                toast.error(error instanceof Error ? error.message : "Erro ao carregar as salas.");
+            });
+    }, [open, canManageRooms]);
+
+    function resetForm() {
+        setRooms(null);
+        setRoomId("");
+        setDisponivel(null);
+        setErroStatus(null);
+        setErroGeral(null);
+    }
+
+    function closeDialog() {
+        if (saving) return;
+
+        resetForm();
+        onOpenChange(false);
+    }
+
+    function escolherStatus(valor: boolean) {
+        setDisponivel(valor);
+        setErroStatus(null);
+        setErroGeral(null);
+    }
+
+    async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+
+        if (!roomId) return;
+        if (disponivel === null) {
+            setErroStatus("Selecione o status.");
+            return;
+        }
+
+        setSaving(true);
+        setErroGeral(null);
+
+        try {
+            await alterarDisponibilidadeSala(roomId, disponivel);
+            toast.success(disponivel ? "Sala marcada como disponível." : "Sala marcada como indisponível.");
+            resetForm();
+            onOpenChange(false);
+            router.refresh();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
+            } else {
+                const doStatus = e.problema.errors?.find((x) => x.field === "availability")?.message;
+                if (doStatus) setErroStatus(doStatus);
+                else setErroGeral(e.message);
+            }
+        } finally {
+            setSaving(false);
+        }
+    }
+
+    if (!canManageRooms) {
+        return null;
+    }
+
+    return (
+        <ModalBase
+            aberto={open}
+            onFechar={closeDialog}
+            titulo="Alterar sala"
+            subtitulo="WEG - Salas"
+            tamanho="grande"
+            bloqueado={saving}
+            onSubmit={handleSubmit}
+            noValidate
+        >
+            <div className="space-y-[18px]">
+                <CampoSelect
+                    id="room-edit-select"
+                    rotulo="Sala"
+                    tamanho="grande"
+                    placeholder={loading ? "Carregando salas..." : "Selecione"}
+                    value={roomId}
+                    disabled={saving || loading}
+                    onChange={(event) => {
+                        setRoomId(event.target.value);
+                        setErroGeral(null);
+                    }}
+                    opcoes={(rooms ?? []).map((room) => ({
+                        valor: room.id,
+                        rotulo: `${room.location} (${room.capacity} pessoas)`,
+                    }))}
+                />
+
+                <SeletorStatus
+                    valor={disponivel}
+                    onChange={escolherStatus}
+                    disabled={saving}
+                    erro={erroStatus ?? undefined}
+                />
+
+                <Aviso>
+                    {disponivel === true
+                        ? "O usuário volta a poder reservar esta sala"
+                        : "O usuário perde o acesso de reservar esta sala"}
+                </Aviso>
+
+                {erroGeral && (
+                    <MensagemErro>{erroGeral}</MensagemErro>
+                )}
+            </div>
+
+            <RodapeModal
+                tamanho="grande"
+                onCancelar={closeDialog}
+                textoConfirmar="Salvar alterações"
+                carregando={saving}
+                textoCarregando="Salvando..."
+                confirmarDesabilitado={!roomId}
+            />
+        </ModalBase>
+    );
+}

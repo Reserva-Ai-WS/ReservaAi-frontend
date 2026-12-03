@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.github
+.idea
+.netlify
+.open-next
+.wrangler
+coverage
+.env
+.env.*
+Dockerfile

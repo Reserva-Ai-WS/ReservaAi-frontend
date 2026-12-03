@@ -1,0 +1,175 @@
+"use client";
+
+import {useEffect,useState, type FormEvent } from "react";
+import {useRouter} from "next/navigation";
+import {toast} from "sonner";
+import { CampoTexto } from "@/components/form/CampoTexto";
+import { CampoSelect } from "@/components/form/CampoSelect";
+import { ApiError, ERRO_CONEXAO } from "@/lib/problem";
+import { solicitarReservaSala } from "./api";
+import { consultarSalasDisponiveis } from "./disponibilidade";
+import { HORA_MAX, HORA_MIN, foraDoExpediente, inicioNoPassado, ehFimDeSemana } from "./contrato";
+import {
+    dataMinima, errosDoProblema, validar,
+    type CampoReserva , type ErrosReserva , type NovaReservaForm, type SalaOpcao
+} from "./novaReserva";
+import { Aviso } from "@/components/base/Aviso";
+import { MensagemErro } from "@/components/base/MensagemErro";
+import { ModalBase } from "@/components/modal/ModalBase";
+import { RodapeModal } from "@/components/modal/RodapeModal";
+
+interface Props {
+    open: boolean;
+    onOpenChange: (aberto: boolean) => void;
+    salas: SalaOpcao[];
+    salaInicialId?: string | number;
+}
+
+function Formulario({ salas, salaInicialId, onCancelar, onSucesso}: {
+    salas: SalaOpcao[]; salaInicialId?: string | number; onCancelar: () => void; onSucesso: () => void;
+}){
+
+    const router = useRouter();
+    const [valores, setValores] = useState<NovaReservaForm>({
+        salaId :salaInicialId !== undefined ? String(salaInicialId) : "",
+        data : "", horaInicio: "", horaFim: "", justificativa: "",
+    });
+    const [erros, setErros] = useState<ErrosReserva>({});
+    const [erroGeral, setErroGeral] = useState<string | null>(null);
+    const [enviando , setEnviando] = useState(false);
+    const [resultado, setResultado] = useState<{chave: string; lista: SalaOpcao[] | null} | null>(null);
+
+    const periodoValido = !!valores.data && !!valores.horaInicio && !!valores.horaFim
+        && !ehFimDeSemana(valores.data)
+        && valores.data >= dataMinima() && valores.horaFim > valores.horaInicio
+        && !foraDoExpediente(valores.horaInicio) && !foraDoExpediente(valores.horaFim)
+        && !inicioNoPassado(valores.data, valores.horaInicio);
+    const chave = periodoValido ? `${valores.data}|${valores.horaInicio}|${valores.horaFim}` : null;
+
+    useEffect(() => {
+        if (!chave) return;
+        const [data, inicio, fim] = chave.split("|");
+        const cancelar = new AbortController();
+
+        consultarSalasDisponiveis(data, inicio, fim, cancelar.signal)
+            .then((lista) => setResultado({ chave, lista }))
+            .catch(() => { if (!cancelar.signal.aborted) setResultado({ chave, lista: null }); });
+
+        return () => cancelar.abort();
+    }, [chave]);
+
+    const disponiveis = chave && resultado?.chave === chave ? resultado.lista : null;
+    const buscando = !!chave && resultado?.chave !== chave;
+    const opcoes = disponiveis ?? salas;
+
+    const salaId = opcoes.some((o) => String(o.id) === valores.salaId) ? valores.salaId : "";
+    const salaIndisponivel = !!valores.salaId && !salaId;
+    const erroSala = erros.salaId
+        ?? (disponiveis?.length === 0 ? "Nenhuma sala disponível nesse período."
+            : salaIndisponivel ? "A sala escolhida não está disponível nesse período." : undefined);
+
+    function alterar(nome: CampoReserva, valor: string) {
+        setValores((v) => ({ ...v, [nome]: valor }));
+        setErros((e) => ({ ...e, [nome]: undefined }));
+        setErroGeral(null);
+    }
+
+    const props = (nome: Exclude<CampoReserva, "salaId">) => ({
+        id: nome,
+        value: valores[nome],
+        disabled: enviando,
+        erro: erros[nome],
+        onChange: (e: { target: { value: string } }) => alterar(nome, e.target.value),
+    });
+
+    async function enviar(e: FormEvent) {
+        e.preventDefault();
+        setErroGeral(null);
+
+        const dados = { ...valores, salaId };
+        const invalidos = validar(dados);
+        if (!invalidos.salaId && erroSala) invalidos.salaId = erroSala;
+        if (Object.keys(invalidos).length) {
+            setErros(invalidos);
+            return;
+        }
+
+        setEnviando(true);
+        try {
+            const livres = await consultarSalasDisponiveis(dados.data, dados.horaInicio, dados.horaFim);
+            if (livres && !livres.some((l) => String(l.id) === dados.salaId)) {
+                setErros({ salaId: "A sala escolhida não está mais disponível nesse período." });
+                setResultado({ chave: chave ?? "", lista: livres });
+                return;
+            }
+
+            await solicitarReservaSala(dados);
+            toast.success("Reserva solicitada! Ela ficará pendente até ser aprovada.");
+            router.refresh();
+            onSucesso();
+        } catch (e) {
+            if (!(e instanceof ApiError)) {
+                setErroGeral(ERRO_CONEXAO);
+                return;
+            }
+            const porCampo = errosDoProblema(e.problema);
+            if (Object.keys(porCampo).length) setErros(porCampo);
+            else setErroGeral(e.message);
+        } finally {
+            setEnviando(false);
+        }
+    }
+
+    return (
+        <form onSubmit={enviar} noValidate className="mt-4 space-y-4">
+            <CampoSelect
+                id="salaId"
+                rotulo="Sala"
+                value={salaId}
+                disabled={enviando}
+                onChange={(e) => alterar("salaId", e.target.value)}
+                opcoes={opcoes.map((o) => ({ valor: String(o.id), rotulo: o.nome }))}
+                erro={erroSala}
+                dica={buscando ? "Verificando as salas disponíveis..." : undefined}
+            />
+
+            <CampoTexto {...props("data")} rotulo="Data" type="date" min={dataMinima()} />
+
+            <div className="grid grid-cols-2 gap-4">
+                <CampoTexto {...props("horaInicio")} rotulo="Horário - Início" type="time" min={HORA_MIN} max={HORA_MAX} />
+                <CampoTexto {...props("horaFim")} rotulo="Horário - Fim" type="time" min={HORA_MIN} max={HORA_MAX} />
+            </div>
+
+            <CampoTexto
+                {...props("justificativa")}
+                rotulo="Finalidade"
+                maxLength={500}
+                autoComplete="off"
+                placeholder="Ex.: Aula prática, reunião de equipe"
+            />
+
+            <Aviso>Notificaremos você por e-mail assim que a confirmação da sua reserva for concluída</Aviso>
+
+            {erroGeral && <MensagemErro>{erroGeral}</MensagemErro>}
+
+            <RodapeModal
+                onCancelar={onCancelar}
+                textoConfirmar="Solicitar Reserva"
+                carregando={enviando}
+                textoCarregando="Enviando..."
+                confirmarDesabilitado={!salaId}
+            />
+        </form>
+    );
+}
+
+export function ModalNovaReservaSala({ open, onOpenChange, salas, salaInicialId }: Props) {
+    const fechar = () => onOpenChange(false);
+
+    return (
+        <ModalBase aberto={open} onFechar={fechar} titulo="Nova Reserva de Sala" subtitulo="Reserva - Sala">
+            <Formulario salas={salas} salaInicialId={salaInicialId} onCancelar={fechar} onSucesso={fechar} />
+        </ModalBase>
+    );
+
+}

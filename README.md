@@ -1,42 +1,137 @@
-# Reserva Aí — Front-end
+# Reserva Aí — Front-end (ReservaAi-frontend)
 
-Interface web do **Reserva Aí**, sistema de reserva de **salas** e **dispositivos** (tablets, notebooks e fones de ouvido). Permite visualizar o calendário de reservas aprovadas, solicitar reservas, acompanhar as próprias, aprovar ou recusar pedidos e administrar usuários, salas e dispositivos, conforme o perfil de cada pessoa.
+O **Reserva Aí** é o sistema de reserva das **salas** do CentroWEG e de **dispositivos** (tablets, notebooks e fones de ouvido) para as equipes WEG e SENAI. Os usuários solicitam reservas, os responsáveis aprovam ou recusam, e as reservas aprovadas aparecem num calendário compartilhado. Cada decisão é avisada por e-mail.
 
-O back-end está em outro repositório: **ReservaAi-core**. O front-end **precisa dele rodando** para funcionar.
+O sistema é dividido em dois repositórios:
 
-## Tecnologias
+| Repositório | O que contém |
+|---|---|
+| [ReservaAi-core](https://github.com/Reserva-Ai-WS/ReservaAi-core) | API REST (Java + Spring Boot) e o `compose.yaml` que sobe o sistema inteiro |
+| [ReservaAi-frontend](https://github.com/Reserva-Ai-WS/ReservaAi-frontend) | Interface web (Next.js) |
 
-- Next.js 16 (App Router) e React 19
-- TypeScript
-- Tailwind CSS 4, shadcn/ui e Radix UI
-- Jest e Testing Library (testes)
+**Este repositório é o front-end:** a interface web usada no navegador. Ele não funciona sozinho; precisa da API do [ReservaAi-core](https://github.com/Reserva-Ai-WS/ReservaAi-core) rodando.
 
-## Como funciona
+## Sumário
 
-O navegador nunca fala direto com o back-end. As chamadas passam por rotas do próprio Next.js (`src/app/api/**`), que repassam a requisição ao back-end com o token do usuário (guardado em cookie):
+1. [Rodar o sistema completo (Docker)](#1-rodar-o-sistema-completo-docker)
+2. [Usuários de teste](#2-usuários-de-teste)
+3. [Perfis e fluxo de aprovação](#3-perfis-e-fluxo-de-aprovação)
+4. [Desenvolvimento](#4-desenvolvimento)
+5. [Variáveis de ambiente](#5-variáveis-de-ambiente)
+6. [Tecnologias e estrutura](#6-tecnologias-e-estrutura)
+7. [Como o front conversa com a API](#7-como-o-front-conversa-com-a-api)
+8. [Produção](#8-produção)
+9. [Problemas comuns](#9-problemas-comuns)
+
+## 1. Rodar o sistema completo (Docker)
+
+É o jeito recomendado para usar ou testar o sistema. Sobe o banco PostgreSQL, a API e o front-end de uma vez. **Não precisa de Java, Node nem AWS**, só do [Docker Desktop](https://www.docker.com/products/docker-desktop/) aberto, mostrando "Engine running".
+
+1. Crie uma pasta, baixe o `compose.yaml` e suba os containers:
+
+   ```bash
+   mkdir reservaai
+   cd reservaai
+   curl.exe -O https://raw.githubusercontent.com/Reserva-Ai-WS/ReservaAi-core/develop/compose.yaml
+   docker compose up -d
+   ```
+
+   No Linux ou macOS, use `curl` no lugar de `curl.exe`. Quem já clonou o ReservaAi-core pode rodar `docker compose up -d` direto na pasta dele.
+
+2. Aguarde uns 30 segundos (a API demora um pouco para iniciar) e abra **http://localhost:3000**.
+
+| Serviço | Endereço no seu computador |
+|---|---|
+| Aplicação (front-end) | http://localhost:3000 |
+| API | http://localhost:8081/api/v1 |
+| Swagger UI (documentação da API) | http://localhost:8081/swagger-ui.html |
+| Banco PostgreSQL | `localhost:5433` (banco, usuário e senha: `reservaai`) |
+
+Comandos úteis (rode na pasta do `compose.yaml`):
+
+```bash
+docker compose logs -f backend   # ver os logs da API
+docker compose pull              # baixar a versão mais nova das imagens
+docker compose down              # parar (os dados continuam salvos)
+docker compose down -v           # parar e apagar todos os dados do banco
+```
+
+### Porta ocupada
+
+Se a 3000, a 8081 ou a 5433 já estiverem em uso, rode o script de inicialização do ReservaAi-core. Ele escolhe as próximas portas livres e mostra os endereços no final:
+
+```bash
+powershell -ExecutionPolicy Bypass -File .\iniciar.ps1   # Windows
+./iniciar.sh                                         # Linux, macOS ou Git Bash
+```
+
+Também dá para escolher as portas manualmente com as variáveis `FRONT_PORT`, `API_PORT` e `DB_PORT`:
+
+```bash
+$env:FRONT_PORT=3001; $env:API_PORT=8090; docker compose up -d   # PowerShell
+FRONT_PORT=3001 API_PORT=8090 docker compose up -d               # Bash
+```
+
+Trocar essas portas não exige mudança no código: entre os containers, o front sempre acessa `backend:8081` e a API sempre acessa `db:5432`.
+
+As imagens são publicadas automaticamente no Docker Hub (`viniciuszick08/reservaai-core` e `viniciuszick08/reservaai-frontend`) a cada push na branch `develop`.
+
+## 2. Usuários de teste
+
+O perfil `local` (ativo no Docker) cria estes usuários automaticamente, todos com a senha **`Senha@123`** e sem troca de senha obrigatória. O login aceita o e-mail ou a matrícula.
+
+| Perfil | E-mail | Matrícula |
+|---|---|---|
+| `ADMIN` | admin@reservaai.local | 10001 |
+| `WEG` | weg@reservaai.local | 10002 |
+| `MANAGEMENT` | gestor@reservaai.local | 10003 |
+| `SENAI` | senai@reservaai.local | 10004 |
+
+Para ver o fluxo completo: entre como **WEG** e cadastre uma sala; entre como **SENAI** e solicite uma reserva dessa sala; aprove como **MANAGEMENT** e depois como **WEG**. A reserva passa a aparecer no calendário.
+
+## 3. Perfis e fluxo de aprovação
+
+| Perfil | O que pode fazer | Telas |
+|---|---|---|
+| `ADMIN` | Cadastra e remove usuários | Usuários |
+| `WEG` | Cadastra e altera salas, gerencia dispositivos e dá a aprovação final de todas as reservas de sala | Calendário, Minhas reservas, Aprovações, Salas e Dispositivos |
+| `MANAGEMENT` | Gerencia dispositivos e faz a primeira aprovação das reservas de sala feitas por usuários SENAI | Calendário, Minhas reservas, Aprovações e Dispositivos |
+| `SENAI` | Solicita reservas de sala e de dispositivos | Calendário, Solicitar reserva e Minhas reservas |
+
+Toda reserva de sala termina com a aprovação do WEG. O ponto de partida depende de quem cria:
 
 ```
-Navegador → /api/* (rotas do Next.js) → API Spring Boot
+SENAI       → MANAGEMENT aprova → WEG aprova → aprovada
+MANAGEMENT  →                     WEG aprova → aprovada
+WEG         →                                  aprovada na hora
 ```
 
-## Pré-requisitos
+Na recusa, o motivo é obrigatório. Aprovação, recusa e cancelamento são avisados por e-mail.
 
-- **Node.js 20.9 ou superior** (recomendado a versão LTS atual). Confira com `node -v`.
-- **npm** (já vem com o Node)
-- **Git**
-- O **back-end rodando** (veja o README do ReservaAi-core)
+Regras das reservas:
 
-## Passo a passo
+- Somente de segunda a sexta, entre 07:30 e 21:45, com início e término no mesmo dia.
+- Não é possível reservar data ou horário que já passou (não existe antecedência mínima).
+- Salas e dispositivos com reservas ativas não podem ser removidos.
+- Matrícula de usuário e número de série de dispositivo têm exatamente 5 números.
+- Novos usuários recebem uma senha provisória por e-mail e precisam trocá-la no primeiro acesso.
 
-1. Clone o repositório e entre na pasta:
+## 4. Desenvolvimento
+
+Para alterar o código do front-end, rode o Next.js pelo Node usando a API e o banco do Docker.
+
+**Pré-requisitos:** Node.js 20.9 ou superior (confira com `node -v`; o npm já vem junto), Git e Docker Desktop.
+
+1. Suba só o banco e a API, na pasta onde está o `compose.yaml` (veja a seção 1). Se você já roda a API pelo Maven, pule este passo:
+
+   ```bash
+   docker compose up -d db backend
+   ```
+
+2. Clone o repositório e entre na pasta:
 
    ```bash
    git clone https://github.com/Reserva-Ai-WS/ReservaAi-frontend.git
-   ```
-
-2. Entre na pasta criada:
-
-   ```bash
    cd ReservaAi-frontend
    ```
 
@@ -46,15 +141,13 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
    npm install
    ```
 
-4. Crie o arquivo `.env.local` na raiz do projeto com o endereço do back-end:
+4. Crie o arquivo `.env.local` na raiz com o endereço da API:
 
    ```
-   API_URL=http://localhost:8082/api/v1
+   API_URL=http://localhost:8081/api/v1
    ```
 
-   - Use a porta **8082** se o back-end estiver rodando com o perfil `test` (modo local do README do back-end).
-   - Use a porta **8081** se estiver rodando o perfil padrão (produção).
-   - O endereço deve terminar em `/api/v1`, sem barra no final.
+   Se você mudou a `API_PORT` do Docker, use a mesma porta aqui.
 
 5. Inicie o servidor de desenvolvimento:
 
@@ -62,68 +155,72 @@ Navegador → /api/* (rotas do Next.js) → API Spring Boot
    npm run dev
    ```
 
-6. Abra **http://localhost:3000** (Nota: A porta 3000 é o padrão, mas pode variar. Para confirmar a URL exata, verifique a rota disponibilizada no terminal onde o comando de inicialização foi executado) no navegador. Você será levado à tela de login.
+6. Abra **http://localhost:3000**. Você será levado à tela de login.
 
-## Primeiro acesso
-
-Se o back-end foi iniciado com o perfil `local` (README do back-end), entre com um destes usuários, todos com a senha `Senha@123`:
-
-| Perfil | E-mail |
-|---|---|
-| ADMIN | admin@reservaai.local |
-| WEG | weg@reservaai.local |
-| MANAGEMENT | gestor@reservaai.local |
-| SENAI | senai@reservaai.local |
-
-Sugestão para ver tudo funcionando: entre como **WEG**, cadastre uma sala, solicite uma reserva com o usuário **SENAI** e aprove com o **WEG** ou **MANAGEMENT**. A reserva aprovada aparece no calendário.
-
-## O que cada perfil vê
-
-| Perfil | Acesso |
-|---|---|
-| `ADMIN` | Cadastro e remoção de usuários |
-| `WEG` | Calendário, minhas reservas, aprovações, cadastro de salas e dispositivos |
-| `MANAGEMENT` | Calendário, minhas reservas, aprovações e dispositivos |
-| `SENAI` | Calendário, solicitar reservas e minhas reservas |
-
-## Scripts
+Comandos:
 
 | Comando | O que faz |
 |---|---|
 | `npm run dev` | Servidor de desenvolvimento (porta 3000) |
-| `npm run build` | Gera a versão de produção |
-| `npm start` | Executa a versão gerada pelo `build` |
-| `npm test` | Roda os testes |
+| `npm test` | Roda os testes (Jest) |
 | `npm run test:watch` | Testes em modo observação |
 | `npm run lint` | Verifica o código com o ESLint |
+| `npm run build` | Gera a versão de produção |
+| `npm start` | Executa a versão gerada pelo `build` |
+| `docker build -t reservaai-frontend .` | Gera a imagem Docker localmente |
 
-## Variáveis de ambiente
+O CI roda lint, checagem de tipos, testes e build a cada push ou pull request para `main` e `develop`.
 
-| Variável | Obrigatória | Descrição |
+## 5. Variáveis de ambiente
+
+Lidas do arquivo `.env.local` na raiz. Esse arquivo não vai para o Git; depois de alterá-lo, reinicie o `npm run dev`. No Docker, o `compose.yaml` já define a variável.
+
+| Variável | Quando usar | Descrição |
 |---|---|---|
-| `API_URL` | Sim | URL base da API do back-end, incluindo `/api/v1` |
+| `API_URL` | Sempre | Endereço da API, terminando em `/api/v1` e sem barra no final. Desenvolvimento: `http://localhost:8081/api/v1`. Docker: `http://backend:8081/api/v1` |
 
-O arquivo `.env.local` não vai para o Git. Depois de alterá-lo, reinicie o `npm run dev`.
+## 6. Tecnologias e estrutura
 
-## Estrutura do projeto
+- Next.js 16 (App Router) e React 19
+- TypeScript
+- Tailwind CSS 4, shadcn/ui e Radix UI
+- Jest e Testing Library
 
 ```
 src/
 ├── app/
-│   ├── (public)/login        Tela de login
-│   ├── (app)/                Páginas autenticadas (calendário, minhas reservas, aprovações, usuários)
-│   └── api/                  Rotas do Next.js que repassam as chamadas ao back-end
-├── features/<domínio>/       Componentes, tipos e api.ts de cada área
-│                             (aprovacoes, auth, calendario, dispositivos, reservas, salas, usuarios)
-├── components/               Componentes visuais compartilhados (ui, form, layout)
-├── lib/                      Tratamento de erros (problem.ts), apiFetch e permissões
-└── server/                   Funções compartilhadas pelas rotas do Next.js
+│   ├── (public)/login      Tela de login
+│   ├── (app)/              Telas autenticadas (calendário, minhas reservas, aprovações, usuários)
+│   └── api/                Rotas do Next.js que repassam as chamadas à API
+├── features/<domínio>/     Componentes, tipos e api.ts de cada área
+│                           (aprovacoes, auth, calendario, dispositivos, reservas, salas, usuarios)
+├── components/             Componentes visuais compartilhados (ui, form, layout)
+├── lib/                    apiFetch, tratamento de erros (problem.ts) e permissões
+├── server/                 Funções compartilhadas pelas rotas do Next.js
+└── proxy.ts                Redireciona para o login quem não está autenticado
 ```
 
-Padrão de camadas: o componente chama a função do `api.ts` da sua feature, que chama `/api/*`. A rota em `app/api` valida o perfil e repassa ao back-end. Erros da API chegam como `ApiError` (formato RFC 7807).
+## 7. Como o front conversa com a API
 
-## Problemas comuns
+O navegador nunca acessa a API diretamente. Ele chama as rotas do próprio Next.js (`/api/*`), que repassam a requisição à API com o token do usuário, guardado em cookie:
 
-- **Login falha ou aparece "Não foi possível conectar ao servidor":** confira se o back-end está rodando e se `API_URL` aponta para a porta certa (8082 ou 8081), terminando em `/api/v1`.
+```
+Navegador → /api/* (rotas do Next.js) → API do ReservaAi-core
+```
+
+Na prática: o componente chama a função do `api.ts` da sua feature, que chama `/api/*`. A rota em `src/app/api` confere o perfil do usuário e repassa à API pelo `apiFetch`. Os erros da API chegam no formato RFC 7807 (`application/problem+json`).
+
+Os nomes das rotas do front são em português e os da API em inglês: `/api/salas` → `/rooms`, `/api/dispositivos` → `/devices`, `/api/reservas/**` → `/reserves/**`.
+
+## 8. Produção
+
+O front está publicado no **Netlify**, com deploy automático pelo GitHub Actions a partir da branch `develop`. A variável `API_URL` aponta para a API de produção.
+
+## 9. Problemas comuns
+
+- **`error during connect` ou `docker_engine` ao rodar o Docker:** o Docker Desktop não está aberto. Abra e espere aparecer "Engine running".
+- **`port is already allocated`:** a porta já está em uso. Veja [Porta ocupada](#porta-ocupada).
+- **O login falha logo depois do `docker compose up`:** a API ainda está iniciando. Espere uns 30 segundos ou acompanhe com `docker compose logs -f backend`.
+- **"Não foi possível conectar ao servidor" no `npm run dev`:** a API não está rodando ou o `API_URL` do `.env.local` está errado. Confira com `docker compose ps` e veja se a porta é a mesma da API (padrão `8081`).
 - **Mudei o `.env.local` e nada mudou:** pare e rode `npm run dev` de novo.
-- **Porta 3000 ocupada:** rode `npm run dev -- -p 3001`.
+- **Porta 3000 ocupada no `npm run dev`:** se o front do Docker estiver rodando, pare-o com `docker compose stop frontend`, ou rode `npm run dev -- -p 3001`.

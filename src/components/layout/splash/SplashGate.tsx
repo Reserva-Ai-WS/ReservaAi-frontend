@@ -1,207 +1,133 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AnimatedBackground } from "./AnimatedBackground";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { SPLASH_STORAGE_KEY } from "./constants";
 
-type Phase = "intro" | "lockup" | "exit" | "gone";
+/**
+ * intro → logo vem da esquerda e o nome da direita, com efeito mola;
+ *         quando os dois param no meio, o brilho passa pela logo
+ * exit  → tudo sobe junto com o fundo, como uma cortina
+ * gone  → abertura removida da página
+ */
+type Phase = "intro" | "exit" | "gone";
 
-const LOGO_IN = 750; //   logo aparece
-const LOCKUP = 1000; //   logo + nome se separam
-const EXIT = 950; //      cortina sobe
-const MAX_WAIT = 8000; // segurança: nunca prende o usuário (RNF-19 = 10 s)
+const MIN_TIME = 2100;
+const EXIT = 950;
+const MAX_WAIT = 8000;
 
-const CLIP_START = "inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0)";
-const CLIP_EXIT = "inset(0 0 100% 0 round 0 0 50% 50% / 0 0 22vh 22vh)";
+const SPRING =
+    "linear(0,0.07,0.138,0.204,0.268,0.329,0.388,0.444,0.499,0.551,0.601,0.649,0.694,0.737,0.778,0.816,0.853,0.887,0.918,0.948,0.975,1,0.977,0.958,0.944,0.935,0.931,0.931,0.935,0.944,0.958,0.977,1,0.99,0.984,0.979,0.978,0.979,0.984,0.99,1,0.996,0.994,0.994,0.996,1 90%,1)";
 
-type Props = {
-  children: ReactNode;
-  ready?: boolean;
-  oncePerSession?: boolean;
-  name?: string;
-};
+const BACKGROUND = [
+    "radial-gradient(120% 90% at 50% 50%, transparent 40%, rgba(5, 18, 32, 0.6))",
+    "radial-gradient(circle 20vmax at 50vmax 42vmax, rgba(156, 182, 190, 0.2), transparent)",
+    "radial-gradient(circle 37.5vmax at calc(100% - 25.5vmax) calc(100% - 5.5vmax), rgba(10, 31, 92, 0.9), transparent)",
+    "radial-gradient(circle 37.5vmax at 45.5vmax calc(100% - 1.5vmax), rgba(44, 81, 117, 0.9), transparent)",
+    "radial-gradient(circle 30vmax at calc(100% - 6vmax) 18vmax, rgba(78, 120, 141, 0.55), transparent)",
+    "radial-gradient(circle 37.5vmax at 17.5vmax 7.5vmax, rgba(31, 64, 102, 0.9), transparent)",
+    "#0d273e",
+].join(", ");
 
-export function SplashGate({
-  children,
-  ready = true,
-  oncePerSession = true,
-  name = "Reserva Aí!",
-}: Props) {
-  const [phase, setPhase] = useState<Phase>("intro");
-  const [introDone, setIntroDone] = useState(false);
-  const [pageReady, setPageReady] = useState(false);
-  const checked = useRef(false); // evita que o StrictMode (dev) leia o storage 2x
-  const barRef = useRef<HTMLSpanElement>(null);
+export function SplashGate({ children }: { children: ReactNode }) {
+    const [phase, setPhase] = useState<Phase>("intro");
 
-  useEffect(() => {
-    if (checked.current) return;
-    checked.current = true;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let seen = false;
-    try {
-      seen = oncePerSession && sessionStorage.getItem(SPLASH_STORAGE_KEY) === "1";
-      if (oncePerSession) sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
-    } catch {
+    useEffect(() => {
+        let seen = false;
+        try {
+            seen = sessionStorage.getItem(SPLASH_STORAGE_KEY) === "1";
+        } catch {}
 
-    }
-    if (reduced || seen) setPhase("gone");
-  }, [oncePerSession]);
+        const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  useEffect(() => {
-    const t1 = setTimeout(() => setPhase((p) => (p === "intro" ? "lockup" : p)), LOGO_IN);
-    const t2 = setTimeout(() => setIntroDone(true), LOGO_IN + LOCKUP);
-    return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
-    };
-  }, []);
+        if (seen || reduced) {
+            const skip = setTimeout(() => setPhase("gone"), 0);
+            return () => clearTimeout(skip);
+        }
 
-  useEffect(() => {
-    let alive = true;
-    const loaded = new Promise<void>((resolve) => {
-      if (document.readyState === "complete") resolve();
-      else window.addEventListener("load", () => resolve(), { once: true });
-    });
-    Promise.all([document.fonts.ready, loaded]).then(() => alive && setPageReady(true));
-    const failsafe = setTimeout(() => alive && setPageReady(true), MAX_WAIT);
-    return () => {
-      alive = false;
-      clearTimeout(failsafe);
-    };
-  }, []);
+        const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+        const pageLoaded = new Promise((resolve) => {
+            if (document.readyState === "complete") resolve(null);
+            else window.addEventListener("load", resolve, { once: true });
+        });
 
-  const canExit = introDone && pageReady && ready;
-  const waiting = introDone && !canExit; // mostra a barrinha de carregamento
+        let alive = true;
 
-  useEffect(() => {
-    if (canExit) setPhase((p) => (p === "lockup" ? "exit" : p));
-  }, [canExit]);
+        Promise.race([
+            Promise.all([wait(MIN_TIME), pageLoaded, document.fonts.ready]),
+            wait(MAX_WAIT),
+        ]).then(() => alive && setPhase("exit"));
 
-  useEffect(() => {
-    if (phase !== "exit") return;
-    const t = setTimeout(() => setPhase("gone"), EXIT);
-    return () => clearTimeout(t);
-  }, [phase]);
+        return () => {
+            alive = false;
+        };
+    }, []);
 
-  useEffect(() => {
-    if (!waiting || !barRef.current) return;
-    const anim = barRef.current.animate(
-      [{ transform: "translateX(-100%)" }, { transform: "translateX(250%)" }],
-      { duration: 1200, easing: "cubic-bezier(0.65, 0, 0.35, 1)", iterations: Infinity },
-    );
-    return () => anim.cancel();
-  }, [waiting]);
+    useEffect(() => {
+        if (phase !== "exit") return;
+        const t = setTimeout(() => {
+            setPhase("gone");
+            try {
+                sessionStorage.setItem(SPLASH_STORAGE_KEY, "1");
+            } catch {}
+        }, EXIT);
+        return () => clearTimeout(t);
+    }, [phase]);
 
-  const visible = phase !== "gone";
-  useEffect(() => {
-    if (!visible) return;
-    const html = document.documentElement;
-    const prev = html.style.overflow;
-    html.style.overflow = "hidden";
-    return () => {
-      html.style.overflow = prev;
-    };
-  }, [visible]);
+    const visible = phase !== "gone";
+    useEffect(() => {
+        if (!visible) return;
+        document.documentElement.style.overflow = "hidden";
+        return () => {
+            document.documentElement.style.overflow = "";
+        };
+    }, [visible]);
 
-  return (
-    <>
-      <div className="contents" inert={visible && phase !== "exit"}>
-        {children}
-      </div>
-
-      {visible && (
-        <div
-          role="status"
-          aria-live="polite"
-          aria-label={`Carregando ${name}`}
-          data-phase={phase}
-          data-open={phase !== "intro" || undefined}
-          data-waiting={waiting || undefined}
-          className={[
-            "group fixed inset-0 z-[9999] grid place-items-center",
-            "[--ease:cubic-bezier(0.65,0,0.35,1)] [--ease-out:cubic-bezier(0.16,1,0.3,1)] [--ease-curtain:cubic-bezier(0.76,0,0.24,1)]",
-            "data-[phase=exit]:pointer-events-none",
-            "motion-reduce:hidden [html[data-splash=seen]_&]:hidden",
-          ].join(" ")}
-        >
-          <div
-            className="absolute inset-0 overflow-hidden transition-[clip-path] duration-[950ms] ease-(--ease-curtain)"
-            style={{ clipPath: phase === "exit" ? CLIP_EXIT : CLIP_START }}
-          >
-            <AnimatedBackground />
-          </div>
-
-          <div
-            className={[
-              "relative z-10 flex items-center",
-              "[transition:translate_750ms_var(--ease-curtain),scale_750ms_var(--ease-curtain),opacity_450ms_ease_150ms]",
-              "group-data-[phase=exit]:-translate-y-[38vh] group-data-[phase=exit]:scale-90 group-data-[phase=exit]:opacity-0",
-            ].join(" ")}
-          >
-            <div
-              className={[
-                "relative w-[clamp(6rem,10.5vw,9.5rem)] shrink-0 max-[380px]:w-18",
-                "transition-[opacity,translate,scale,filter] delay-[120ms] duration-[750ms] ease-(--ease-out)",
-                "starting:translate-y-3 starting:scale-[0.86] starting:opacity-0 starting:blur-[6px]",
-              ].join(" ")}
-            >
-              <span
-                aria-hidden="true"
-                className={[
-                  "absolute inset-px rounded-[9%/16%]",
-                  "bg-[linear-gradient(105deg,transparent_30%,rgba(190,222,235,0.85)_50%,transparent_70%)] bg-size-[300%_100%]",
-                  "bg-position-[-30%_0] starting:bg-position-[130%_0]",
-                  "transition-[background-position] delay-[650ms] duration-[1200ms] ease-in-out",
-                ].join(" ")}
-              />
-              <Image
-                src="/images/logo-reserva-ai.png"
-                alt=""
-                width={640}
-                height={367}
-                priority
-                className="relative block h-auto w-full"
-              />
+    return (
+        <>
+            <div className="contents" inert={phase === "intro"}>
+                {children}
             </div>
 
-            <div
-              className={[
-                "grid grid-cols-[0fr] ml-0",
-                "transition-[grid-template-columns,margin-left] duration-1000 ease-(--ease)",
-                "group-data-open:grid-cols-[1fr] group-data-open:ml-[clamp(1rem,2.2vw,1.9rem)] max-[380px]:group-data-open:ml-3",
-              ].join(" ")}
-            >
-              <div className="min-w-0 overflow-hidden">
-                <p
-                  className={[
-                    "m-0 py-[0.12em] whitespace-nowrap text-white",
-                    "font-[family-name:var(--font-poppins)] font-bold leading-[1.1] tracking-[-0.015em]",
-                    "text-[clamp(2.1rem,4.4vw,3.75rem)] max-[380px]:text-[1.75rem]",
-                    "-translate-x-[40%] opacity-0",
-                    "[transition:translate_950ms_var(--ease)_80ms,opacity_500ms_ease_200ms]",
-                    "group-data-open:translate-x-0 group-data-open:opacity-100",
-                  ].join(" ")}
+            {visible && (
+                <div
+                    role="status"
+                    aria-label="Carregando Reserva Aí!"
+                    data-phase={phase}
+                    style={{ "--spring": SPRING } as CSSProperties}
+                    className="group fixed inset-0 z-[9999] grid place-items-center overflow-hidden data-[phase=exit]:pointer-events-none motion-reduce:hidden [html[data-splash=seen]_&]:hidden"
                 >
-                  {name}
-                </p>
-              </div>
-            </div>
-          </div>
+                    <div
+                        className="absolute inset-0 transition-[clip-path] duration-[950ms] ease-[cubic-bezier(0.76,0,0.24,1)]"
+                        style={{
+                            background: BACKGROUND,
+                            clipPath:
+                                phase === "exit"
+                                    ? "inset(0 0 100% 0 round 0 0 50% 50% / 0 0 22vh 22vh)"
+                                    : "inset(0 0 0 0 round 0 0 0 0 / 0 0 0 0)",
+                        }}
+                    />
 
-          <div
-            aria-hidden="true"
-            className={[
-              "absolute left-1/2 top-[calc(50%+clamp(3.5rem,7vw,5.5rem))] z-10 h-[3px] w-[clamp(7rem,14vw,10rem)] -translate-x-1/2",
-              "overflow-hidden rounded-full bg-white/15",
-              "opacity-0 transition-opacity duration-300",
-              "group-data-waiting:opacity-100 group-data-waiting:delay-[350ms] group-data-[phase=exit]:opacity-0",
-            ].join(" ")}
-          >
-            <span ref={barRef} className="absolute inset-y-0 left-0 w-2/5 rounded-full bg-white" />
-          </div>
-        </div>
-      )}
-    </>
-  );
+                    <div className="relative flex items-center gap-[clamp(1rem,2.2vw,1.9rem)] transition-all duration-700 ease-[cubic-bezier(0.76,0,0.24,1)] group-data-[phase=exit]:-translate-y-[38vh] group-data-[phase=exit]:scale-90 group-data-[phase=exit]:opacity-0">
+                        <div className="relative w-[clamp(5rem,10.5vw,9.5rem)] shrink-0 [transition:translate_1300ms_var(--spring),opacity_350ms_ease] starting:-translate-x-[45vw] starting:opacity-0">
+                            <span className="absolute inset-px rounded-[9%/16%] bg-[linear-gradient(105deg,transparent_30%,rgba(190,222,235,0.85)_50%,transparent_70%)] bg-size-[300%_100%] bg-position-[-30%_0] transition-[background-position] delay-[1150ms] duration-[900ms] ease-in-out starting:bg-position-[130%_0]" />
+                            <Image
+                                src="/images/logo-light.png"
+                                alt=""
+                                width={640}
+                                height={367}
+                                priority
+                                unoptimized
+                                className="relative h-auto w-full"
+                            />
+                        </div>
+
+                        <p className="py-[0.12em] font-[family-name:var(--font-poppins)] text-[clamp(1.9rem,4.4vw,3.75rem)] leading-[1.1] font-bold tracking-[-0.015em] whitespace-nowrap text-white [transition:translate_1300ms_var(--spring),opacity_350ms_ease] starting:translate-x-[45vw] starting:opacity-0">
+                            Reserva Aí!
+                        </p>
+                    </div>
+                </div>
+            )}
+        </>
+    );
 }

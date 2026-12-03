@@ -1,23 +1,36 @@
 import { NextResponse, type NextRequest } from "next/server";
-
-const rotasPublicas = ["/login"];
+import { tokenExpirado } from "@/lib/auth/sessao";
 
 export function proxy(request: NextRequest) {
-    const { pathname } = request.nextUrl;
     const token = request.cookies.get("token")?.value;
-    const publica = rotasPublicas.includes(pathname);
+    const expirado = token !== undefined && tokenExpirado(token);
+    const logado = token !== undefined && !expirado;
+    const isAdmin = request.cookies.get("role")?.value === "ADMIN";
+    const path = request.nextUrl.pathname;
 
-    if (!token && !publica) {
-        return NextResponse.redirect(new URL("/login", request.url));
+    const limparSessao = <T extends NextResponse>(resposta: T): T => {
+        if (expirado) {
+            resposta.cookies.delete("token");
+            resposta.cookies.delete("role");
+        }
+        return resposta;
+    };
+
+    const ir = (destino: string) =>
+        limparSessao(NextResponse.redirect(new URL(destino, request.url)));
+
+    if (!logado) {
+        if (path !== "/login") return ir("/login");
+        return expirado ? limparSessao(NextResponse.next()) : undefined;
     }
 
-    if (token && publica) {
-        return NextResponse.redirect(new URL("/", request.url));
-    }
+    const inicio = isAdmin ? "/usuarios" : "/";
 
-    return NextResponse.next();
+    if (path === "/login") return ir(inicio);
+    if (isAdmin && path !== "/usuarios") return ir("/usuarios");
+    if (!isAdmin && path === "/usuarios") return ir("/");
 }
 
 export const config = {
-    matcher: ["/((?!api|_next/static|_next/image|favicon.ico).*)"],
+    matcher: ["/((?!api|_next|.*\\..*).*)"],
 };
