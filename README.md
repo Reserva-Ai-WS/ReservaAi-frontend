@@ -106,7 +106,9 @@ MANAGEMENT  →                     WEG aprova → aprovada
 WEG         →                                  aprovada na hora
 ```
 
-Na recusa, o motivo é obrigatório. Aprovação, recusa e cancelamento são avisados por e-mail.
+Na recusa, o motivo é obrigatório. Pré-aprovação, aprovação, recusa e cancelamento são avisados por e-mail.
+
+Reservas de dispositivo não passam por aprovação: são aprovadas na hora, se houver unidades livres no período.
 
 Regras das reservas:
 
@@ -190,7 +192,7 @@ Lidas do arquivo `.env.local` na raiz. Esse arquivo não vai para o Git; depois 
 src/
 ├── app/
 │   ├── (public)/login      Tela de login
-│   ├── (app)/              Telas autenticadas (calendário, minhas reservas, aprovações, usuários)
+│   ├── (app)/              Telas autenticadas (calendário, minhas reservas, aprovações, salas, dispositivos, usuários)
 │   └── api/                Rotas do Next.js que repassam as chamadas à API
 ├── features/<domínio>/     Componentes, tipos e api.ts de cada área
 │                           (aprovacoes, auth, calendario, dispositivos, reservas, salas, usuarios)
@@ -208,7 +210,7 @@ O navegador nunca acessa a API diretamente. Ele chama as rotas do próprio Next.
 Navegador → /api/* (rotas do Next.js) → API do ReservaAi-core
 ```
 
-Na prática: o componente chama a função do `api.ts` da sua feature, que chama `/api/*`. A rota em `src/app/api` confere o perfil do usuário e repassa à API pelo `apiFetch`. Os erros da API chegam no formato RFC 7807 (`application/problem+json`).
+Na prática: o componente chama a função do `api.ts` da sua feature, que chama `/api/*`. A rota em `src/app/api` confere o perfil do usuário e repassa à API pelo `apiFetch`. Os erros da API chegam em JSON com `status`, `error`, `message`, `path`, `dateAndTime` e, nos erros de validação, a lista `errors` com o campo e a mensagem de cada problema. O `src/lib/problem.ts` converte essa resposta para o formato usado pelas telas.
 
 Os nomes das rotas do front são em português e os da API em inglês: `/api/salas` → `/rooms`, `/api/dispositivos` → `/devices`, `/api/reservas/**` → `/reserves/**`.
 
