@@ -42,6 +42,25 @@ export const mensagemDe = (p: ProblemDetails, padrao: string) => p.detail ?? p.t
 
 export const ERRO_CONEXAO = "Não foi possível conectar ao servidor. Tente novamente em instantes.";
 
+const MENSAGENS_POR_STATUS: Record<number, string> = {
+    400: "Os dados enviados são inválidos. Confira os campos e tente novamente.",
+    401: "Sua sessão expirou. Faça login novamente.",
+    403: "Você não tem permissão para realizar esta ação.",
+    404: "O item procurado não foi encontrado.",
+    409: "Esta ação entra em conflito com outro registro. Atualize a página e tente de novo.",
+    422: "Não foi possível concluir a ação. Confira as regras e tente novamente.",
+    429: "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente.",
+};
+
+export const ERRO_SERVIDOR = "O servidor está com problemas no momento. Tente novamente em instantes.";
+export const ERRO_INESPERADO = "Não foi possível concluir a operação. Tente novamente.";
+
+export function mensagemPorStatus(status: number): string {
+    if (MENSAGENS_POR_STATUS[status]) return MENSAGENS_POR_STATUS[status];
+    if (status >= 500) return ERRO_SERVIDOR;
+    return ERRO_INESPERADO;
+}
+
 export class ApiError extends Error {
     status: number;
     problema: ProblemDetails;
@@ -54,7 +73,10 @@ export class ApiError extends Error {
     }
 }
 
-export async function exigirOk(res: Response, padrao: string | ((status: number) => string)): Promise<void> {
+export async function exigirOk(
+    res: Response,
+    padrao: string | ((status: number) => string) = mensagemPorStatus,
+): Promise<void> {
     if (res.ok) return;
     const problema = await lerProblema(res);
     const mensagemPadrao = typeof padrao === "function" ? padrao(res.status) : padrao;

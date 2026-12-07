@@ -4,8 +4,19 @@
  * - lerProblema(): fallback para {} quando o corpo não é JSON
  * - mensagemDe(): precedência detail > title > message > mensagem padrão
  * - exigirOk(): resolve em 2xx e lança ApiError com status e problema nas demais respostas
+ * - mensagemPorStatus(): mensagem amigável para cada código HTTP
  */
-import { ApiError, exigirOk, lerProblema, mensagemDe, normalizarProblema, type ProblemDetails } from "@/lib/problem";
+import {
+    ApiError,
+    ERRO_INESPERADO,
+    ERRO_SERVIDOR,
+    exigirOk,
+    lerProblema,
+    mensagemDe,
+    mensagemPorStatus,
+    normalizarProblema,
+    type ProblemDetails,
+} from "@/lib/problem";
 
 function fakeResponse(json: () => Promise<unknown>) {
     return { json } as unknown as Response;
@@ -178,5 +189,43 @@ describe("normalizarProblema() — erros de validação do back", () => {
             errors: [{ field: "email", message: "O email informado é inválido" }],
             detail: "O email informado é inválido",
         });
+    });
+});
+
+describe("mensagemPorStatus() — Mensagem amigável por código HTTP", () => {
+    it.each([
+        [400, "Os dados enviados são inválidos. Confira os campos e tente novamente."],
+        [401, "Sua sessão expirou. Faça login novamente."],
+        [403, "Você não tem permissão para realizar esta ação."],
+        [404, "O item procurado não foi encontrado."],
+        [409, "Esta ação entra em conflito com outro registro. Atualize a página e tente de novo."],
+        [422, "Não foi possível concluir a ação. Confira as regras e tente novamente."],
+        [429, "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente."],
+    ])("traduz o status %i", (status, esperado) => {
+        expect(mensagemPorStatus(status)).toBe(esperado);
+    });
+
+    it.each([500, 502, 503, 504])("usa a mensagem de servidor indisponível para %i", (status) => {
+        expect(mensagemPorStatus(status)).toBe(ERRO_SERVIDOR);
+    });
+
+    it("usa a mensagem genérica para códigos sem tradução", () => {
+        expect(mensagemPorStatus(418)).toBe(ERRO_INESPERADO);
+    });
+
+    it("exigirOk usa a mensagem por status quando não recebe mensagem padrão", async () => {
+        const res = { ok: false, status: 503, json: async () => ({}) } as unknown as Response;
+
+        await expect(exigirOk(res)).rejects.toMatchObject({ status: 503, message: ERRO_SERVIDOR });
+    });
+
+    it("exigirOk prefere a mensagem enviada pela API à mensagem por status", async () => {
+        const res = {
+            ok: false,
+            status: 404,
+            json: async () => ({ message: "A sala informada não existe." }),
+        } as unknown as Response;
+
+        await expect(exigirOk(res)).rejects.toMatchObject({ status: 404, message: "A sala informada não existe." });
     });
 });
