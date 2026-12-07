@@ -172,12 +172,34 @@ Comandos:
 | `npm run dev` | Servidor de desenvolvimento (porta 3000) |
 | `npm test` | Roda os testes (Jest) |
 | `npm run test:watch` | Testes em modo observação |
+| `npm run test:coverage` | Roda os testes e gera o relatório de cobertura em `coverage/` (abra `coverage/index.html`). Falha abaixo de 70% de linhas |
+| `npm run test:e2e` | Roda os testes de ponta a ponta (Playwright) com o sistema no ar. Veja abaixo |
 | `npm run lint` | Verifica o código com o ESLint |
 | `npm run build` | Gera a versão de produção |
 | `npm start` | Executa a versão gerada pelo `build` |
 | `docker build -t reservaai-frontend .` | Gera a imagem Docker localmente |
 
-O CI roda lint, checagem de tipos, testes e build a cada push ou pull request para `main` e `develop`.
+O CI roda lint, checagem de tipos, testes com cobertura e build a cada push ou pull request para `main` e `develop`. O relatório de cobertura fica nos artefatos da execução (`jest-coverage-report`) e o resumo aparece na página da execução no GitHub Actions.
+
+### Testes de ponta a ponta (Playwright)
+
+Testam no navegador o login, o logout, os redirecionamentos por perfil e a página 404, usando os usuários de teste da seção 2. Precisam do sistema completo no ar.
+
+1. Na primeira vez, instale o Playwright e o navegador:
+
+   ```bash
+   npm install -D @playwright/test
+   npx playwright install chromium
+   ```
+
+2. Suba o sistema (seção 1) ou rode o back-end com o perfil `local` e o front com `npm run dev`.
+3. Rode os testes:
+
+   ```bash
+   npm run test:e2e
+   ```
+
+   Por padrão os testes acessam `http://localhost:3000`. Para outro endereço, defina `E2E_BASE_URL` (por exemplo, `E2E_BASE_URL=http://localhost:3001`). O relatório fica em `playwright-report/`.
 
 ## 5. Variáveis de ambiente
 
