@@ -1,30 +1,16 @@
 /**
  * Testes para src/app/(public)/login/page.tsx:
  * - Título, texto de apoio e formulário de login
- * - Banner lateral com a imagem e dimensões configuradas
+ * - Banner lateral feito em código (BannerLogin): celulares, logos WEG/SENAI e copyright
  */
 import React from "react";
 import { render, screen } from "@testing-library/react";
-
-const mockImage = jest.fn();
-
-jest.mock("next/image", () => ({
-    __esModule: true,
-    default: (props: { alt: string; src: string }) => {
-        mockImage(props);
-        return <div data-testid="banner" />;
-    },
-}));
 
 jest.mock("@/features/auth/LoginForm", () => ({
     LoginForm: () => <div data-testid="login-form" />,
 }));
 
 import LoginPage from "@/app/(public)/login/page";
-
-beforeEach(() => {
-    jest.clearAllMocks();
-});
 
 describe("LoginPage", () => {
     it("mostra o título e o texto de apoio", () => {
@@ -44,16 +30,12 @@ describe("LoginPage", () => {
         expect(screen.getByTestId("login-form")).toBeInTheDocument();
     });
 
-    it("carrega o banner lateral com as dimensões corretas", () => {
+    it("mostra o banner com as logos e o copyright", () => {
         render(<LoginPage />);
 
-        expect(mockImage).toHaveBeenCalledWith(
-            expect.objectContaining({
-                src: "/images/login-banner.png",
-                alt: "",
-                width: 1104,
-                height: 1080,
-            })
-        );
+        const banner = screen.getByRole("region", { name: "Reserva Aí: WEG e SENAI" });
+        expect(banner).toBeInTheDocument();
+        expect(screen.getByAltText("WEG e SENAI").getAttribute("src")).toMatch(/^data:image\/png;base64,/);
+        expect(screen.getByText(/Copyright ©2026 CentroWEG/)).toBeInTheDocument();
     });
 });
