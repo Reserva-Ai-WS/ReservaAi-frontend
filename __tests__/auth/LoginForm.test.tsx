@@ -5,6 +5,7 @@
  * - Envio: POST /api/auth/login com o corpo do formulário
  * - Sucesso: redireciona para a home e atualiza a página
  * - Falha: toast de erro e nenhum redirecionamento
+ * - Termos: sem aceitar os Termos de Uso e a Política de Privacidade não entra
  */
 import React from "react";
 import { render, screen, waitFor } from "@testing-library/react";
@@ -31,6 +32,7 @@ jest.mock("next/link", () => ({
 }));
 
 import { LoginForm } from "@/features/auth/LoginForm";
+import { registrarAceite } from "@/features/auth/termos";
 import { toast } from "sonner";
 
 const mockFetch = jest.fn();
@@ -43,6 +45,8 @@ function resposta(ok: boolean) {
 beforeEach(() => {
     jest.clearAllMocks();
     mockFetch.mockResolvedValue(resposta(true));
+    registrarAceite("uso", true);
+    registrarAceite("privacidade", true);
 });
 
 async function preencher(user: ReturnType<typeof userEvent.setup>) {
@@ -150,5 +154,42 @@ describe("LoginForm — Envio", () => {
         expect(mockFetch).not.toHaveBeenCalled();
         expect(screen.getByLabelText(/Identificação de Usuário ou E-mail/)).toBeInvalid();
         expect(screen.getByLabelText("Senha:")).toBeInvalid();
+    });
+});
+
+// ===========================================================================
+// 4. TERMOS
+// ===========================================================================
+describe("LoginForm — Termos", () => {
+    it("mostra a bolinha marcada quando os dois termos já foram aceitos", () => {
+        render(<LoginForm />);
+
+        expect(screen.getByRole("checkbox", { name: /Aceitar os Termos de Uso/ })).toHaveAttribute("aria-checked", "true");
+    });
+
+    it("não entra sem aceitar os termos e avisa o usuário", async () => {
+        registrarAceite("uso", false);
+        registrarAceite("privacidade", false);
+        const user = userEvent.setup();
+        render(<LoginForm />);
+
+        expect(screen.getByRole("checkbox", { name: /Aceitar os Termos de Uso/ })).toHaveAttribute("aria-checked", "false");
+
+        await preencher(user);
+        await user.click(screen.getByRole("button", { name: "Acessar" }));
+
+        expect(mockFetch).not.toHaveBeenCalled();
+        expect(toast.error).toHaveBeenCalledWith("Para entrar, aceite os Termos de Uso e a Política de Privacidade.");
+    });
+
+    it("não entra se só um dos termos foi aceito", async () => {
+        registrarAceite("privacidade", false);
+        const user = userEvent.setup();
+        render(<LoginForm />);
+
+        await preencher(user);
+        await user.click(screen.getByRole("button", { name: "Acessar" }));
+
+        expect(mockFetch).not.toHaveBeenCalled();
     });
 });

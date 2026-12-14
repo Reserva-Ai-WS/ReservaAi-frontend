@@ -1,17 +1,11 @@
 import {LoginForm} from "@/features/auth/LoginForm";
-import Image from "next/image";
+import { BannerLogin } from "@/components/layout/BannerLogin";
 
 export default function LoginPage() {
     return (
         <main className="min-h-screen grid md:grid-cols-[auto_1fr]">
-            <div className="hidden md:block">
-                <Image
-                    src="/images/login-banner.png"
-                    alt=""
-                    width={1104}
-                    height={1080}
-                    className="h-screen w-auto max-w-[55vw] object-cover"
-                />
+            <div className="hidden h-screen w-[min(55vw,102.2vh)] md:block">
+                <BannerLogin />
             </div>
             <div className="flex items-center justify-center px-6 py-10">
                 <div className="w-full max-w-sm">
