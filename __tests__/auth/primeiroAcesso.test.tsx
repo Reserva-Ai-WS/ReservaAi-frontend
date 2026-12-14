@@ -24,6 +24,7 @@ jest.mock("next/link", () => ({
 
 import { LoginForm } from "@/features/auth/LoginForm";
 import { validarNovaSenha } from "@/features/auth/ResetPasswordForm";
+import { registrarAceite } from "@/features/auth/termos";
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch as unknown as typeof fetch;
@@ -32,6 +33,8 @@ const res = (status: number, body: unknown = {}) => ({ ok: status < 400, status,
 
 beforeEach(() => {
     jest.clearAllMocks();
+    registrarAceite("uso", true);
+    registrarAceite("privacidade", true);
 });
 
 async function loginProvisorio(user: ReturnType<typeof userEvent.setup>) {
