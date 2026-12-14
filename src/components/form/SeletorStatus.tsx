@@ -42,9 +42,9 @@ export function SeletorStatus({
                             disabled={disabled}
                             onClick={() => onChange(opcao.valor)}
                             className={cn(
-                                "flex h-[55px] cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[16px] font-bold transition disabled:cursor-not-allowed",
+                                "flex h-[55px] cursor-pointer items-center justify-center gap-2 rounded-[13px] text-[16px] font-bold transition hover:brightness-95 hover:shadow-md disabled:cursor-not-allowed disabled:hover:brightness-100 disabled:hover:shadow-none",
                                 opcao.cores,
-                                ativo ? "ring-4 ring-[#0b0b5e]/50" : valor !== null && "opacity-50"
+                                ativo ? "ring-4 ring-[#0b0b5e]/50" : valor !== null && "opacity-50 hover:opacity-80"
                             )}
                         >
                             {ativo && <Check aria-hidden="true" className="size-5" />}

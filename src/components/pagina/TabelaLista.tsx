@@ -15,7 +15,7 @@ type TabelaListaProps = {
 
 export function TabelaLista({ colunas, grade, erro, vazio, listaRef, className, children }: TabelaListaProps) {
     return (
-        <div className={cn("flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border border-slate-300 bg-white", className)}>
+        <div className={cn("flex flex-col overflow-hidden rounded-2xl md:min-h-0 md:flex-1 border border-slate-300 bg-white", className)}>
             <div className={cn("hidden shrink-0 bg-[#f1f5fb] px-[41px] py-3 text-sm font-bold uppercase text-[#00004D]", grade)}>
                 {colunas.map((coluna, i) => <span key={i}>{coluna}</span>)}
             </div>
@@ -25,7 +25,7 @@ export function TabelaLista({ colunas, grade, erro, vazio, listaRef, className, 
             ) : vazio ? (
                 vazio
             ) : (
-                <ul ref={listaRef} className={cn("flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4", SCROLL)}>
+                <ul ref={listaRef} className={cn("flex flex-col gap-3 p-4 md:min-h-0 md:flex-1 md:overflow-y-auto", SCROLL)}>
                     {children}
                 </ul>
             )}
@@ -45,8 +45,8 @@ export function LinhaTabela({ grade, onClick, className, children }: LinhaTabela
         <li
             onClick={onClick}
             className={cn(
-                "shrink-0 rounded-xl border border-slate-300 bg-white p-4 md:px-6",
-                onClick && "cursor-pointer transition-colors hover:bg-slate-50",
+                "shrink-0 rounded-xl border border-slate-300 bg-white p-4 transition hover:border-[#00004D]/40 hover:shadow-sm md:px-6",
+                onClick && "cursor-pointer hover:bg-slate-50",
                 grade,
                 className
             )}

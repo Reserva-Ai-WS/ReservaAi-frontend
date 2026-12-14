@@ -9,6 +9,7 @@ import { ROTULO_ROLE } from "./utils";
 import ModalRemoverUsuario from "./ModalRemoverUsuario";
 import { ModalEditarUsuario } from "./ModalEditarUsuario";
 import { Paginacao } from "@/components/Paginacao";
+import { MostrarMais } from "@/components/MostrarMais";
 import { usePaginacao } from "@/hooks/usePaginacao";
 import { Botao } from "@/components/base/Botao";
 import { BotaoLink } from "@/components/base/BotaoLink";
@@ -49,7 +50,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
             u.registration.toLowerCase().includes(termo),
         );
     }, [usuarios, busca]);
-    const { listaRef, itens, paginacao, voltarAoInicio } = usePaginacao(filtrados, !erro && filtrados.length > 0);
+    const { listaRef, itens, celular, paginacao, maisItens, voltarAoInicio } = usePaginacao(filtrados, !erro && filtrados.length > 0);
 
     useEffect(() => {
         voltarAoInicio();
@@ -62,7 +63,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
     }, [warning]);
 
     return (
-        <section className="flex h-full min-h-0 flex-col">
+        <section className="flex min-h-0 flex-col md:h-full">
             <CabecalhoPagina
                 titulo="Usuários"
                 descricao="Gerencie as contas e os perfis de acesso do sistema."
@@ -73,7 +74,7 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                             placeholder="Buscar por nome, e-mail ou matrícula"
                             value={busca}
                             onChange={(e) => setBusca(e.target.value)}
-                            classeContainer="w-72"
+                            classeContainer="w-full sm:w-72"
                         />
                         <Botao
                             tamanho="compacto"
@@ -141,7 +142,9 @@ export function UsuariosLista({ usuarios, erro, logado }: Props) {
                 })}
             </TabelaLista>
 
-            {!erro && <Paginacao {...paginacao} unidade={["usuário", "usuários"]} />}
+            {!erro && (celular
+                ? <MostrarMais {...maisItens} unidade={["usuário", "usuários"]} />
+                : <Paginacao {...paginacao} unidade={["usuário", "usuários"]} />)}
 
             <ModalRemoverUsuario
                 user={removing}

@@ -3,12 +3,12 @@ import { BotaoPainelReserva } from "@/components/BotaoPainelReserva";
 
 export const TEMAS_GERENCIAR = {
     claro: {
-        principal: "bg-[#003078] py-2 text-white",
-        secundario: "border border-[#003078] py-2 text-[#003078]",
+        principal: "bg-[#003078] py-2 text-white hover:bg-[#052b66] hover:shadow-md",
+        secundario: "border border-[#003078] py-2 text-[#003078] hover:bg-[#003078]/10",
     },
     escuro: {
-        principal: "border border-white bg-[#003078] py-1.5",
-        secundario: "border border-white py-1.5",
+        principal: "border border-white bg-[#003078] py-1.5 hover:bg-[#052b66]",
+        secundario: "border border-white py-1.5 hover:bg-white/15",
     },
 } as const;
 
@@ -20,7 +20,7 @@ type BotaoGerenciarProps = {
     className?: string;
 };
 
-const BASE = "cursor-pointer rounded-md text-sm font-semibold";
+const BASE = "cursor-pointer rounded-md text-sm font-semibold transition-colors";
 
 export function BotaoGerenciar({ tipo, role, textos, tema = "claro", className }: BotaoGerenciarProps) {
     const estilo = TEMAS_GERENCIAR[tema];

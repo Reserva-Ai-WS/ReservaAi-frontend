@@ -36,12 +36,12 @@ export function PerguntaDestaque({ pergunta, numero }: PerguntaDestaqueProps) {
                 "rounded-xl border transition-all",
                 aberta
                     ? "border-[#e5e7eb] bg-white shadow-sm"
-                    : "border-transparent bg-[#F6F6FC]"
+                    : "border-transparent bg-[#F6F6FC] hover:border-[#e5e7eb] hover:bg-[#eef0fa]"
             )}
         >
             <button
                 onClick={() => setAberta(!aberta)}
-                className="flex w-full cursor-pointer items-start gap-5 px-6 py-5 text-left"
+                className="flex w-full cursor-pointer items-start gap-4 px-5 py-5 text-left sm:gap-5 sm:px-6"
             >
                 <span className="text-4xl leading-none font-bold text-[#0B4FB3] md:text-5xl">
                     {numeroFormatado}
@@ -50,7 +50,7 @@ export function PerguntaDestaque({ pergunta, numero }: PerguntaDestaqueProps) {
                     <span className="text-[10px] font-semibold tracking-wider text-[#9ca3af] uppercase">
                         {pergunta.categoriaLabel}
                     </span>
-                    <span className="text-lg font-semibold text-[#0b1a5c]">
+                    <span className="text-base font-semibold text-[#0b1a5c] sm:text-lg">
                         {pergunta.titulo}
                     </span>
                 </div>
@@ -68,7 +68,7 @@ export function PerguntaDestaque({ pergunta, numero }: PerguntaDestaqueProps) {
             </button>
 
             {aberta && (
-                <div className="px-6 pb-5 ml-16 flex flex-col gap-4 md:ml-20">
+                <div className="flex flex-col gap-4 px-5 pb-5 sm:ml-16 sm:px-6 md:ml-20">
                     <p className="text-sm leading-relaxed text-[#6b7280]">{pergunta.resposta}</p>
                     {pergunta.badges && pergunta.badges.length > 0 && (
                         <div className="flex flex-wrap items-center gap-2.5 pt-1">

@@ -13,7 +13,7 @@ type CardAprovacaoProps = {
 
 export function CardAprovacao({ tipo, titulo, periodo, solicitante, selos, acoes }: CardAprovacaoProps) {
     return (
-        <li className="rounded-xl bg-white p-4 shadow-sm">
+        <li className="rounded-xl border border-transparent bg-white p-4 shadow-sm transition hover:border-[#00004D]/40">
             <div className="flex items-start gap-3">
                 <IconeRecurso tipo={tipo} tamanho="pequeno" />
                 <div className="min-w-0">
@@ -26,7 +26,7 @@ export function CardAprovacao({ tipo, titulo, periodo, solicitante, selos, acoes
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap gap-2">{selos}</div>
-                <div className="flex gap-2">{acoes}</div>
+                <div className="flex flex-wrap gap-2">{acoes}</div>
             </div>
         </li>
     );
