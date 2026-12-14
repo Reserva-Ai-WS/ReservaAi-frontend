@@ -34,7 +34,7 @@ function Coluna({ titulo, total, erro, vazio, grade = false, children }: {
             ) : (
                 <ul className={grade
                     ? "mt-4 grid gap-3 lg:grid-cols-2"
-                    : `mt-4 max-h-[max(20rem,calc(100dvh-19rem))] space-y-3 overflow-y-auto pr-1 ${SCROLL}`}>
+                    : `mt-4 space-y-3 lg:max-h-[max(20rem,calc(100dvh-19rem))] lg:overflow-y-auto lg:pr-1 ${SCROLL}`}>
                     {children}
                 </ul>
             )}

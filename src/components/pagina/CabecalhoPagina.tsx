@@ -13,7 +13,7 @@ export function CabecalhoPagina({ titulo, descricao, acoes, className, classeDes
     return (
         <header className={cn("flex shrink-0 flex-wrap items-end justify-between gap-4", className)}>
             <div className="min-w-0">
-                <h1 className="text-4xl font-bold text-[#00004D]">{titulo}</h1>
+                <h1 className="text-3xl font-bold text-[#00004D] sm:text-4xl">{titulo}</h1>
                 {descricao && (
                     <p className={cn("mt-1 text-base text-[#151520]", classeDescricao)}>{descricao}</p>
                 )}

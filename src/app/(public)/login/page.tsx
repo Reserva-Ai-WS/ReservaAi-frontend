@@ -13,9 +13,9 @@ export default function LoginPage() {
                     className="h-screen w-auto max-w-[55vw] object-cover"
                 />
             </div>
-            <div className="flex items-center justify-center px-6">
+            <div className="flex items-center justify-center px-6 py-10">
                 <div className="w-full max-w-sm">
-                    <h1 className="text-4xl font-bold leading-tight text-[#00004D]">Bem-vindo ao<br/>Reserva Aí!</h1>
+                    <h1 className="text-3xl font-bold leading-tight text-[#00004D] sm:text-4xl">Bem-vindo ao<br/>Reserva Aí!</h1>
                     <p className="mt-2 text-base text-[#151520]">Acesse sua conta para reservar espaços e equipamentos.<br/>Use sua matrícula ou e-mail institucional!</p>
                     <LoginForm />
                 </div>

@@ -42,7 +42,7 @@ export function Botao({
             disabled={disabled || carregando}
             aria-busy={carregando || undefined}
             className={cn(
-                "inline-flex cursor-pointer items-center justify-center gap-2 font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-[#073780]/40 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60",
+                "inline-flex cursor-pointer items-center justify-center gap-2 font-semibold outline-none transition focus-visible:ring-2 focus-visible:ring-[#073780]/40 focus-visible:ring-offset-2 hover:-translate-y-px hover:shadow-md active:translate-y-0 active:shadow-none disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0 disabled:hover:shadow-none",
                 VARIANTES_BOTAO[variante],
                 TAMANHOS_BOTAO[tamanho],
                 className

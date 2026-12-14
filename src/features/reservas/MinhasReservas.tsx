@@ -3,6 +3,7 @@
 import { useMemo, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { Paginacao } from "@/components/Paginacao";
+import { MostrarMais } from "@/components/MostrarMais";
 import { usePaginacao } from "@/hooks/usePaginacao";
 import { useRouter } from "next/navigation";
 import { CalendarDays, CalendarX, Laptop, Users, DoorOpen } from "lucide-react";
@@ -36,7 +37,7 @@ const PERIODOS: OpcaoFiltro<Periodo>[] = [
 
 const COLUNAS = ["Reserva", "Tipo", "Item", "Quantidade", "Período", "Status", ""];
 
-const GRID = "md:grid md:grid-cols-[2fr_1.2fr_1.4fr_1fr_1.6fr_1fr_9rem] md:items-center md:gap-4";
+const GRID = "md:grid md:grid-cols-[2fr_1.2fr_1.4fr_1fr_1.6fr_1fr_10.5rem] md:items-center md:gap-4";
 
 function Celula({ rotulo, children }: { rotulo: string; children: ReactNode }) {
     return (
@@ -56,10 +57,10 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
     const [cancelar, setCancelar] = useState<Reserva | null>(null);
 
     const visiveis = useMemo(() => filtrar(reservas, { aba, busca, periodo }), [reservas, aba, busca, periodo]);
-    const { listaRef, itens, paginacao, voltarAoInicio } = usePaginacao(visiveis, !erro && visiveis.length > 0);
+    const { listaRef, itens, celular, paginacao, maisItens, voltarAoInicio } = usePaginacao(visiveis, !erro && visiveis.length > 0);
 
     return (
-        <section className="flex h-full min-h-0 flex-col">
+        <section className="flex min-h-0 flex-col md:h-full">
             <CabecalhoPagina
                 titulo="Minhas Reservas"
                 descricao="Acompanhe todas as suas reservas de salas e dispositivos."
@@ -166,7 +167,7 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                                     <Botao
                                         tamanho="compacto"
                                         onClick={(e) => { e.stopPropagation(); setCancelar(r); }}
-                                        className="h-9 w-full"
+                                        className="h-9 w-full whitespace-nowrap px-3"
                                     >
                                         Cancelar Reserva
                                     </Botao>
@@ -179,7 +180,9 @@ export function MinhasReservas({ reservas, erro }: { reservas: Reserva[]; erro: 
                 })}
             </TabelaLista>
 
-            {!erro && <Paginacao {...paginacao} unidade={["reserva", "reservas"]} />}
+            {!erro && (celular
+                ? <MostrarMais {...maisItens} unidade={["reserva", "reservas"]} />
+                : <Paginacao {...paginacao} unidade={["reserva", "reservas"]} />)}
 
             <DetalhesDialog reserva={detalhe} onClose={() => setDetalhe(null)} />
             <CancelarReservaDialog

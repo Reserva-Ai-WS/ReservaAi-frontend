@@ -20,7 +20,7 @@ export function HeroAjuda({ categoriaSelecionada, onCategoria }: HeroAjudaProps)
                 <span className="text-sm font-bold tracking-[0.25em] text-[#0B4FB3] uppercase">
                     Central de Ajuda
                 </span>
-                <h1 className="text-5xl leading-tight font-black text-[#0b1a5c] md:text-6xl lg:text-7xl">
+                <h1 className="text-4xl leading-tight font-black text-[#0b1a5c] sm:text-5xl md:text-6xl lg:text-7xl">
                     Perguntas
                     <br />
                     Frequentes

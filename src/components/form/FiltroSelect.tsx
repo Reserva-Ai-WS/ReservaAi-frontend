@@ -19,27 +19,27 @@ export function FiltroSelect<T extends string>({ rotulo, opcoes, valor, onChange
     return (
         <div
             className={cn(
-                "relative flex h-9 items-center gap-2 rounded-lg border border-[#8E8EB5] bg-white px-3 focus-within:ring-2 focus-within:ring-[#00004D]/30",
+                "filtro-caixa relative flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 focus-within:ring-2 focus-within:ring-[#0b3a78]/40",
                 className
             )}
         >
-            {Icone && <Icone aria-hidden="true" strokeWidth={2} className="size-4 shrink-0 text-[#00004D]" />}
+            {Icone && <Icone aria-hidden="true" strokeWidth={2} className="size-4 shrink-0 text-slate-500" />}
 
             <select
                 aria-label={rotulo}
                 value={valor}
                 onChange={(e) => onChange(e.target.value as T)}
-                className="h-full cursor-pointer appearance-none !border-0 !bg-transparent !p-0 !pr-6 text-sm font-medium text-[#00004D] outline-none"
+                className="campo-select filtro-select peer h-full min-w-0 flex-1 cursor-pointer appearance-none truncate !border-0 !bg-transparent !p-0 !pr-6 text-sm text-[#151520] outline-none"
             >
                 {opcoes.map((opcao) => (
-                    <option key={opcao.valor} value={opcao.valor}>{opcao.rotulo}</option>
+                    <option key={opcao.valor} value={opcao.valor} className="text-[#151520]">{opcao.rotulo}</option>
                 ))}
             </select>
 
             <ChevronDown
                 aria-hidden="true"
-                strokeWidth={3}
-                className="pointer-events-none absolute right-3 size-3.5 text-[#00004D]"
+                strokeWidth={2.5}
+                className="seta-select pointer-events-none absolute right-3 size-4 text-slate-500"
             />
         </div>
     );

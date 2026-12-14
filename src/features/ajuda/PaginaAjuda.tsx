@@ -20,18 +20,18 @@ export function PaginaAjuda() {
             : OUTRAS_DUVIDAS.filter((p) => p.categoria === categoria);
 
     return (
-        <div id="topo" className="-mx-10 -my-6">
+        <div id="topo" className="-mx-4 -my-5 sm:-mx-6 lg:-mx-10 lg:-my-6">
             {/* Hero — altura cheia */}
-            <div className="px-10">
+            <div className="px-4 sm:px-6 lg:px-10">
                 <HeroAjuda categoriaSelecionada={categoria} onCategoria={setCategoria} />
             </div>
 
             {/* Conteúdo das perguntas */}
-            <div id="perguntas" className="mx-auto max-w-4xl px-10 py-12">
+            <div id="perguntas" className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-12 lg:px-10">
                 {/* As mais perguntadas */}
                 {maisPerguntas.length > 0 && (
                     <section>
-                        <div className="mb-6 flex items-baseline justify-between">
+                        <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2">
                             <h2 className="text-xl font-bold text-[#00004D]">As mais perguntadas</h2>
                             <a
                                 href="#topo"
@@ -71,8 +71,8 @@ export function PaginaAjuda() {
             </div>
 
             {/* Footer CTA */}
-            <div className="mx-auto max-w-4xl px-10 pb-12">
-                <div className="flex items-center justify-between rounded-2xl bg-[#0C1C3D] px-10 py-8">
+            <div className="mx-auto max-w-4xl px-4 pb-12 sm:px-6 lg:px-10">
+                <div className="flex flex-col items-start gap-5 rounded-2xl bg-[#0C1C3D] px-6 py-7 sm:flex-row sm:items-center sm:justify-between sm:px-10 sm:py-8">
                     <h3 className="text-xl font-semibold text-white">
                         Não encontrou o que procurava?
                     </h3>
