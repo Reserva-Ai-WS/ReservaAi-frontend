@@ -29,15 +29,15 @@ export function CampoSelect({
                     id={idCampo}
                     aria-invalid={!!erro}
                     aria-describedby={erro ? `${idCampo}-erro` : undefined}
-                    className={cn(classeCampo(erro, tamanho), "cursor-pointer appearance-none pr-11", vazio && "text-slate-400", className)}
+                    className={cn(classeCampo(erro, tamanho), "campo-select peer cursor-pointer appearance-none truncate pr-11 disabled:cursor-not-allowed", vazio && "text-slate-400", className)}
                     {...props}
                 >
-                    <option value="" disabled>{placeholder}</option>
+                    <option value="" disabled className="text-slate-400">{placeholder}</option>
                     {opcoes.map((opcao) => (
                         <option key={opcao.valor} value={opcao.valor} className="text-[#151520]">{opcao.rotulo}</option>
                     ))}
                 </select>
-                <ChevronDown aria-hidden="true" className="pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2" />
+                <ChevronDown aria-hidden="true" className="seta-select pointer-events-none absolute right-4 top-1/2 size-5 -translate-y-1/2 text-[#2a2275] peer-disabled:opacity-60" />
             </div>
         </Campo>
     );

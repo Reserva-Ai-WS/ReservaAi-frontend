@@ -1,8 +1,8 @@
 /**
  * Testes para src/features/calendario/Calendario.tsx:
  * - Cabeçalho, texto de apoio e dias da semana
- * - Grade do mês atual com o nome do mês repetido no cabeçalho da grade
- * - Botão "Ver Reservas" apenas nos dias do mês que têm reserva
+ * - Grade do mês atual, com o nome do mês só no seletor de mês (sem repetir na grade)
+ * - Dias com reserva viram botão com a quantidade (não há mais o botão "Ver Reservas")
  * - Navegação para o mês anterior e o próximo
  */
 import React from "react";
@@ -54,10 +54,10 @@ describe("Calendario — Estrutura", () => {
         );
     });
 
-    it("mostra o mês atual no cabeçalho e na grade", () => {
+    it("mostra o mês atual uma única vez, no seletor de mês", () => {
         render(<Calendario />);
 
-        expect(screen.getAllByText(nomeDoMes(JUNHO))).toHaveLength(2);
+        expect(screen.getAllByText(nomeDoMes(JUNHO))).toHaveLength(1);
     });
 
     it("mostra os dias do mês atual na grade", () => {
@@ -71,16 +71,16 @@ describe("Calendario — Estrutura", () => {
 });
 
 describe("Calendario — Reservas", () => {
-    it("mostra 'Ver Reservas' apenas nos dias do mês com reserva", () => {
+    it("deixa clicáveis apenas os dias do mês com reserva", () => {
         render(<Calendario reservas={[reservaEm("2026-06-15T15:00:00Z")]} />);
 
-        expect(screen.getAllByRole("button", { name: "Ver Reservas" })).toHaveLength(1);
+        expect(screen.getAllByRole("button", { name: /^Ver reservas de/ })).toHaveLength(1);
     });
 
     it("ignora reservas de dias vizinhos que aparecem na grade", () => {
         render(<Calendario reservas={[reservaEm("2026-05-31T15:00:00Z"), reservaEm("2026-07-01T15:00:00Z")]} />);
 
-        expect(screen.queryByRole("button", { name: "Ver Reservas" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Ver reservas de/ })).not.toBeInTheDocument();
     });
 
     it("mostra vários dias com reserva", () => {
@@ -94,13 +94,47 @@ describe("Calendario — Reservas", () => {
             />
         );
 
-        expect(screen.getAllByRole("button", { name: "Ver Reservas" })).toHaveLength(3);
+        expect(screen.getAllByRole("button", { name: /^Ver reservas de/ })).toHaveLength(3);
+    });
+
+    it("informa a quantidade de reservas do dia", () => {
+        render(
+            <Calendario
+                reservas={[reservaEm("2026-06-15T15:00:00Z"), reservaEm("2026-06-15T18:00:00Z"), reservaEm("2026-06-22T15:00:00Z")]}
+            />
+        );
+
+        expect(screen.getByRole("button", { name: "Ver reservas de 15 de junho: 2 reservas" })).toBeInTheDocument();
+        expect(screen.getByRole("button", { name: "Ver reservas de 22 de junho: 1 reserva" })).toBeInTheDocument();
+    });
+
+    it("abre o pop-up do dia ao clicar no dia", () => {
+        render(<Calendario reservas={[reservaEm("2026-06-15T15:00:00Z")]} />);
+
+        fireEvent.click(screen.getByRole("button", { name: /^Ver reservas de 15 de junho/ }));
+
+        expect(screen.getByText("Reservas do Dia")).toBeInTheDocument();
+    });
+
+    it("lista os dias com reserva do mês abaixo do calendário (celular)", () => {
+        render(<Calendario reservas={[reservaEm("2026-06-15T15:00:00Z"), reservaEm("2026-06-22T15:00:00Z")]} />);
+
+        const lista = screen.getByRole("heading", { name: "Reservas do mês" }).nextElementSibling as HTMLElement;
+        expect(within(lista).getAllByRole("button")).toHaveLength(2);
+    });
+
+    it("destaca o dia de hoje", () => {
+        const { container } = render(<Calendario />);
+
+        const hoje = container.querySelectorAll('[aria-current="date"]');
+        expect(hoje).toHaveLength(1);
+        expect(hoje[0]).toHaveTextContent(/^15/);
     });
 
     it("ignora datas em formato não ISO", () => {
         render(<Calendario reservas={[reservaEm("15/06/2026")]} />);
 
-        expect(screen.queryByRole("button", { name: "Ver Reservas" })).not.toBeInTheDocument();
+        expect(screen.queryByRole("button", { name: /^Ver reservas de/ })).not.toBeInTheDocument();
     });
 });
 
@@ -110,7 +144,7 @@ describe("Calendario — Navegação", () => {
 
         fireEvent.click(botoesDoMes(nomeDoMes(JUNHO))[1]);
 
-        expect(screen.getAllByText(nomeDoMes(JULHO))).toHaveLength(2);
+        expect(screen.getAllByText(nomeDoMes(JULHO))).toHaveLength(1);
         expect(screen.queryByText(nomeDoMes(JUNHO))).not.toBeInTheDocument();
     });
 
@@ -119,7 +153,23 @@ describe("Calendario — Navegação", () => {
 
         fireEvent.click(botoesDoMes(nomeDoMes(JUNHO))[0]);
 
-        expect(screen.getAllByText(nomeDoMes(MAIO))).toHaveLength(2);
+        expect(screen.getAllByText(nomeDoMes(MAIO))).toHaveLength(1);
+    });
+
+    it("o botão Hoje volta ao mês atual e fica desativado nele", () => {
+        render(<Calendario />);
+
+        const botaoHoje = screen.getByRole("button", { name: "Hoje" });
+        expect(botaoHoje).toBeDisabled();
+
+        fireEvent.click(botoesDoMes(nomeDoMes(JUNHO))[1]);
+        fireEvent.click(botoesDoMes(nomeDoMes(JULHO))[1]);
+        expect(botaoHoje).toBeEnabled();
+
+        fireEvent.click(botaoHoje);
+
+        expect(screen.getAllByText(nomeDoMes(JUNHO))).toHaveLength(1);
+        expect(botaoHoje).toBeDisabled();
     });
 
     it("volta ao mês atual depois de avançar", () => {
@@ -128,6 +178,6 @@ describe("Calendario — Navegação", () => {
         fireEvent.click(botoesDoMes(nomeDoMes(JUNHO))[1]);
         fireEvent.click(botoesDoMes(nomeDoMes(JULHO))[0]);
 
-        expect(screen.getAllByText(nomeDoMes(JUNHO))).toHaveLength(2);
+        expect(screen.getAllByText(nomeDoMes(JUNHO))).toHaveLength(1);
     });
 });

@@ -51,7 +51,7 @@ function CardReserva({ reserva }: { reserva: ReservaDoDia }) {
     const sala = reserva.tipo === "SALA";
 
     return (
-        <li className="flex items-center gap-4 rounded-2xl border border-[#0b0b5e]/25 px-4 py-4">
+        <li className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-2xl border border-[#0b0b5e]/25 px-4 py-4 transition-colors hover:border-[#0b0b5e]/45 hover:bg-[#f4f5fc]">
             <IconeRecurso tipo={reserva.tipo} variante="claro" tamanho="medio" />
 
             <div className="min-w-0 flex-1">
@@ -66,7 +66,7 @@ function CardReserva({ reserva }: { reserva: ReservaDoDia }) {
                 <p className="text-sm">{sala ? "Reserva de sala" : "Reserva de dispositivo"}</p>
             </div>
 
-            <div className="shrink-0 text-right text-sm leading-tight">
+            <div className="basis-full text-sm leading-tight sm:basis-auto sm:shrink-0 sm:text-right">
                 <p>{formatar(reserva.inicio)}</p>
                 <p>até {formatar(reserva.fim)}</p>
             </div>

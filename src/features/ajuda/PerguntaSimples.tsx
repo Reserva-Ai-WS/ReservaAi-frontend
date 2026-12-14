@@ -18,7 +18,7 @@ export function PerguntaSimples({ pergunta }: PerguntaSimplesProps) {
                 "rounded-xl border transition-all",
                 aberta
                     ? "border-[#e5e7eb] bg-white shadow-sm"
-                    : "border-transparent bg-[#F6F6FC]"
+                    : "border-transparent bg-[#F6F6FC] hover:border-[#e5e7eb] hover:bg-[#eef0fa]"
             )}
         >
             <button
