@@ -5,7 +5,7 @@
 /**
  * Testes de integração para as rotas BFF de autenticação:
  * - POST /api/auth/login: repasse de credenciais, cópia dos Set-Cookie e erros
- * - POST /api/auth/logout: envio do token como Bearer, redirect 303 e limpeza de cookies
+ * - POST /api/auth/logout: envio do token como Bearer (com limite de tempo), resposta 200 e limpeza de cookies
  */
 import { POST as login } from "@/app/api/auth/login/route";
 import { POST as logout } from "@/app/api/auth/logout/route";
@@ -133,10 +133,14 @@ describe("POST /api/auth/logout", () => {
 
         await logout(logoutRequest("token=abc; role=WEG"));
 
-        expect(mockFetch).toHaveBeenCalledWith(`${API_URL}/auth/logout`, {
-            method: "POST",
-            headers: { Authorization: "Bearer abc" },
-        });
+        expect(mockFetch).toHaveBeenCalledWith(
+            `${API_URL}/auth/logout`,
+            expect.objectContaining({
+                method: "POST",
+                headers: { Authorization: "Bearer abc" },
+                signal: expect.any(AbortSignal),
+            })
+        );
     });
 
     it("não chama o backend quando a requisição não possui token", async () => {
@@ -145,22 +149,22 @@ describe("POST /api/auth/logout", () => {
         expect(mockFetch).not.toHaveBeenCalled();
     });
 
-    it("redireciona para /login com status 303", async () => {
+    it("responde 200 sem redirecionar (o navegador vai para /login sozinho)", async () => {
         mockFetch.mockResolvedValue(new Response(null, { status: 204 }));
 
         const res = await logout(logoutRequest("token=abc"));
 
-        expect(res.status).toBe(303);
-        expect(res.headers.get("location")).toBe("http://localhost/login");
+        expect(res.status).toBe(200);
+        expect(res.headers.get("location")).toBeNull();
+        expect(await res.json()).toEqual({ ok: true });
     });
 
-    it("limpa os cookies e redireciona mesmo quando o backend está inacessível", async () => {
+    it("limpa os cookies e responde ok mesmo quando o backend está inacessível", async () => {
         mockFetch.mockRejectedValue(new Error("backend fora do ar"));
 
         const res = await logout(logoutRequest("token=abc"));
 
-        expect(res.status).toBe(303);
-        expect(res.headers.get("location")).toBe("http://localhost/login");
+        expect(res.status).toBe(200);
         const cookies = res.headers.getSetCookie().join("\n");
         expect(cookies).toContain("token=");
         expect(cookies).toContain("role=");

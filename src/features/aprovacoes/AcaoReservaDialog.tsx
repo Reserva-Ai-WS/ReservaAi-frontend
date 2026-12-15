@@ -44,7 +44,7 @@ const CONFIG: Record<AcaoReserva, {
     },
 };
 
-function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () => void; onConcluida: () => void }) {
+function Conteudo({ alvo, aberto, onClose, onConcluida }: { alvo: AlvoAcao; aberto: boolean; onClose: () => void; onConcluida: () => void }) {
     const { reserva: r, acao } = alvo;
     const cfg = CONFIG[acao];
     const [motivo, setMotivo] = useState("");
@@ -76,7 +76,7 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 
         return (
             <ModalBase
-                aberto
+                aberto={aberto}
                 onFechar={onClose}
                 titulo="Cancelar reserva"
                 subtitulo={`Reserva de ${r.solicitanteNome}`}
@@ -110,7 +110,7 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
     }
 
     return (
-        <ModalBase aberto onFechar={onClose} titulo={cfg.titulo} subtitulo={cfg.descricao(r)} bloqueado={enviando}>
+        <ModalBase aberto={aberto} onFechar={onClose} titulo={cfg.titulo} subtitulo={cfg.descricao(r)} bloqueado={enviando}>
             <dl className="grid grid-cols-[7rem_1fr] gap-x-4 gap-y-2 rounded-xl bg-[#f4f4fb] p-4 text-sm">
                 <dt className="text-slate-500">Recurso</dt>
                 <dd className="font-medium">{r.recurso} ({ROTULO_TIPO[r.tipo]})</dd>
@@ -154,7 +154,15 @@ function Conteudo({ alvo, onClose, onConcluida }: { alvo: AlvoAcao; onClose: () 
 export function AcaoReservaDialog({ alvo, onClose, onConcluida }: {
     alvo: AlvoAcao | null; onClose: () => void; onConcluida: () => void;
 }) {
-    if (!alvo) return null;
+    const [ultimo, setUltimo] = useState(alvo);
+    const [abertura, setAbertura] = useState(0);
 
-    return <Conteudo key={`${alvo.reserva.id}-${alvo.acao}`} alvo={alvo} onClose={onClose} onConcluida={onConcluida} />;
+    if (alvo && alvo !== ultimo) {
+        setUltimo(alvo);
+        setAbertura(abertura + 1);
+    }
+
+    if (!ultimo) return null;
+
+    return <Conteudo key={abertura} alvo={ultimo} aberto={!!alvo} onClose={onClose} onConcluida={onConcluida} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 
 import { StatusBadge } from "./StatusBadge";
 import type { Reserva } from "./types";
@@ -24,12 +24,14 @@ function Campo({ rotulo, largo = false, children }: { rotulo: string; largo?: bo
     );
 }
 
-export function DetalhesDialog({ reserva, onClose }: { reserva: Reserva | null; onClose: () => void }) {
+export function DetalhesDialog({ reserva: reservaAtual, onClose }: { reserva: Reserva | null; onClose: () => void }) {
+    const [reserva, setReserva] = useState(reservaAtual);
+    if (reservaAtual && reservaAtual !== reserva) setReserva(reservaAtual);
     const dispositivo = reserva !== null && reserva.quantidade !== null;
 
     return (
         <ModalBase
-            aberto={!!reserva}
+            aberto={!!reservaAtual}
             onFechar={onClose}
             titulo="Detalhes da reserva"
             subtitulo={reserva ? `Reserva de ${ehSala(reserva) ? "sala" : "dispositivo"}` : undefined}

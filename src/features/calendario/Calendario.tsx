@@ -17,6 +17,11 @@ const textoQuantidade = (total: number) => `${total} ${total === 1 ? "reserva" :
 export function Calendario({ reservas = [] }: { reservas?: ReservaDoDia[] }) {
     const hoje = new Date();
     const [diaSelecionado, setDiaSelecionado] = useState<Date | null>(null);
+    const [modalAberto, setModalAberto] = useState(false);
+    const abrirDia = (data: Date) => {
+        setDiaSelecionado(data);
+        setModalAberto(true);
+    };
     const [mes, setMes] = useState(new Date(hoje.getFullYear(), hoje.getMonth(), 1));
     const [direcao, setDirecao] = useState<"proximo" | "anterior" | null>(null);
 
@@ -130,7 +135,7 @@ export function Calendario({ reservas = [] }: { reservas?: ReservaDoDia[] }) {
                                 type="button"
                                 aria-current={ehHoje ? "date" : undefined}
                                 aria-label={`Ver reservas de ${data.getDate()} de ${nomeMes(data)}: ${textoQuantidade(quantidade)}`}
-                                onClick={() => setDiaSelecionado(data)}
+                                onClick={() => abrirDia(data)}
                                 className={cn(classes, "cursor-pointer text-left", !fimDeSemana && "hover:bg-[#e8eaf6]", "focus-visible:relative focus-visible:z-10 focus-visible:outline-2 focus-visible:outline-[#003078]")}
                             >
                                 {numero}
@@ -153,7 +158,7 @@ export function Calendario({ reservas = [] }: { reservas?: ReservaDoDia[] }) {
                             <li key={data.toISOString()}>
                                 <button
                                     type="button"
-                                    onClick={() => setDiaSelecionado(data)}
+                                    onClick={() => abrirDia(data)}
                                     className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-lg border border-[#00004D]/30 bg-white px-4 py-3 text-left transition-colors hover:bg-[#f4f5fc]"
                                 >
                                     <span className="font-semibold capitalize text-[#00004D]">{diaCurto.format(data).replace(/\./g, "")}</span>
@@ -167,8 +172,8 @@ export function Calendario({ reservas = [] }: { reservas?: ReservaDoDia[] }) {
 
             {diaSelecionado && (
                 <ModalReservasDia
-                    aberto
-                    onFechar={() => setDiaSelecionado(null)}
+                    aberto={modalAberto}
+                    onFechar={() => setModalAberto(false)}
                     dia={diaSelecionado}
                     reservas={reservas.filter((r) => chaveDia(r.inicio) === chaveDia(diaSelecionado))}
                 />
