@@ -32,7 +32,10 @@ interface CancelarReservaDialogProps {
     subtitle?: string;
 }
 
-export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle }: CancelarReservaDialogProps) {
+export function CancelarReservaDialog({ reserva: reservaAtual, onClose, onCancelada, subtitle }: CancelarReservaDialogProps) {
+    const [reserva, setReserva] = useState(reservaAtual);
+    if (reservaAtual && reservaAtual !== reserva) setReserva(reservaAtual);
+
     const [saving, setSaving] = useState(false);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
@@ -60,7 +63,7 @@ export function CancelarReservaDialog({ reserva, onClose, onCancelada, subtitle 
 
     return (
         <ModalBase
-            aberto={!!reserva}
+            aberto={!!reservaAtual}
             onFechar={closeDialog}
             titulo="Cancelar reserva"
             subtitulo={subtitle ?? "Tem certeza de que deseja cancelar esta reserva?"}

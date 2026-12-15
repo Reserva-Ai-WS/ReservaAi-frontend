@@ -1,7 +1,7 @@
 /**
  * Testes para src/components/layout/Header.tsx:
  * - Logo, links visíveis por perfil e link da página atual oculto
- * - Logout chama a API e redireciona apenas quando a resposta é ok
+ * - Logout chama a API, vai para o login quando a resposta é ok e avisa quando falha
  */
 import React from "react";
 import { render, screen, waitFor, within } from "@testing-library/react";
@@ -9,12 +9,16 @@ import userEvent from "@testing-library/user-event";
 
 const mockPush = jest.fn();
 const mockRefresh = jest.fn();
+const mockReplace = jest.fn();
+const mockToastErro = jest.fn();
 let mockPathname = "/qualquer";
 
 jest.mock("next/navigation", () => ({
     usePathname: () => mockPathname,
-    useRouter: () => ({ push: mockPush, refresh: mockRefresh }),
+    useRouter: () => ({ push: mockPush, replace: mockReplace, refresh: mockRefresh }),
 }));
+
+jest.mock("sonner", () => ({ toast: { error: (...args: unknown[]) => mockToastErro(...args) } }));
 
 jest.mock("next/link", () => ({
     __esModule: true,
@@ -122,8 +126,8 @@ describe("Header — Logout", () => {
 
         await user.click(screen.getByRole("button", { name: /Logout/ }));
 
-        expect(mockFetch).toHaveBeenCalledWith("/api/auth/logout", { method: "POST" });
-        await waitFor(() => expect(mockPush).toHaveBeenCalledWith("/login"));
+        expect(mockFetch).toHaveBeenCalledWith("/api/auth/logout", expect.objectContaining({ method: "POST" }));
+        await waitFor(() => expect(mockReplace).toHaveBeenCalledWith("/login"), { timeout: 2000 });
         expect(mockRefresh).toHaveBeenCalledTimes(1);
     });
 
@@ -134,8 +138,45 @@ describe("Header — Logout", () => {
 
         await user.click(screen.getByRole("button", { name: /Logout/ }));
 
-        await waitFor(() => expect(mockFetch).toHaveBeenCalled());
-        expect(mockPush).not.toHaveBeenCalled();
+        await waitFor(() => expect(mockToastErro).toHaveBeenCalledWith("Não foi possível sair. Tente novamente."), { timeout: 2000 });
+        expect(mockReplace).not.toHaveBeenCalled();
         expect(mockRefresh).not.toHaveBeenCalled();
+        expect(screen.getByRole("button", { name: /Logout/ })).toBeEnabled();
+    });
+
+    it("avisa e não trava quando a rede falha", async () => {
+        const user = userEvent.setup();
+        mockFetch.mockRejectedValue(new Error("sem conexão"));
+        render(<Header role="WEG" />);
+
+        await user.click(screen.getByRole("button", { name: /Logout/ }));
+
+        await waitFor(() => expect(mockToastErro).toHaveBeenCalled(), { timeout: 2000 });
+        expect(mockReplace).not.toHaveBeenCalled();
+        expect(screen.getByRole("button", { name: /Logout/ })).toBeEnabled();
+    });
+
+    it("mostra a tela de saída enquanto sai e a tira se falhar", async () => {
+        const user = userEvent.setup();
+        mockFetch.mockResolvedValue(resposta(false));
+        render(<Header role="WEG" />);
+
+        await user.click(screen.getByRole("button", { name: /Logout/ }));
+
+        expect(screen.getByText("Até logo!")).toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByText("Até logo!")).not.toBeInTheDocument(), { timeout: 2000 });
+    });
+
+    it("desativa o botão enquanto sai, evitando cliques repetidos", async () => {
+        const user = userEvent.setup();
+        mockFetch.mockReturnValue(new Promise(() => {}));
+        render(<Header role="WEG" />);
+
+        const botao = screen.getByRole("button", { name: /Logout/ });
+        await user.click(botao);
+        await user.click(botao);
+
+        expect(botao).toBeDisabled();
+        expect(mockFetch).toHaveBeenCalledTimes(1);
     });
 });

@@ -3,9 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { CircleArrowRight, Menu, X } from "lucide-react";
+import { CircleArrowRight, LoaderCircle, Menu, X } from "lucide-react";
+import { toast } from "sonner";
 import { logout } from "@/features/auth/api";
 import { cn } from "@/lib/utils";
+
+const TEMPO_MINIMO_SAIDA_MS = 700;
+
+const esperar = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const links = [
     { href: "/minhas-reservas", label: "Minhas Reservas", roles: ["SENAI", "MANAGEMENT", "WEG"] },
@@ -18,6 +23,7 @@ export function Header({ role }: { role: string }) {
     const pathname = usePathname();
     const router = useRouter();
     const [menuAberto, setMenuAberto] = useState(false);
+    const [saindo, setSaindo] = useState(false);
     const [rotaAtual, setRotaAtual] = useState(pathname);
 
     if (rotaAtual !== pathname) {
@@ -37,10 +43,20 @@ export function Header({ role }: { role: string }) {
     const visiveis = links.filter((l) => l.roles.includes(role) && l.href !== pathname);
 
     async function sair() {
-        if (await logout()) {
-            router.push("/login");
+        if (saindo) return;
+        setSaindo(true);
+        setMenuAberto(false);
+
+        const [saiu] = await Promise.all([logout(), esperar(TEMPO_MINIMO_SAIDA_MS)]);
+
+        if (saiu) {
+            router.replace("/login");
             router.refresh();
+            return;
         }
+
+        setSaindo(false);
+        toast.error("Não foi possível sair. Tente novamente.");
     }
 
     return (
@@ -91,11 +107,36 @@ export function Header({ role }: { role: string }) {
 
                 <button
                     onClick={sair}
-                    className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg border-t border-white/10 px-3 pt-4 pb-3 text-left hover:opacity-80 lg:mt-0 lg:border-0 lg:p-0"
+                    disabled={saindo}
+                    aria-busy={saindo}
+                    className="mt-1 flex cursor-pointer items-center gap-2 rounded-lg border-t border-white/10 px-3 pt-4 pb-3 text-left hover:opacity-80 disabled:cursor-wait disabled:opacity-70 lg:mt-0 lg:border-0 lg:p-0"
                 >
-                    Logout <CircleArrowRight size={20} />
+                    Logout
+                    {saindo ? <LoaderCircle size={20} className="animate-spin" /> : <CircleArrowRight size={20} />}
                 </button>
             </nav>
+
+            {saindo && (
+                <div role="status" aria-live="polite" className="tela-saida">
+                    <div className="tela-saida-conteudo">
+                        <span className="tela-saida-logo">
+                            <span className="tela-saida-onda" />
+                            <span className="tela-saida-onda" />
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src="/images/logo-light.png" alt="" />
+                        </span>
+                        <p className="tela-saida-titulo">Até logo!</p>
+                        <p className="tela-saida-texto">
+                            Saindo da sua conta
+                            <span className="tela-saida-pontos" aria-hidden="true">
+                                <span />
+                                <span />
+                                <span />
+                            </span>
+                        </p>
+                    </div>
+                </div>
+            )}
         </header>
     );
 }

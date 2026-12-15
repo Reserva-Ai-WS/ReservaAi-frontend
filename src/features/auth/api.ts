@@ -64,7 +64,17 @@ export const verificarCodigo = (username: string, code: string) =>
 export const redefinirComCodigo = (username: string, code: string, newPassword: string) =>
     postar("/api/auth/forgot-password/reset", { username, code, newPassword });
 
+function limiteDeTempo(ms: number): AbortSignal | undefined {
+    return typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function"
+        ? AbortSignal.timeout(ms)
+        : undefined;
+}
+
 export async function logout(): Promise<boolean> {
-    const res = await fetch("/api/auth/logout", { method: "POST" });
-    return res.ok;
+    try {
+        const res = await fetch("/api/auth/logout", { method: "POST", signal: limiteDeTempo(8000) });
+        return res.ok;
+    } catch {
+        return false;
+    }
 }
