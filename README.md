@@ -244,7 +244,7 @@ Os nomes das rotas do front são em português e os da API em inglês: `/api/sal
 
 ## 8. Produção
 
-O front está publicado no **Netlify**, com deploy automático pelo GitHub Actions a partir da branch `develop`. A variável `API_URL` aponta para a API de produção.
+O front está publicado no **Cloudflare** (Workers, com `@opennextjs/cloudflare`), com deploy automático pelo Workers Builds a partir da branch `main`. O comando de deploy é `npx opennextjs-cloudflare deploy` e o de versão é `npx opennextjs-cloudflare upload`. A variável `API_URL` aponta para a API de produção.
 
 ## 9. Problemas comuns
 
