@@ -4,6 +4,9 @@
   "name": "reservaai-frontend",
   "compatibility_date": "2026-10-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "vars": {
+    "API_URL": "https://api.viniciuszick.com.br/api/v1"
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
